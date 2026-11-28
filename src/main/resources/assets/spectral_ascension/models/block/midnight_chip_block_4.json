@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "spectral_ascension:block/midnight_chip_block_4"
+  }
+}

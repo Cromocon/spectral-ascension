@@ -231,5 +231,13 @@
   "book.spectral_ascension.guidebook.spectral_ascension.more.title": "Discesa",
   "book.spectral_ascension.guidebook.spectral_ascension.more.text": "Oro nelle ancient city, verde nel Nether, viola nell'End. Li ho portati a casa uno a uno e ho visto il mio equipaggiamento di Spectrum accoglierli come se non aspettasse altro.\\\n\\\nL'ultimo era diverso. Non brillava. *Ascoltava*.\\\n\\\n*Alcune porte si aprono solo dal lato più lontano del bedrock.*",
   "book.spectral_ascension.guidebook.spectral_ascension.more.tip.text": "*Consiglio: il resource pack integrato «Eternal Classics» dà all'equipaggiamento un altro stile. Accendilo dal menu dei resource pack.*",
-  "gui.spectral_ascension.workstaff_menu.back": "Indietro"
+  "gui.spectral_ascension.workstaff_menu.back": "Indietro",
+  "spectral_ascension.recipe.fusion_shrine.explanation.vibranium_allthemodium_alloy": "Di giorno, col sereno",
+  "spectral_ascension.recipe.fusion_shrine.explanation.unobtainium_allthemodium_alloy": "Solo di notte",
+  "spectral_ascension.recipe.fusion_shrine.explanation.unobtainium_vibranium_alloy": "Solo quando piove",
+  "book.spectral_ascension.guidebook.alloys.name": "Leghe di allthemodium",
+  "book.spectral_ascension.guidebook.alloys.page0.text": "Oro dalle ancient city, verde dal nether, viola dall'end: da soli questi tre metalli non si mescolavano mai. Alla **Fusion Shrine** ogni coppia voleva la sua ora. L'oro e il verde si sono uniti solo di giorno, col cielo sereno, l'oro e il viola solo col buio, il verde e il viola solo sotto la pioggia.\\\n\\\n*Ogni coppia ha la sua ora.*",
+  "block.spectral_ascension.midnight_chip_block": "Blocco di Midnight Chip",
+  "block.spectral_ascension.stratine_gem_block": "Blocco di Stratine",
+  "block.spectral_ascension.paltaeria_gem_block": "Blocco di Paltaeria"
 }

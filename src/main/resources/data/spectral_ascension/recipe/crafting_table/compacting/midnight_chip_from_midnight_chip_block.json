@@ -1,0 +1,14 @@
+{
+  "type": "spectrum:gated_crafting_shapeless",
+  "group": "compacting",
+  "ingredients": [
+    {
+      "item": "spectral_ascension:midnight_chip_block"
+    }
+  ],
+  "result": {
+    "id": "spectrum:midnight_chip",
+    "count": 9
+  },
+  "required_advancement": "spectrum:midgame/collect_midnight_chip"
+}

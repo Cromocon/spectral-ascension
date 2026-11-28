@@ -10,6 +10,7 @@ import cromocon.spectralascension.network.PrismaticTrailPayload;
 import cromocon.spectralascension.network.ProjectileVelocityPayload;
 import cromocon.spectralascension.network.WorkstaffOptionPayload;
 import cromocon.spectralascension.registry.SAArmorMaterials;
+import cromocon.spectralascension.registry.SABlocks;
 import cromocon.spectralascension.registry.SAComponents;
 import cromocon.spectralascension.registry.SAItems;
 import cromocon.spectralascension.registry.SAMenus;
@@ -38,6 +39,7 @@ public final class SpectralAscension {
     public SpectralAscension(IEventBus modBus, ModContainer container) {
         SAArmorMaterials.register(modBus);                             // mod bus: materiali dell'armatura
         SAComponents.register(modBus);                                 // mod bus: data component (modalità del bident)
+        SABlocks.register(modBus);                                     // mod bus: blocchi (i BlockItem sono in SAItems.ITEMS)
         SAItems.register(modBus);                                      // mod bus: registrazione degli item
         SAMenus.register(modBus);                                      // mod bus: menu (bident, workstaff T7+)
         SAPredicates.register(modBus);                                 // mod bus: predicati degli item (advancement)
@@ -48,6 +50,7 @@ public final class SpectralAscension {
         modBus.addListener(BidentModePayload::register);               // mod bus: modalità scelta nel menu del bident
         modBus.addListener(WorkstaffOptionPayload::register);          // mod bus: voce scelta nel menu della workstaff T7+
         NeoForge.EVENT_BUS.addListener(SAItems::addToSpectrumSubTabs); // game bus: sotto-tab "Equipment" di Spectrum
+        NeoForge.EVENT_BUS.addListener(SABlocks::addToSpectrumSubTabs); // game bus: sotto-tab "Resources" di Spectrum
         NeoForge.EVENT_BUS.addListener(SAArmorSet::onEquipmentChange); // game bus: Dike del set quando cambia l'armatura
         // game bus, LOWEST = dopo Apothic: libro estratto all'incudine da un nostro oggetto tagliato al tetto ATM10
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SAEnchantCap::onAnvilUpdate);

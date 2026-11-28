@@ -1,0 +1,50 @@
+// Leghe di Allthemodium (gen_data.gen_alloys): la voce del libro e le 3 ricette Fusion Shrine compaiono col T8 (argent),
+// non prima. Stessa catena di progressione_t8 (le nostre advancement scattano da sole). Screenshot di voce ed EMI.
+{
+  "description": "Leghe: voce del guidebook e ricette Fusion Shrine sbloccate dal T8",
+  "steps": [
+    {"action": "command", "expect": "any", "commands": [
+      "gamemode creative", "clear @s", "time set 6000", "weather clear", "tp @s 0.5 -60 -6.5 180 0",
+      "advancement revoke @s everything"
+    ]},
+    {"action": "reset_book", "book": "spectrum:guidebook"},
+    {"action": "wait", "ticks": 10},
+    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_alloys", "unlocked": false},
+    {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/alloys/vibranium_allthemodium_alloy_ingot", "unlocked": false},
+    {"action": "command", "commands": [
+      "advancement grant @s until spectrum:lategame/build_complex_pedestal_structure",
+      "advancement grant @s until spectrum:build_fusion_shrine",
+      "advancement grant @s until spectrum:unlocks/malachite/glass_crest_tools"
+    ]},
+    {"action": "command", "command": "give @s allthemodium:allthemodium_ingot"},
+    {"action": "wait", "ticks": 20},
+    {"action": "command", "command": "give @s allthemodium:vibranium_ingot"},
+    {"action": "wait", "ticks": 20},
+    {"action": "command", "command": "give @s allthemodium:unobtainium_ingot"},
+    {"action": "wait", "ticks": 30},
+    {"action": "assert_advancement", "id": "spectral_ascension:unlocks/tiers/argent"},
+    {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/alloys/vibranium_allthemodium_alloy_ingot"},
+    {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/alloys/unobtainium_allthemodium_alloy_ingot"},
+    {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/alloys/unobtainium_vibranium_alloy_ingot"},
+    {"action": "wait", "ticks": 40},
+    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_alloys", "unlocked": true},
+    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_alloys", "page": 1, "unlocked": true},
+    {"action": "command", "commands": ["advancement grant @s everything"]},
+    {"action": "wait", "ticks": 20},
+    {"action": "book_focus", "entry": "spectrum:equipment/spectral_ascension_alloys"},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "libro_mappa_leghe"},
+    {"action": "open_screen", "screen": "guidebook", "entry": "spectrum:equipment/spectral_ascension_alloys", "page": 0},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "voce_leghe_pagine_0_1"},
+    {"action": "open_screen", "screen": "guidebook", "entry": "spectrum:equipment/spectral_ascension_alloys", "page": 2},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "voce_leghe_pagine_2_3"},
+    {"action": "close_screen"},
+    {"action": "open_screen", "screen": "recipes", "recipe": "spectral_ascension:fusion_shrine/alloys/unobtainium_vibranium_alloy_ingot"},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "emi_lega_uv"},
+    {"action": "close_screen"},
+    {"action": "command", "expect": "any", "commands": ["clear @s", "advancement revoke @s everything"]}
+  ]
+}

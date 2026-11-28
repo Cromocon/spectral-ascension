@@ -944,6 +944,174 @@ def gen_fusion_recipe(obj):
     write_json(f"data/{MOD}/recipe/{recipe_path(obj)}.json", recipe)
 
 
+# Le 3 leghe di Allthemodium alla Fusion Shrine (design/proposta_ricetta_leghe.md, proposta A, scelta dall'utente
+# 2026-11-27): senza ATM10 e senza Tinkers non hanno ricetta e il T9 sarebbe irraggiungibile. Un rituale per lega, con
+# le condizioni del mondo di Spectrum (sintassi di jar:data/spectrum/recipe/fusion_shrine/midnight_aberration.json e
+# onyx_shard.json; Spectrum le controlla solo all'avvio del craft, FusionShrineBlockEntity.serverTick con
+# craftingTime == 0). Niente pigmento, 1 lingotto, nessuna ricetta del blocco (si compatta già 9 -> 1).
+# Lucchetto: il T8 (argent), NON prismatic, che richiede già una lega (stallo).
+# Condizione: solo con Allthemodium e FUORI dai pack ATM ufficiali, che hanno già le loro ricette in KubeJS
+# (kubejs/server_scripts/modpack/atm_alloys.js). Il segnale è allthetweaks (AllTheTweaks, la mod dell'ATM Star): è in
+# tutti i pack ATM 1.21.1 (ATM10, ATM10 Sky, ATM10-L, Aeronautics). atmcompat NO: manca in ATM10-L e, essendo un ponte
+# di compatibilità pubblico, potrebbe stare in un pack qualsiasi e spegnere la ricetta dove serve.
+ATM_PACK_MARKERS = ["allthetweaks"]
+ALLOY_GATE = "t8"
+ALLOY_TIME, ALLOY_XP = 1200, 32.0
+ALLOYS = [
+    {"id": "vibranium_allthemodium_alloy", "fluid": "spectrum:liquid_crystal",
+     "metals": ["allthemodium", "vibranium"], "gem": (f"{MOD}:stratine_gem_block", 1),
+     "pure": ["spectrum:pure_azurite_block", "spectrum:pure_malachite_block"],
+     "world": {"time_of_day": "day", "weather": "clear_sky"},
+     "explain_en": "Daytime with sunny weather", "explain_it": "Di giorno, col sereno"},
+    {"id": "unobtainium_allthemodium_alloy", "fluid": "spectrum:midnight_solution",
+     "metals": ["allthemodium", "unobtainium"], "gem": (f"{MOD}:paltaeria_gem_block", 1),
+     "pure": ["spectrum:pure_azurite_block", "spectrum:pure_bloodstone_block"],
+     "world": {"time_of_day": "night"},
+     "explain_en": "Nights only", "explain_it": "Solo di notte"},
+    {"id": "unobtainium_vibranium_alloy", "fluid": "spectrum:dragonrot",
+     "metals": ["vibranium", "unobtainium"], "gem": (f"{MOD}:midnight_chip_block", 1),
+     "pure": ["spectrum:pure_malachite_block", "spectrum:pure_bloodstone_block"],
+     "world": {"weather": "rain"},
+     "explain_en": "Only while it rains", "explain_it": "Solo quando piove"},
+]
+ALLOY_ENTRY = {
+    "x": 3, "y": 4, "parent": f"spectrum:equipment/{MOD}_t8_equipment",
+    "name_en": "Allthemodium Alloys", "name_it": "Leghe di allthemodium",
+    # BOZZA da far approvare all'utente (2026-11-27).
+    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: on their own, these three "
+                "metals would never mix. At the **Fusion Shrine** each pair wanted its own hour. Gold and green came "
+                "together only in daylight under a clear sky, gold and violet only after dark, green and violet only "
+                "in the rain.\\\n\\\n"
+                "*Every pair has its hour.*",
+    "page0_it": "Oro dalle ancient city, verde dal nether, viola dall'end: da soli questi tre metalli non si "
+                "mescolavano mai. Alla **Fusion Shrine** ogni coppia voleva la sua ora. L'oro e il verde si sono uniti "
+                "solo di giorno, col cielo sereno, l'oro e il viola solo col buio, il verde e il viola solo sotto la "
+                "pioggia.\\\n\\\n"
+                "*Ogni coppia ha la sua ora.*",
+}
+
+
+# Blocchi compatti (SABlocks, 2026-11-28): gemme di Spectrum senza blocco. Tutto COPIATO dal bismuth_block di Spectrum:
+# modello cube_all, loot che dà il blocco (survives_explosion), tag minecraft:mineable/pickaxe e beacon_base_blocks
+# (nessun needs_*_tool), ricette jar:data/spectrum/recipe/crafting_table/compacting/bismuth_block.json e
+# bismuth_crystals_from_bismuth_block.json (gruppo compacting, lucchetto = advancement di raccolta della gemma).
+# Colore Ink = quello della gemma in jar:data/spectrum/ink_color_mapping/item/spectrum.json (la Fusion Shrine delle
+# leghe li usa: senza colore /spectrum sanity li segnala).
+# Nomi come i blocchi di Spectrum («Block of Bismuth» dal Bismuth Crystal: senza la forma della gemma).
+# Texture: SEGNAPOSTO (texture_placeholder=True) finché l'utente non approva una proposta di design/texture/proposte/<id>/.
+COMPACT_BLOCKS = [
+    {"id": "midnight_chip_block", "gem": "spectrum:midnight_chip", "unlock": "spectrum:midgame/collect_midnight_chip",
+     "ink": "spectrum:gray", "name_en": "Block of Midnight Chip", "name_it": "Blocco di Midnight Chip"},
+    {"id": "stratine_gem_block", "gem": "spectrum:stratine_gem", "unlock": "spectrum:hidden/collect_stratine_gem",
+     "ink": "spectrum:red", "name_en": "Block of Stratine", "name_it": "Blocco di Stratine"},
+    {"id": "paltaeria_gem_block", "gem": "spectrum:paltaeria_gem", "unlock": "spectrum:hidden/collect_paltaeria_gem",
+     "ink": "spectrum:light_blue", "name_en": "Block of Paltaeria", "name_it": "Blocco di Paltaeria"},
+]
+
+
+def compact_recipe_paths(b):
+    gem = b["gem"].partition(":")[2]
+    return f"crafting_table/compacting/{b['id']}", f"crafting_table/compacting/{gem}_from_{b['id']}"
+
+
+COMPACT_VARIANTS = 4
+
+
+def gen_compact_blocks(lang):
+    for b in COMPACT_BLOCKS:
+        bid = f"{MOD}:{b['id']}"
+        # 4 texture scelte a caso per blocco, ognuna con rotazione x/y casuale: nel muro non si vede la ripetizione.
+        models = [f"{MOD}:block/{b['id']}_{i}" for i in range(1, COMPACT_VARIANTS + 1)]
+        write_json(f"assets/{MOD}/blockstates/{b['id']}.json", {"variants": {"": [
+            {"model": m, "x": x, "y": y} for m in models for x in (0, 90, 180, 270) for y in (0, 90, 180, 270)]}})
+        for m in models:
+            write_json(f"assets/{MOD}/models/{m.split(':')[1]}.json",
+                       {"parent": "minecraft:block/cube_all", "textures": {"all": m}})
+        write_json(f"assets/{MOD}/models/item/{b['id']}.json", {"parent": models[0]})
+        write_json(f"data/{MOD}/loot_table/blocks/{b['id']}.json", {
+            "type": "minecraft:block",
+            "pools": [{"rolls": 1, "bonus_rolls": 0.0, "entries": [{"type": "minecraft:item", "name": bid}],
+                       "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        to_block, to_gems = compact_recipe_paths(b)
+        write_json(f"data/{MOD}/recipe/{to_block}.json", {
+            "type": "spectrum:gated_crafting_shaped", "group": "compacting",
+            "pattern": ["GGG", "GGG", "GGG"], "key": {"G": {"item": b["gem"]}},
+            "result": {"id": bid, "count": 1}, "required_advancement": b["unlock"]})
+        write_json(f"data/{MOD}/recipe/{to_gems}.json", {
+            "type": "spectrum:gated_crafting_shapeless", "group": "compacting",
+            "ingredients": [{"item": bid}],
+            "result": {"id": b["gem"], "count": 9}, "required_advancement": b["unlock"]})
+        lang["en_us"][f"block.{MOD}.{b['id']}"] = b["name_en"]
+        lang["it_it"][f"block.{MOD}.{b['id']}"] = b["name_it"]
+    for tag in ("mineable/pickaxe", "beacon_base_blocks"):
+        write_json(f"data/minecraft/tags/block/{tag}.json", {"values": [f"{MOD}:{b['id']}" for b in COMPACT_BLOCKS]})
+
+
+def alloy_recipe_path(alloy):
+    return f"fusion_shrine/alloys/{alloy['id']}_ingot"
+
+
+def atm_pack_condition():
+    """neoforge:conditions delle leghe: Allthemodium presente e nessuna mod dei pack ATM ufficiali."""
+    return [{"type": "neoforge:mod_loaded", "modid": "allthemodium"},
+            {"type": "neoforge:not", "value": {"type": "neoforge:or", "values": [
+                {"type": "neoforge:mod_loaded", "modid": m} for m in ATM_PACK_MARKERS]}}]
+
+
+def gen_alloys(lang):
+    """Ricette delle 3 leghe (ALLOYS) e voce del libro. La voce ha la stessa condizione come load_condition di
+    Modonomicon (LoadConditionPreprocessor: modonomicon:not + modonomicon:mod_loaded si valutano al caricamento),
+    quindi nei pack ATM non esiste affatto, invece di mostrare pagine di ricette mancanti."""
+    pages = [{"type": "modonomicon:text", "title": f"book.{MOD}.guidebook.alloys.name",
+              "text": f"book.{MOD}.guidebook.alloys.page0.text"}]
+    for a in ALLOYS:
+        explain = f"{MOD}.recipe.fusion_shrine.explanation.{a['id']}"
+        write_json(f"data/{MOD}/recipe/{alloy_recipe_path(a)}.json", {
+            "neoforge:conditions": atm_pack_condition(),
+            "type": "spectrum:fusion_shrine",
+            "time": ALLOY_TIME,
+            "experience": ALLOY_XP,
+            "fluid": {"fluid": a["fluid"]},
+            "disable_yield_upgrades": True,
+            "ingredients": [{"tag": f"c:ingots/{m}", "count": 1} for m in a["metals"]]
+                           + [{"item": "allthemodium:piglich_heart", "count": 2},
+                              {"item": "spectrum:bismuth_block", "count": 1},
+                              {"item": a["gem"][0], "count": a["gem"][1]}]
+                           + [{"item": p, "count": 1} for p in a["pure"]],
+            "result": {"id": f"allthemodium:{a['id']}_ingot", "count": 1},
+            "required_advancement": gate(ALLOY_GATE),
+            "world_conditions": a["world"],
+            # Come le ricette di Spectrum con world_conditions: la condizione scritta nella ricetta (EMI, libro).
+            "description": {"type": "translatable", "translate": explain},
+        })
+        lang["en_us"][explain] = a["explain_en"]
+        lang["it_it"][explain] = a["explain_it"]
+        pages.append({"type": "spectrum:fusion_shrine_crafting", "title": f"item.allthemodium.{a['id']}_ingot",
+                      "recipe_id": f"{MOD}:{alloy_recipe_path(a)}"})
+    e = ALLOY_ENTRY
+    for code, sfx in (("en_us", "en"), ("it_it", "it")):
+        lang[code][f"book.{MOD}.guidebook.alloys.name"] = e["name_" + sfx]
+        lang[code][f"book.{MOD}.guidebook.alloys.page0.text"] = e["page0_" + sfx]
+    write_json(f"data/spectrum/modonomicon/books/guidebook/entries/equipment/{MOD}_alloys.json", {
+        "name": f"book.{MOD}.guidebook.alloys.name",
+        "description": f"book.{MOD}.added_by",
+        "load_condition": {"type": "modonomicon:and", "children": [
+            {"type": "modonomicon:mod_loaded", "mod_id": "allthemodium"},
+            {"type": "modonomicon:not", "child": {"type": "modonomicon:or", "children": [
+                {"type": "modonomicon:mod_loaded", "mod_id": m} for m in ATM_PACK_MARKERS]}}]},
+        "condition": {"type": "modonomicon:advancement", "advancement_id": gate(ALLOY_GATE)},
+        "icon": {"item": f"allthemodium:{ALLOYS[0]['id']}_ingot"},
+        "category": "spectrum:equipment",
+        "hide_while_locked": True,
+        "parents": [{"entry": e["parent"]}],
+        "background_u_index": 0,
+        "background_v_index": 0,
+        "x": e["x"],
+        "y": e["y"],
+        "pages": pages,
+    })
+
+
 def gen_object(obj, lang):
     gen_fusion_recipe(obj)
     gen_rest(obj, lang)
@@ -1209,8 +1377,12 @@ def gen_ink_colors():
     # Enchanter (es. come base del tier successivo) e /spectrum sanity li vuole colorati (checklist §E).
     mapping.setdefault(BEDROCK_MACE["ink"], []).append(f"{MOD}:{BEDROCK_MACE['id']}")
     mapping.setdefault(BEDROCK_MACE["base_ink"][0], []).append(BEDROCK_MACE["base_ink"][1])
+    # Piglich Heart (ingrediente delle leghe) arancio come la sua texture (media 199,147,44); senza, /spectrum sanity lo segnala.
+    mapping.setdefault("spectrum:orange", []).append("allthemodium:piglich_heart")
     for obj in OBJECTS:
         mapping.setdefault(FUSION_INK[obj["tier"]], []).append(f"{MOD}:{item_id(obj)}")
+    for b in COMPACT_BLOCKS:  # ingredienti delle leghe alla Fusion Shrine: colore della gemma
+        mapping.setdefault(b["ink"], []).append(f"{MOD}:{b['id']}")
     if mapping:
         write_json(f"data/{MOD}/ink_color_mapping/item/{MOD}.json", mapping)
 
@@ -1376,6 +1548,8 @@ def drop_stale_recipes():
     base = os.path.join(RES, f"data/{MOD}/recipe")
     wanted = {os.path.normpath(os.path.join(base, recipe_path(o) + ".json")) for o in OBJECTS}
     wanted.add(os.path.normpath(os.path.join(base, BEDROCK_MACE["recipe"] + ".json")))
+    wanted |= {os.path.normpath(os.path.join(base, alloy_recipe_path(a) + ".json")) for a in ALLOYS}
+    wanted |= {os.path.normpath(os.path.join(base, p + ".json")) for b in COMPACT_BLOCKS for p in compact_recipe_paths(b)}
     for dirpath, _, files in os.walk(base, topdown=False):
         for name in files:
             path = os.path.normpath(os.path.join(dirpath, name))
@@ -1527,6 +1701,8 @@ def main():
     drop_stale_lang(lang)
     gen_about_entry(lang)
     gen_bedrock_mace(lang)
+    gen_alloys(lang)
+    gen_compact_blocks(lang)
     for obj in OBJECTS:
         gen_object(obj, lang)
     for tier_id in TIERS:

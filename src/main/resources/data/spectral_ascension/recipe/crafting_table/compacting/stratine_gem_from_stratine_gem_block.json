@@ -1,0 +1,14 @@
+{
+  "type": "spectrum:gated_crafting_shapeless",
+  "group": "compacting",
+  "ingredients": [
+    {
+      "item": "spectral_ascension:stratine_gem_block"
+    }
+  ],
+  "result": {
+    "id": "spectrum:stratine_gem",
+    "count": 9
+  },
+  "required_advancement": "spectrum:hidden/collect_stratine_gem"
+}

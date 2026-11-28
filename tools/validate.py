@@ -89,6 +89,9 @@ ITEMS |= {f"{_tier_prefix[t]}_{piece.lower()}"
           for t, piece in re.findall(r'armorPiece\(SATier\.(\w+),[^,]+,\s*ArmorItem\.Type\.(\w+)', java)}
 if not ITEMS:
     err("nessun item trovato in SAItems")
+# Blocchi (SABlocks.gemBlock("id", ...): blocco + BlockItem con lo stesso id).
+BLOCKS = set(re.findall(r'gemBlock\("([a-z0-9_]+)"', java))
+ITEMS |= BLOCKS
 
 ADVS = {os.path.relpath(p, os.path.join(RES, f"data/{MOD}/advancement"))[:-5].replace(os.sep, "/")
         for p in walk(f"data/{MOD}/advancement") if p.endswith(".json")}
@@ -194,6 +197,10 @@ for rid in sorted(RECIPES):
             err(f"{where}: {len(ings)} ingredienti alla Fusion Shrine (da 1 a 7, liquido escluso)")
         if d.get("copy_components") and not d.get("disable_yield_upgrades"):
             err(f"{where}: upgrade con copy_components senza disable_yield_upgrades (rischio dupe, checklist D2)")
+    elif t in ("spectrum:gated_crafting_shaped", "spectrum:gated_crafting_shapeless"):  # compattazione (SABlocks)
+        ings = list(d.get("key", {}).values()) if t.endswith("shaped") else d.get("ingredients", [])
+        for ing in ings:
+            check_ingredient(where, ing)
     else:
         warn(f"{where}: tipo {t} non controllato")
     res = d.get("result", {})
@@ -211,8 +218,32 @@ for rid in sorted(RECIPES):
     group = d.get("group")
     if group:
         for lang, keys in LANG.items():
-            if f"recipeGroup.spectrum.{group}" not in keys:
+            if f"recipeGroup.spectrum.{group}" not in keys and group != "compacting":  # "compacting": tradotto da Spectrum
                 err(f"{where}: gruppo '{group}' senza traduzione recipeGroup.spectrum.{group} in {lang}")
+
+# Leghe di Allthemodium (gen_data.gen_alloys): 3 ricette, spente nei pack ATM (not allthetweaks), lucchetto T8 (non
+# prismatic: richiede già una lega), e la voce del libro con la stessa condizione come load_condition.
+_ALLOY_IDS = {"vibranium_allthemodium_alloy", "unobtainium_allthemodium_alloy", "unobtainium_vibranium_alloy"}
+_alloy_rids = {r for r in RECIPES if r.startswith("fusion_shrine/alloys/")}
+if _alloy_rids != {f"fusion_shrine/alloys/{a}_ingot" for a in _ALLOY_IDS}:
+    err(f"ricette delle leghe: attese 3 in fusion_shrine/alloys/, trovate {sorted(_alloy_rids)}")
+_not_atm = {"type": "neoforge:not", "value": {"type": "neoforge:or", "values": [
+    {"type": "neoforge:mod_loaded", "modid": "allthetweaks"}]}}
+for rid in sorted(_alloy_rids):
+    d = load_json(os.path.join(RES, f"data/{MOD}/recipe/{rid}.json")) or {}
+    if _not_atm not in d.get("neoforge:conditions", []):
+        err(f"ricetta {MOD}:{rid}: manca la condizione not allthetweaks (pack ATM)")
+    if d.get("required_advancement") != f"{MOD}:unlocks/tiers/argent":
+        err(f"ricetta {MOD}:{rid}: lucchetto {d.get('required_advancement')} invece di {MOD}:unlocks/tiers/argent")
+    if d.get("result") != {"id": f"allthemodium:{rid.rpartition('/')[2]}", "count": 1}:
+        err(f"ricetta {MOD}:{rid}: risultato {d.get('result')}")
+    if not d.get("world_conditions") or not d.get("disable_yield_upgrades"):
+        err(f"ricetta {MOD}:{rid}: mancano world_conditions o disable_yield_upgrades")
+_ae = load_json(os.path.join(RES, f"data/spectrum/modonomicon/books/guidebook/entries/equipment/{MOD}_alloys.json")) or {}
+if "allthetweaks" not in json.dumps(_ae.get("load_condition", {})):
+    err("voce delle leghe: manca la load_condition not allthetweaks (nei pack ATM mostrerebbe ricette mancanti)")
+if {p.get("recipe_id") for p in _ae.get("pages", []) if p.get("recipe_id")} != {f"{MOD}:{r}" for r in _alloy_rids}:
+    err("voce delle leghe: le pagine non coincidono con le 3 ricette")
 
 # ---------- Advancement ----------
 
@@ -352,7 +383,7 @@ for item in sorted(ITEMS):
             if ns == MOD and not os.path.exists(os.path.join(RES, f"assets/{MOD}/textures/{p}.png")):
                 err(f"item {item}: texture mancante {tex}")
     for lang, keys in LANG.items():
-        if f"item.{MOD}.{item}" not in keys:
+        if item not in BLOCKS and f"item.{MOD}.{item}" not in keys:  # i blocchi usano block.<mod>.<id>
             err(f"item {item}: manca la traduzione in {lang}")
     if not any(f'"{MOD}:{item}"' in open(os.path.join(RES, f"data/{MOD}/recipe/{r}.json"), encoding="utf-8").read()
                for r in RECIPES):
@@ -366,6 +397,34 @@ for item in sorted(ITEMS):
         tex = model.get("textures", {}).get("layer0", "")
         if tex != f"{MOD}:item/{item}":
             warn(f"item {item}: texture SEGNAPOSTO {tex} (da sostituire con la texture approvata)")
+
+# ---------- Blocchi: blockstate, modello, loot, tag del piccone, traduzione, texture ----------
+
+_pickaxe = (load_json(os.path.join(RES, "data/minecraft/tags/block/mineable/pickaxe.json")) or {}).get("values", [])
+for b in sorted(BLOCKS):
+    for rel in (f"assets/{MOD}/blockstates/{b}.json", f"data/{MOD}/loot_table/blocks/{b}.json"):
+        if not os.path.exists(os.path.join(RES, rel)):
+            err(f"blocco {b}: manca {rel}")
+    # Modelli del blockstate (anche liste di varianti casuali) e le loro texture.
+    _variants = (load_json(os.path.join(RES, f"assets/{MOD}/blockstates/{b}.json")) or {}).get("variants", {})
+    _models = {v["model"] for vs in _variants.values() for v in (vs if isinstance(vs, list) else [vs])}
+    if not _models:
+        err(f"blocco {b}: il blockstate non ha modelli")
+    for m in sorted(_models):
+        ns, path = m.split(":", 1)
+        model = load_json(os.path.join(RES, f"assets/{ns}/models/{path}.json"))
+        if model is None:
+            err(f"blocco {b}: manca il modello {m}")
+            continue
+        for tex in model.get("textures", {}).values():
+            tns, tpath = tex.split(":", 1)
+            if tns == MOD and not os.path.exists(os.path.join(RES, f"assets/{tns}/textures/{tpath}.png")):
+                err(f"blocco {b}: manca la texture {tex} del modello {m}")
+    if f"{MOD}:{b}" not in _pickaxe:
+        err(f"blocco {b}: non è in minecraft:mineable/pickaxe")
+    for lang, keys in LANG.items():
+        if f"block.{MOD}.{b}" not in keys:
+            err(f"blocco {b}: manca la traduzione in {lang}")
 
 # ---------- Tag ----------
 

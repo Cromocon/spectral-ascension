@@ -2,6 +2,7 @@ package cromocon.spectralascension.gametest;
 
 import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.item.SATier;
+import cromocon.spectralascension.registry.SABlocks;
 import cromocon.spectralascension.registry.SAItems;
 import de.dafuqs.spectrum.api.item.Preenchanted;
 import de.dafuqs.spectrum.blocks.fusion_shrine.FusionShrineBlockEntity;
@@ -340,6 +341,153 @@ public final class SACraftTests {
             report.add(id + " " + got);
         }
         finish(helper, "ricette T9", problems, report);
+    }
+
+    /** Tempo e meteo come /time set e /weather (Level.isRaining legge rainLevel, che /weather fa salire piano: qui subito). */
+    private static void setWorld(net.minecraft.server.level.ServerLevel level, long time, boolean rain) {
+        level.setDayTime(time);
+        level.setWeatherParameters(rain ? 0 : 6000, rain ? 6000 : 0, rain, false);
+        level.setRainLevel(rain ? 1f : 0f);
+        level.setThunderLevel(0f);
+    }
+
+    /**
+     * Le 3 leghe di Allthemodium alla Fusion Shrine (gen_data.ALLOYS). Spectrum controlla world_conditions solo all'avvio
+     * del craft (FusionShrineBlockEntity.serverTick, craftingTime == 0, con areConditionMetCurrently): qui si mette il
+     * mondo nella condizione sbagliata (la ricetta non deve partire) e poi in quella giusta, e si fa il craft. Tempo e
+     * meteo tornano come prima nello stesso tick. Il JSON deve avere la condizione «non in un pack ATM» (allthetweaks).
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void alloy_fusion_recipes(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var level = helper.getLevel();
+        var server = level.getServer();
+        long savedTime = level.getDayTime();
+        boolean savedRain = level.isRaining();
+        // gemBlock: il blocco compatto nostro (SABlocks) che la ricetta chiede, 1 solo (2026-11-28)
+        record Case(String alloy, long okTime, boolean okRain, long badTime, boolean badRain, Item gemBlock) {
+        }
+        var cases = List.of(new Case("vibranium_allthemodium_alloy", 6000, false, 6000, true, SABlocks.STRATINE_GEM_BLOCK.asItem()),  // giorno + sereno
+                new Case("unobtainium_allthemodium_alloy", 18000, false, 6000, false, SABlocks.PALTAERIA_GEM_BLOCK.asItem()),        // notte
+                new Case("unobtainium_vibranium_alloy", 6000, true, 6000, false, SABlocks.MIDNIGHT_CHIP_BLOCK.asItem()));            // pioggia
+        int row = 0;
+        try {
+            for (Case c : cases) {
+                String rid = "fusion_shrine/alloys/" + c.alloy() + "_ingot";
+                var holder = server.getRecipeManager().byKey(SpectralAscension.id(rid));
+                if (holder.isEmpty() || !(holder.get().value() instanceof FusionShrineRecipe r)) {
+                    problems.add(rid + ": manca la ricetta");
+                    continue;
+                }
+                Item ingot = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allthemodium", c.alloy() + "_ingot"));
+                if (r.getIngredientStacks().size() != 7) problems.add(rid + ": " + r.getIngredientStacks().size() + " ingredienti invece di 7");
+                if (r.getIngredientStacks().stream().noneMatch(i -> i.test(new ItemStack(c.gemBlock())) && i.getCount() == 1))
+                    problems.add(rid + ": non chiede 1 " + id(c.gemBlock()));
+                if (r.getCraftingTime() != 1200 || Math.abs(r.getExperience() - 32f) > 1e-4) problems.add(rid + ": tempo/xp " + r.getCraftingTime() + "/" + r.getExperience());
+                if (!r.areYieldAndEfficiencyUpgradesDisabled()) problems.add(rid + ": upgrade Yield non disabilitati");
+                ItemStack out = r.getResultItem(level.registryAccess());
+                if (!out.is(ingot) || out.getCount() != 1) problems.add(rid + ": risultato " + out);
+                BlockPos pos = SAFunctionTests.slot(helper, row++);
+                setWorld(level, c.badTime(), c.badRain());
+                if (r.areConditionMetCurrently(level, pos)) problems.add(rid + ": parte anche col mondo sbagliato");
+                setWorld(level, c.okTime(), c.okRain());
+                if (!r.areConditionMetCurrently(level, pos)) {
+                    problems.add(rid + ": non parte col mondo giusto");
+                    continue;
+                }
+                ItemStack result = fusionCraft(helper, r, ItemStack.EMPTY, pos, problems, rid);
+                if (!result.is(ingot) || result.getCount() != 1) problems.add(rid + ": il craft dà " + result);
+                // Condizione di caricamento nel JSON generato: neoforge:not { neoforge:or [ mod_loaded allthetweaks ] }.
+                var res = server.getResourceManager().getResource(SpectralAscension.id("recipe/" + rid + ".json"));
+                if (res.isEmpty()) {
+                    problems.add(rid + ": JSON non trovato");
+                } else try (var reader = res.get().openAsReader()) {
+                    var conds = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("neoforge:conditions");
+                    boolean notAtm = false;
+                    for (var e : conds) {
+                        var o = e.getAsJsonObject();
+                        if (o.get("type").getAsString().equals("neoforge:not") && o.getAsJsonObject("value").toString().contains("\"modid\":\"allthetweaks\""))
+                            notAtm = true;
+                    }
+                    if (!notAtm) problems.add(rid + ": nel JSON manca la condizione not allthetweaks");
+                } catch (java.io.IOException e) {
+                    problems.add(rid + ": " + e);
+                }
+                report.add(c.alloy() + " → " + result);
+            }
+        } finally {
+            setWorld(level, savedTime, savedRain);
+        }
+        finish(helper, "ricette delle leghe", problems, report);
+    }
+
+    /**
+     * Blocchi compatti (SABlocks, gen_data.COMPACT_BLOCKS): proprietà del bismuth_block di Spectrum, drop di sé stessi
+     * col piccone (anche di legno) e niente a mani nude, ricette 9 → 1 e 1 → 9 col lucchetto della gemma, colore Ink,
+     * sotto-tab Resources. Il Midnight Chip Block blocca la luce (cubo opaco).
+     */
+    @GameTest(template = EMPTY)
+    public static void compact_blocks(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var level = helper.getLevel();
+        var recipes = level.getServer().getRecipeManager();
+        var params = new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), false, level.registryAccess());
+        List<ItemStack> resources = new ArrayList<>();
+        for (var sub : ((de.dafuqs.fractal.interfaces.ICreativeTabParent) de.dafuqs.spectrum.registries.SpectrumItemGroups.MAIN.get()).fractal$getChildren()) {
+            if (sub.getIdentifier().equals(de.dafuqs.spectrum.api.item_group.ItemGroupIDs.SUBTAB_RESOURCES)) {
+                sub.buildContents(params);
+                resources.addAll(sub.getDisplayItems());
+            }
+        }
+        record Gem(net.minecraft.world.level.block.Block block, Item gem, String unlock, Object ink) {
+        }
+        var gems = List.of(
+                new Gem(SABlocks.MIDNIGHT_CHIP_BLOCK.get(), SpectrumItems.MIDNIGHT_CHIP.get(), "spectrum:midgame/collect_midnight_chip", de.dafuqs.spectrum.api.ink.color.InkColors.GRAY),
+                new Gem(SABlocks.STRATINE_GEM_BLOCK.get(), SpectrumItems.STRATINE_GEM.get(), "spectrum:hidden/collect_stratine_gem", de.dafuqs.spectrum.api.ink.color.InkColors.RED),
+                new Gem(SABlocks.PALTAERIA_GEM_BLOCK.get(), SpectrumItems.PALTAERIA_GEM.get(), "spectrum:hidden/collect_paltaeria_gem", de.dafuqs.spectrum.api.ink.color.InkColors.LIGHT_BLUE));
+        var bismuth = SpectrumBlocks.BISMUTH_BLOCK.get().defaultBlockState();
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        int row = 0;
+        for (Gem g : gems) {
+            Item item = g.block().asItem();
+            String name = id(item);
+            var state = g.block().defaultBlockState();
+            if (!(item instanceof net.minecraft.world.item.BlockItem)) problems.add(name + ": nessun BlockItem");
+            if (state.getDestroySpeed(level, BlockPos.ZERO) != bismuth.getDestroySpeed(level, BlockPos.ZERO)
+                    || !state.requiresCorrectToolForDrops() || state.getSoundType() != bismuth.getSoundType())
+                problems.add(name + ": proprietà diverse dal bismuth_block");
+            if (!state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)) problems.add(name + ": non è in mineable/pickaxe");
+            if (!new ItemStack(net.minecraft.world.item.Items.WOODEN_PICKAXE).isCorrectToolForDrops(state)) problems.add(name + ": il piccone di legno non basta");
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            if (player.hasCorrectToolForDrops(state)) problems.add(name + ": si raccoglie a mani nude");
+            if (state.getLightBlock(level, BlockPos.ZERO) != 15) problems.add(name + ": non blocca la luce");
+            // Rotto davvero dal giocatore col piccone: il drop a terra è il blocco.
+            BlockPos pos = SAFunctionTests.slot(helper, row++);
+            level.setBlockAndUpdate(pos, state);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+            var drops = net.minecraft.world.level.block.Block.getDrops(state, level, pos, null, player, player.getMainHandItem());
+            if (drops.size() != 1 || !drops.getFirst().is(item) || drops.getFirst().getCount() != 1) problems.add(name + ": drop " + drops);
+            level.removeBlock(pos, false);
+            // Compattazione come jar:data/spectrum/recipe/crafting_table/compacting/bismuth_*.json.
+            String gemPath = BuiltInRegistries.ITEM.getKey(g.gem()).getPath();
+            var toBlock = recipes.byKey(SpectralAscension.id("crafting_table/compacting/" + name));
+            var toGems = recipes.byKey(SpectralAscension.id("crafting_table/compacting/" + gemPath + "_from_" + name));
+            var reg = level.registryAccess();
+            if (toBlock.isEmpty() || !(toBlock.get().value() instanceof de.dafuqs.spectrum.api.recipe.GatedRecipe<?> gb)
+                    || !toBlock.get().value().getResultItem(reg).is(item) || toBlock.get().value().getIngredients().size() != 9
+                    || !toBlock.get().value().getIngredients().stream().allMatch(i -> i.test(new ItemStack(g.gem())))
+                    || !gb.getRequiredAdvancement().map(Object::toString).orElse("").equals(g.unlock()))
+                problems.add(name + ": ricetta 9 → 1 mancante o sbagliata");
+            if (toGems.isEmpty() || !(toGems.get().value() instanceof de.dafuqs.spectrum.api.recipe.GatedRecipe<?> gg)
+                    || !toGems.get().value().getResultItem(reg).is(g.gem()) || toGems.get().value().getResultItem(reg).getCount() != 9
+                    || !gg.getRequiredAdvancement().map(Object::toString).orElse("").equals(g.unlock()))
+                problems.add(name + ": ricetta 1 → 9 mancante o sbagliata");
+            var ink = de.dafuqs.spectrum.api.color.ColorRegistry.ITEM_COLORS.getInkColor(item);
+            if (ink.isEmpty() || ink.get() != g.ink()) problems.add(name + ": colore Ink " + ink);
+            if (resources.stream().noneMatch(st -> st.is(item))) problems.add(name + ": non è nella sotto-tab Resources");
+            report.add(name + " ok");
+        }
+        finish(helper, "blocchi compatti", problems, report);
     }
 
     private static String enchList(ItemStack stack) {

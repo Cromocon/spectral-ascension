@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "spectral_ascension:block/paltaeria_gem_block_4"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "allthemodium"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:or",
+        "values": [
+          {
+            "type": "neoforge:mod_loaded",
+            "modid": "allthetweaks"
+          }
+        ]
+      }
+    }
+  ],
+  "type": "spectrum:fusion_shrine",
+  "time": 1200,
+  "experience": 32.0,
+  "fluid": {
+    "fluid": "spectrum:liquid_crystal"
+  },
+  "disable_yield_upgrades": true,
+  "ingredients": [
+    {
+      "tag": "c:ingots/allthemodium",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/vibranium",
+      "count": 1
+    },
+    {
+      "item": "allthemodium:piglich_heart",
+      "count": 2
+    },
+    {
+      "item": "spectrum:bismuth_block",
+      "count": 1
+    },
+    {
+      "item": "spectral_ascension:stratine_gem_block",
+      "count": 1
+    },
+    {
+      "item": "spectrum:pure_azurite_block",
+      "count": 1
+    },
+    {
+      "item": "spectrum:pure_malachite_block",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "allthemodium:vibranium_allthemodium_alloy_ingot",
+    "count": 1
+  },
+  "required_advancement": "spectral_ascension:unlocks/tiers/argent",
+  "world_conditions": {
+    "time_of_day": "day",
+    "weather": "clear_sky"
+  },
+  "description": {
+    "type": "translatable",
+    "translate": "spectral_ascension.recipe.fusion_shrine.explanation.vibranium_allthemodium_alloy"
+  }
+}

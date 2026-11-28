@@ -2,6 +2,7 @@
   "spectrum:orange": [
     "allthemodium:allthemodium_ingot",
     "allthemodium:allthemodium_block",
+    "allthemodium:piglich_heart",
     "spectral_ascension:trichromatic_workstaff",
     "spectral_ascension:trichromatic_ultra_greatsword",
     "spectral_ascension:trichromatic_crossbow",
@@ -68,7 +69,8 @@
     "spectral_ascension:umbral_boots"
   ],
   "spectrum:gray": [
-    "minecraft:mace"
+    "minecraft:mace",
+    "spectral_ascension:midnight_chip_block"
   ],
   "spectrum:white": [
     "spectral_ascension:argent_workstaff",
@@ -87,5 +89,11 @@
     "spectral_ascension:argent_chestplate",
     "spectral_ascension:argent_leggings",
     "spectral_ascension:argent_boots"
+  ],
+  "spectrum:red": [
+    "spectral_ascension:stratine_gem_block"
+  ],
+  "spectrum:light_blue": [
+    "spectral_ascension:paltaeria_gem_block"
   ]
 }

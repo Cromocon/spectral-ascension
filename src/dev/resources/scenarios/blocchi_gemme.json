@@ -1,0 +1,31 @@
+// Muri 6x6 dei 3 blocchi compatti (4 texture a caso + rotazione x/y): controlla che le varianti si carichino
+// e che non si veda la stessa immagine ripetuta. Il blocco in mano mostra il modello item (variante _1).
+{
+  "description": "Muri 6x6 di Midnight Chip, Stratine e Paltaeria con varianti casuali",
+  "stop_on_fail": false,
+  "steps": [
+    {"action": "command", "expect": "any", "commands": [
+      "gamemode creative", "clear @s", "time set 6000", "weather clear",
+      "tp @s 306.5 -58.5 300.5 0 0"]},
+    {"action": "wait", "ticks": 40},
+    {"action": "command", "expect": "any", "commands": [
+      "fill 296 -60 310 316 -50 312 air",
+      "fill 297 -60 311 302 -55 311 spectral_ascension:midnight_chip_block",
+      "fill 304 -60 311 309 -55 311 spectral_ascension:stratine_gem_block",
+      "fill 311 -60 311 316 -55 311 spectral_ascension:paltaeria_gem_block",
+      "tp @s 306.5 -58.5 300.5 0 0"]},
+    {"action": "first_person"},
+    {"action": "hide_hud", "value": true, "hand": true},
+    {"action": "wait", "ticks": 60},
+    {"action": "screenshot", "name": "muri_blocchi_gemme"},
+    {"action": "command", "expect": "any", "commands": ["item replace entity @s weapon.mainhand with spectral_ascension:midnight_chip_block", "item replace entity @s weapon.offhand with spectral_ascension:midnight_chip_block"]},
+    {"action": "wait", "ticks": 20},
+    {"action": "screenshot", "name": "in_mano_midnight_chip_block"},
+    {"action": "command", "expect": "any", "commands": ["item replace entity @s weapon.mainhand with spectral_ascension:stratine_gem_block", "item replace entity @s weapon.offhand with spectral_ascension:stratine_gem_block"]},
+    {"action": "wait", "ticks": 20},
+    {"action": "screenshot", "name": "in_mano_stratine_gem_block"},
+    {"action": "command", "expect": "any", "commands": ["item replace entity @s weapon.mainhand with spectral_ascension:paltaeria_gem_block", "item replace entity @s weapon.offhand with spectral_ascension:paltaeria_gem_block"]},
+    {"action": "wait", "ticks": 20},
+    {"action": "screenshot", "name": "in_mano_paltaeria_gem_block"}
+  ]
+}
