@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.0
+
+Maces, Allthemodium alloys and a round of workstaff and armor improvements.
+
+### New
+- **Maces:** a bedrock mace and one mace per tier. Every Spectral Ascension mace always has Wind Burst, however you get it: IV on the bedrock mace, then VI, VII, VIII and X from Trichromatic to Prismatic.
+- **Allthemodium alloys at the Fusion Shrine:** recipes for the three Allthemodium alloys, each with its own weather or time of day, and a new guidebook entry. A recipe is active only when nothing else in the pack already makes that alloy, so packs with their own alloy recipes (like ATM10) keep theirs.
+- **Gem blocks:** Block of Midnight Chip, Block of Stratine and Block of Paltaeria, crafted from 9 gems and back. The Block of Midnight Chip gives off dark particles.
+- **Infused boots:** fusing an Ink-upgraded Shieldgrasp Amulet into the Trichromatic boots keeps its upgrades, and the bonus Azure Dike carries over to every later tier of those boots.
+
+### Changes
+- **Enchantments:** the main enchantment of each item now follows the ATM10 cap: 2 below it on Trichromatic, 1 below on Umbral, at the cap on Argent and 2 above on Prismatic. Secondary enchantments are unchanged.
+- **Workstaff menu:** the mode menu is now radial, with a smaller Back button in the middle of the sub-menus.
+- **Workstaff area mining:** the whole area breaks at once instead of a moment after the targeted block, with far fewer break particles.
+- **FTB Ultimine:** with the workstaff area active, the area breaks first, then Ultimine breaks the nearest blocks outside it, up to Ultimine's own limit (FTB Ranks limits included).
+- **Azure Dike:** with the full set, Dike trinkets that are not part of the armor, like Aether-Graced Nectar Gloves, still add their Azure Dike.
+- **Eternal Classics:** the sword and the mace are redrawn for all four tiers.
+- **Textures:** Trichromatic, Umbral and Argent items and armor are no longer animated; Prismatic and the Eternal Classics pack still are.
+
+### Requirements
+Minecraft 1.21.1, NeoForge 21.1.265 or newer, Spectrum 1.12.9 and Revelationary 1.5.2 (not part of ATM10), Allthemodium 3.2.1 or newer, Curios 9.5.1 or newer (already required by Spectrum and part of ATM10). Install on both client and server.
+
 ## 0.3.0
 
 Texture update.

@@ -16,7 +16,7 @@ Spectral Ascension is an unofficial addon for [Spectrum](https://github.com/DaFu
 
 ## Four tiers, one climb
 
-Each tier has 15 pieces: a full set of tools, Spectrum's special weapons and a full suit of armor. Every tier is built from the gear of the tier below, and the first one starts from Spectrum's own endgame equipment, so your gear grows with you instead of being replaced.
+Each tier has 16 pieces: a full set of tools, Spectrum's special weapons, a mace and a full suit of armor. Every tier is built from the gear of the tier below, and the first one starts from Spectrum's own endgame equipment, so your gear grows with you instead of being replaced.
 
 - **Trichromatic** opens the path once you reach Spectrum's late game and start working with Allthemodium.
 - **Umbral** follows with vibranium.
@@ -28,7 +28,7 @@ Each tier mines like the Allthemodium tools of its metal, hits harder than the o
 ## What is in a tier
 
 - **Tools:** workstaff (the pickaxe of each tier), axe, shovel, hoe and shears.
-- **Weapons:** sword, bow, ultra greatsword, crossbow and bident.
+- **Weapons:** sword, mace, bow, ultra greatsword, crossbow and bident.
 - **Utility:** a fishing rod that, like Spectrum's bedrock rod, can fish in lava.
 - **Armor:** helmet, chestplate, leggings and boots.
 
