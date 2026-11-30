@@ -160,6 +160,18 @@ if (project.hasProperty('apothic')) {
     tasks.matching { it.name in ['runClient', 'runClientAuto', 'runGameTestServer'] }.configureEach { dependsOn copyApothicConfig }
 }
 
+// Con -Pultimine: config di FTB Ultimine dell'istanza ATM10 (src/gametest-config/ultimine, copia di config/ftbultimine-server.snbt:
+// max_blocks 64, nessun cooldown, esaurimento 20) nella cartella del client, a ogni avvio. FTB Ranks (jar in libs/ultimine) usa
+// i suoi default (member/vip/admin, come i mondi ATM10). Solo sviluppo, mai nel jar.
+var copyUltimineConfig = tasks.register('copyUltimineConfig', Copy) {
+    outputs.upToDateWhen { false }
+    into 'run'
+    from('src/gametest-config/ultimine') { into 'client/config' }
+}
+if (project.hasProperty('ultimine')) {
+    tasks.matching { it.name in ['runClient', 'runClientAuto'] }.configureEach { dependsOn copyUltimineConfig }
+}
+
 // Crea il mondo di test sa_test se non esiste (non lo sovrascrive mai). Lo script è solo locale (tools/reset_test_world.py è
 // in .gitignore): in un clone pulito il task viene saltato e runClient parte con un mondo nuovo.
 var resetTestWorldScript = file('tools/reset_test_world.py')
