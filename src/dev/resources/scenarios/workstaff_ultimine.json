@@ -1,0 +1,491 @@
+// FTB Ultimine VERO (tools/run_auto.sh --ultimine --scenario workstaff_ultimine). Muro di pietra 20x10 a nord (z=797), blocco mirato (800,-60,797).
+// Sopravvivenza, Haste, Efficiency VIII: pietra istantanea. Si conta la pietra RIMASTA nel muro (200 all'inizio).
+// Piccone + Ultimine, T8 con area 7x7, 3x3, 5x5, senza area, piccone, 7x7 con 15 terra dentro l'area. Sempre 64 blocchi scavati (pietra rimasta 136; col caso terra anche 64 blocchi d'aria nel muro): prima tutta l'area, poi Ultimine fuori dall'area (WorkstaffUltimine). Pavimento di TERRA: con la pietra il flood fill di Ultimine scendeva nel pavimento (era il finto «riscaldamento» 31, 54, 61: blocchi del pavimento contati fuori dal muro).
+{
+ "description": "Workstaff + FTB Ultimine vero: pietra scavata per ogni area",
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=item]",
+    "effect give @s minecraft:saturation 600 10 true",
+    "effect give @s minecraft:haste 600 1 true",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "fill 790 -61 790 810 -45 803 minecraft:air",
+    "fill 790 -62 790 810 -62 803 minecraft:dirt",
+    "tp @s 800.5 -61 800.5 180 0",
+    "item replace entity @s inventory.10 with spectrum:pigment_palette[spectrum:ink_storage={max_energy_total:0L,max_per_color:100000L,stored_energy:{\"spectrum:white\":100000L}}]"
+   ]
+  },
+  {
+   "action": "ultimine",
+   "pressed": true
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -61 797 809 -52 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "minecraft:netherite_pickaxe[minecraft:enchantments={levels:{'minecraft:efficiency':8}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south"
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "count_blocks",
+   "side": "server",
+   "from": [
+    790,
+    -61,
+    797
+   ],
+   "to": [
+    809,
+    -52,
+    797
+   ],
+   "block": "minecraft:stone",
+   "min": 136,
+   "max": 136
+  },
+  {
+   "action": "dump_wall",
+   "from": [
+    790,
+    -52,
+    797
+   ],
+   "to": [
+    809,
+    -61,
+    797
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -61 797 809 -52 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:argent_workstaff[spectrum:aoe=3,minecraft:enchantments={levels:{'minecraft:efficiency':8,'minecraft:fortune':8}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south"
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "count_blocks",
+   "side": "server",
+   "from": [
+    790,
+    -61,
+    797
+   ],
+   "to": [
+    809,
+    -52,
+    797
+   ],
+   "block": "minecraft:stone",
+   "min": 136,
+   "max": 136
+  },
+  {
+   "action": "dump_wall",
+   "from": [
+    790,
+    -52,
+    797
+   ],
+   "to": [
+    809,
+    -61,
+    797
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -61 797 809 -52 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:argent_workstaff[spectrum:aoe=1,minecraft:enchantments={levels:{'minecraft:efficiency':8,'minecraft:fortune':8}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south"
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "count_blocks",
+   "side": "server",
+   "from": [
+    790,
+    -61,
+    797
+   ],
+   "to": [
+    809,
+    -52,
+    797
+   ],
+   "block": "minecraft:stone",
+   "min": 136,
+   "max": 136
+  },
+  {
+   "action": "dump_wall",
+   "from": [
+    790,
+    -52,
+    797
+   ],
+   "to": [
+    809,
+    -61,
+    797
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -61 797 809 -52 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:argent_workstaff[spectrum:aoe=2,minecraft:enchantments={levels:{'minecraft:efficiency':8,'minecraft:fortune':8}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south"
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "count_blocks",
+   "side": "server",
+   "from": [
+    790,
+    -61,
+    797
+   ],
+   "to": [
+    809,
+    -52,
+    797
+   ],
+   "block": "minecraft:stone",
+   "min": 136,
+   "max": 136
+  },
+  {
+   "action": "dump_wall",
+   "from": [
+    790,
+    -52,
+    797
+   ],
+   "to": [
+    809,
+    -61,
+    797
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -61 797 809 -52 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:efficiency':8,'minecraft:fortune':8}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south"
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "count_blocks",
+   "side": "server",
+   "from": [
+    790,
+    -61,
+    797
+   ],
+   "to": [
+    809,
+    -52,
+    797
+   ],
+   "block": "minecraft:stone",
+   "min": 136,
+   "max": 136
+  },
+  {
+   "action": "dump_wall",
+   "from": [
+    790,
+    -52,
+    797
+   ],
+   "to": [
+    809,
+    -61,
+    797
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -61 797 809 -52 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "minecraft:netherite_pickaxe[minecraft:enchantments={levels:{'minecraft:efficiency':8}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south"
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "count_blocks",
+   "side": "server",
+   "from": [
+    790,
+    -61,
+    797
+   ],
+   "to": [
+    809,
+    -52,
+    797
+   ],
+   "block": "minecraft:stone",
+   "min": 136,
+   "max": 136
+  },
+  {
+   "action": "dump_wall",
+   "from": [
+    790,
+    -52,
+    797
+   ],
+   "to": [
+    809,
+    -61,
+    797
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -61 797 809 -52 797 minecraft:stone",
+    "fill 798 -58 797 802 -56 797 minecraft:dirt"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:argent_workstaff[spectrum:aoe=3,minecraft:enchantments={levels:{'minecraft:efficiency':8,'minecraft:fortune':8}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south"
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "count_blocks",
+   "side": "server",
+   "from": [
+    790,
+    -61,
+    797
+   ],
+   "to": [
+    809,
+    -52,
+    797
+   ],
+   "block": "minecraft:stone",
+   "min": 136,
+   "max": 136
+  },
+  {
+   "action": "count_blocks",
+   "side": "server",
+   "from": [
+    790,
+    -61,
+    797
+   ],
+   "to": [
+    809,
+    -52,
+    797
+   ],
+   "block": "minecraft:air",
+   "min": 64,
+   "max": 64
+  },
+  {
+   "action": "dump_wall",
+   "from": [
+    790,
+    -52,
+    797
+   ],
+   "to": [
+    809,
+    -61,
+    797
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -61 797 809 -52 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "ultimine",
+   "pressed": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "kill @e[type=item]",
+    "fill 790 -62 790 810 -62 803 minecraft:dirt",
+    "fill 790 -61 790 810 -45 803 minecraft:air",
+    "effect clear @s"
+   ]
+  }
+ ]
+}

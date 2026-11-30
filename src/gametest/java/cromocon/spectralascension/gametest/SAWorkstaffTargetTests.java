@@ -17,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.EventPriority;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -113,6 +112,10 @@ public final class SAWorkstaffTargetTests {
      * tutta la selezione con gameMode.destroyBlock, il blocco mirato per primo, poi annulla l'evento esterno.
      */
     private static void onBreak(BlockEvent.BreakEvent event) {
+        if (fakeUltimineWall != null && !fakeUltimineBreaking && event.getPlayer() instanceof ServerPlayer sp) {
+            ultimineWithHandler(event, sp);
+            return;
+        }
         List<BlockPos> list = fakeUltimine;
         if (list == null || fakeUltimineBreaking || !event.getPos().equals(list.getFirst())
                 || !(event.getPlayer() instanceof ServerPlayer player)) {
@@ -158,20 +161,85 @@ public final class SAWorkstaffTargetTests {
         clearAround(helper, aCenter, 12);
         c.forEach(p -> helper.getLevel().removeBlock(p, false));
 
-        // Budget condiviso con Ultimine: −(N − 1) sul limite, N = blocchi dell'area; tetto del tier (T7 con aoe 4 = 7×7).
-        int[] expected = {0, -8, -24, -48, -80};
-        for (int r = 0; r <= 4; r++) {
-            int got = WorkstaffUltimine.maxBlocksModifier(staff(helper, SAItems.PRISMATIC_WORKSTAFF.get(), r));
-            expect(problems, got == expected[r], "Alloy raggio " + r + ": modificatore " + got + " invece di " + expected[r]);
-        }
-        int capped = WorkstaffUltimine.maxBlocksModifier(staff(helper, SAItems.UMBRAL_WORKSTAFF.get(), 4));
-        expect(problems, capped == -48, "T7 con aoe 4: modificatore " + capped + " invece di -48 (7×7)");
-        boolean ultimine = ModList.get().isLoaded("ftbultimine");
-        boolean hasModifier = staff(helper, SAItems.PRISMATIC_WORKSTAFF.get(), 4).getAttributeModifiers().modifiers().stream()
-                .anyMatch(e -> e.modifier().id().equals(WorkstaffUltimine.MODIFIER_ID));
-        expect(problems, hasModifier == ultimine, "modificatore di Ultimine " + (hasModifier ? "presente" : "assente") + " con Ultimine " + (ultimine ? "caricato" : "assente"));
-        report.add("budget Ultimine " + java.util.Arrays.toString(expected) + ", modificatore sull'oggetto: " + hasModifier);
         finish(helper, "workstaff_area_ultimine_nested", problems, report);
+    }
+
+    private static List<BlockPos> fakeUltimineWall;
+
+    /**
+     * Come FTB Ultimine con il nostro BlockBreakHandler: lista = blocchi del muro uguali al mirato, ordinati per distanza,
+     * tagliati a 64 + il modificatore temporaneo di max_blocks (WorkstaffUltimine.boost, solo con la sessione aperta);
+     * per ognuno WorkstaffUltimine.breakBlock e, se PASS, gameMode.destroyBlock come il ripiego di Ultimine.
+     */
+    private static void ultimineWithHandler(BlockEvent.BreakEvent event, ServerPlayer player) {
+        BlockPos origin = event.getPos();
+        var level = player.serverLevel();
+        var origState = level.getBlockState(origin);
+        int max = 64 + (WorkstaffUltimine.sessionOpen(player) ? WorkstaffUltimine.boost(player.getMainHandItem()) : 0);
+        List<BlockPos> list = fakeUltimineWall.stream().filter(p -> level.getBlockState(p) == origState)
+                .sorted(java.util.Comparator.comparingDouble(p -> p.distSqr(origin)))
+                .limit(max).toList();
+        fakeUltimineBreaking = true;
+        try {
+            for (BlockPos p : list) {
+                if (WorkstaffUltimine.breakBlock(player, p) == WorkstaffUltimine.Result.PASS) player.gameMode.destroyBlock(p);
+            }
+        } finally {
+            fakeUltimineBreaking = false;
+        }
+        event.setCanceled(true);
+    }
+
+    /**
+     * Ultimine (finto, con il nostro BlockBreakHandler) + Alloy su un muro di pietra 20×10: prima tutta l'area, poi
+     * Ultimine fuori dall'area fino a 64 in tutto. 7×7 = 49 + 15, 3×3 = 9 + 55, 1×1 = 64 di Ultimine e basta; con
+     * terra dentro l'area (Ultimine sceglie solo pietra) l'area rompe tutto e il totale resta 64.
+     */
+    @GameTest(template = EMPTY)
+    public static void workstaff_area_ultimine_budget(GameTestHelper helper) {
+        if (!fakeUltimineRegistered) {
+            NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, SAWorkstaffTargetTests::onBreak);
+            fakeUltimineRegistered = true;
+        }
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        BlockPos feet = helper.absolutePos(new BlockPos(0, WALL_Y + 30, 0));
+        BlockPos center = feet.offset(0, 1, 2);
+        List<BlockPos> wall = new ArrayList<>();
+        for (int dx = -10; dx <= 9; dx++)
+            for (int dy = -2; dy <= 7; dy++) wall.add(center.offset(dx, dy, 0));
+        ServerPlayer player = mockPlayer(helper);
+        aim(player, feet, 0.0F, 0.0F);
+        var oldMax = WorkstaffUltimine.ultimineMaxBlocks;
+        // raggio, terra dentro l'area?
+        int[][] cases = {{3, 0}, {1, 0}, {0, 0}, {3, 1}};
+        for (int[] c : cases) {
+            int r = c[0];
+            wall.forEach(p -> helper.getLevel().setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+            List<BlockPos> area = new ArrayList<>(WorkstaffArea.positions(center, net.minecraft.core.Direction.NORTH, r));
+            area.add(center);
+            if (c[1] == 1) // terra nelle righe sopra il mirato, dentro il 7×7
+                for (int dx = -2; dx <= 2; dx++)
+                    for (int dy = 2; dy <= 4; dy++) helper.getLevel().setBlockAndUpdate(center.offset(dx, dy, 0), Blocks.DIRT.defaultBlockState());
+            player.setItemInHand(InteractionHand.MAIN_HAND, staff(helper, SAItems.PRISMATIC_WORKSTAFF.get(), r));
+            WorkstaffUltimine.ultimineMaxBlocks = p -> 64;
+            fakeUltimineWall = wall;
+            try {
+                player.gameMode.destroyBlock(center);
+            } finally {
+                fakeUltimineWall = null;
+                WorkstaffUltimine.ultimineMaxBlocks = oldMax;
+            }
+            String name = (2 * r + 1) + "×" + (2 * r + 1) + (c[1] == 1 ? " con terra" : "");
+            long broken = wall.size() - left(helper, wall), areaLeft = left(helper, area);
+            report.add(name + ": rotti " + broken + ", area rimasta " + areaLeft + "/" + area.size());
+            expect(problems, broken == 64, name + ": rotti " + broken + " invece di 64");
+            expect(problems, areaLeft == 0, name + ": area non scavata tutta, rimasti " + areaLeft);
+            expect(problems, !WorkstaffUltimine.sessionOpen(player), name + ": sessione di Ultimine rimasta aperta");
+            wall.forEach(p -> helper.getLevel().removeBlock(p, false));
+        }
+        expect(problems, WorkstaffUltimine.boost(staff(helper, SAItems.UMBRAL_WORKSTAFF.get(), 4)) == 48, "T7 con aoe 4: boost diverso da 48 (7×7)");
+        clearAround(helper, center, 16);
+        finish(helper, "workstaff_area_ultimine_budget", problems, report);
     }
 
     /**

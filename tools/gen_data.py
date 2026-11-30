@@ -264,9 +264,13 @@ OBJECTS = [
      "enchantments": {"minecraft:fire_protection": 7},
      "en": "Boots", "it": "Stivali",
      "guide_en": "A Shieldgrasp Amulet and an Azuresque Dike Core went into these. Fire and lava hardly frighten "
-                 "me anymore.\\\nTogether with the rest of the armor, the trinkets inside seem to work again.",
+                 "me anymore.\\\nTogether with the rest of the armor, the trinkets inside seem to work again.\\\n"
+                 "The improvements I had made to the Shieldgrasp Amulet seem to be kept, but after this I can no "
+                 "longer improve them.",
      "guide_it": "Qui dentro sono finiti uno Shieldgrasp Amulet e un Azuresque Dike Core. Fuoco e lava non mi fanno "
-                 "quasi più paura.\\\nSembra che insieme al resto dell'armatura riprendano a funzionare."},
+                 "quasi più paura.\\\nSembra che insieme al resto dell'armatura riprendano a funzionare.\\\n"
+                 "Sembra che i miglioramenti che avevo fatto allo Shieldgrasp Amulet siano mantenuti, ma dopo perdo "
+                 "la possibilità di potenziarli."},
 ]
 
 # Incantesimo principale di ogni oggetto (2026-11-27, regola utente): T6 tetto ATM10 - 2, T7 tetto - 1, T8 tetto, T9 tetto + 2
@@ -950,11 +954,9 @@ def gen_fusion_recipe(obj):
 # onyx_shard.json; Spectrum le controlla solo all'avvio del craft, FusionShrineBlockEntity.serverTick con
 # craftingTime == 0). Niente pigmento, 1 lingotto, nessuna ricetta del blocco (si compatta già 9 -> 1).
 # Lucchetto: il T8 (argent), NON prismatic, che richiede già una lega (stallo).
-# Condizione: solo con Allthemodium e FUORI dai pack ATM ufficiali, che hanno già le loro ricette in KubeJS
-# (kubejs/server_scripts/modpack/atm_alloys.js). Il segnale è allthetweaks (AllTheTweaks, la mod dell'ATM Star): è in
-# tutti i pack ATM 1.21.1 (ATM10, ATM10 Sky, ATM10-L, Aeronautics). atmcompat NO: manca in ATM10-L e, essendo un ponte
-# di compatibilità pubblico, potrebbe stare in un pack qualsiasi e spegnere la ricetta dove serve.
-ATM_PACK_MARKERS = ["allthetweaks"]
+# Condizione: solo con Allthemodium. Se un'altra mod sa già fare la lega (ATM10 con KubeJS, Tinkers), la nostra ricetta di
+# quella lega la toglie il codice dopo il caricamento (AlloyRecipeGate + RecipeManagerMixin): un pack non basta come segnale.
+ALLOY_ACTIVE_ADV = "hidden/alloy_recipes_active"  # dato dal codice se resta attiva almeno una nostra ricetta
 ALLOY_GATE = "t8"
 ALLOY_TIME, ALLOY_XP = 1200, 32.0
 ALLOYS = [
@@ -1051,23 +1053,18 @@ def alloy_recipe_path(alloy):
     return f"fusion_shrine/alloys/{alloy['id']}_ingot"
 
 
-def atm_pack_condition():
-    """neoforge:conditions delle leghe: Allthemodium presente e nessuna mod dei pack ATM ufficiali."""
-    return [{"type": "neoforge:mod_loaded", "modid": "allthemodium"},
-            {"type": "neoforge:not", "value": {"type": "neoforge:or", "values": [
-                {"type": "neoforge:mod_loaded", "modid": m} for m in ATM_PACK_MARKERS]}}]
-
-
 def gen_alloys(lang):
-    """Ricette delle 3 leghe (ALLOYS) e voce del libro. La voce ha la stessa condizione come load_condition di
-    Modonomicon (LoadConditionPreprocessor: modonomicon:not + modonomicon:mod_loaded si valutano al caricamento),
-    quindi nei pack ATM non esiste affatto, invece di mostrare pagine di ricette mancanti."""
+    """Ricette delle 3 leghe (ALLOYS), voce del libro e advancement nascosto ALLOY_ACTIVE_ADV. La voce si sblocca col
+    T8 E con ALLOY_ACTIVE_ADV: dove tutte le nostre ricette sono state tolte resta nascosta (niente ricette mancanti)."""
     pages = [{"type": "modonomicon:text", "title": f"book.{MOD}.guidebook.alloys.name",
               "text": f"book.{MOD}.guidebook.alloys.page0.text"}]
+    # Nessun display: invisibile e senza notifica. Criterio "active" = AlloyRecipeGate.CRITERION.
+    write_json(f"data/{MOD}/advancement/{ALLOY_ACTIVE_ADV}.json",
+               {"criteria": {"active": {"trigger": "minecraft:impossible"}}, "requirements": [["active"]]})
     for a in ALLOYS:
         explain = f"{MOD}.recipe.fusion_shrine.explanation.{a['id']}"
         write_json(f"data/{MOD}/recipe/{alloy_recipe_path(a)}.json", {
-            "neoforge:conditions": atm_pack_condition(),
+            "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "allthemodium"}],
             "type": "spectrum:fusion_shrine",
             "time": ALLOY_TIME,
             "experience": ALLOY_XP,
@@ -1095,11 +1092,9 @@ def gen_alloys(lang):
     write_json(f"data/spectrum/modonomicon/books/guidebook/entries/equipment/{MOD}_alloys.json", {
         "name": f"book.{MOD}.guidebook.alloys.name",
         "description": f"book.{MOD}.added_by",
-        "load_condition": {"type": "modonomicon:and", "children": [
-            {"type": "modonomicon:mod_loaded", "mod_id": "allthemodium"},
-            {"type": "modonomicon:not", "child": {"type": "modonomicon:or", "children": [
-                {"type": "modonomicon:mod_loaded", "mod_id": m} for m in ATM_PACK_MARKERS]}}]},
-        "condition": {"type": "modonomicon:advancement", "advancement_id": gate(ALLOY_GATE)},
+        "condition": {"type": "modonomicon:and", "children": [
+            {"type": "modonomicon:advancement", "advancement_id": gate(ALLOY_GATE)},
+            {"type": "modonomicon:advancement", "advancement_id": f"{MOD}:{ALLOY_ACTIVE_ADV}"}]},
         "icon": {"item": f"allthemodium:{ALLOYS[0]['id']}_ingot"},
         "category": "spectrum:equipment",
         "hide_while_locked": True,

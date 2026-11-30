@@ -1,6 +1,7 @@
 package cromocon.spectralascension;
 
 import com.mojang.logging.LogUtils;
+import cromocon.spectralascension.compat.AlloyRecipeGate;
 import cromocon.spectralascension.item.SAArmorSet;
 import cromocon.spectralascension.item.MaceWindBurst;
 import cromocon.spectralascension.item.SAEnchantCap;
@@ -55,6 +56,7 @@ public final class SpectralAscension {
         // game bus, LOWEST = dopo Apothic: libro estratto all'incudine da un nostro oggetto tagliato al tetto ATM10
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SAEnchantCap::onAnvilUpdate);
         NeoForge.EVENT_BUS.addListener(MaceWindBurst::onGrindstoneTake); // game bus: XP della mola senza il Wind Burst intrinseco
+        NeoForge.EVENT_BUS.addListener(AlloyRecipeGate::onDatapackSync); // game bus: advancement della voce delle leghe (login, /reload)
         modBus.addListener(SpectralAscension::commonSetup);             // mod bus: comportamenti dei dispenser
     }
 

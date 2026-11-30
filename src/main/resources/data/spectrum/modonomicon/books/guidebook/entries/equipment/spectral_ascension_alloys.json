@@ -1,30 +1,18 @@
 {
   "name": "book.spectral_ascension.guidebook.alloys.name",
   "description": "book.spectral_ascension.added_by",
-  "load_condition": {
+  "condition": {
     "type": "modonomicon:and",
     "children": [
       {
-        "type": "modonomicon:mod_loaded",
-        "mod_id": "allthemodium"
+        "type": "modonomicon:advancement",
+        "advancement_id": "spectral_ascension:unlocks/tiers/argent"
       },
       {
-        "type": "modonomicon:not",
-        "child": {
-          "type": "modonomicon:or",
-          "children": [
-            {
-              "type": "modonomicon:mod_loaded",
-              "mod_id": "allthetweaks"
-            }
-          ]
-        }
+        "type": "modonomicon:advancement",
+        "advancement_id": "spectral_ascension:hidden/alloy_recipes_active"
       }
     ]
-  },
-  "condition": {
-    "type": "modonomicon:advancement",
-    "advancement_id": "spectral_ascension:unlocks/tiers/argent"
   },
   "icon": {
     "item": "allthemodium:vibranium_allthemodium_alloy_ingot"

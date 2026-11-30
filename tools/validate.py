@@ -221,18 +221,17 @@ for rid in sorted(RECIPES):
             if f"recipeGroup.spectrum.{group}" not in keys and group != "compacting":  # "compacting": tradotto da Spectrum
                 err(f"{where}: gruppo '{group}' senza traduzione recipeGroup.spectrum.{group} in {lang}")
 
-# Leghe di Allthemodium (gen_data.gen_alloys): 3 ricette, spente nei pack ATM (not allthetweaks), lucchetto T8 (non
-# prismatic: richiede già una lega), e la voce del libro con la stessa condizione come load_condition.
+# Leghe di Allthemodium (gen_data.gen_alloys): 3 ricette con la sola condizione mod_loaded allthemodium (se un'altra mod
+# fa già la lega le toglie AlloyRecipeGate in Java), lucchetto T8 (non prismatic: richiede già una lega), e la voce del
+# libro sbloccata da T8 + advancement nascosto hidden/alloy_recipes_active (dato dal codice), senza load_condition.
 _ALLOY_IDS = {"vibranium_allthemodium_alloy", "unobtainium_allthemodium_alloy", "unobtainium_vibranium_alloy"}
 _alloy_rids = {r for r in RECIPES if r.startswith("fusion_shrine/alloys/")}
 if _alloy_rids != {f"fusion_shrine/alloys/{a}_ingot" for a in _ALLOY_IDS}:
     err(f"ricette delle leghe: attese 3 in fusion_shrine/alloys/, trovate {sorted(_alloy_rids)}")
-_not_atm = {"type": "neoforge:not", "value": {"type": "neoforge:or", "values": [
-    {"type": "neoforge:mod_loaded", "modid": "allthetweaks"}]}}
 for rid in sorted(_alloy_rids):
     d = load_json(os.path.join(RES, f"data/{MOD}/recipe/{rid}.json")) or {}
-    if _not_atm not in d.get("neoforge:conditions", []):
-        err(f"ricetta {MOD}:{rid}: manca la condizione not allthetweaks (pack ATM)")
+    if d.get("neoforge:conditions") != [{"type": "neoforge:mod_loaded", "modid": "allthemodium"}]:
+        err(f"ricetta {MOD}:{rid}: condizioni {d.get('neoforge:conditions')} invece di solo mod_loaded allthemodium")
     if d.get("required_advancement") != f"{MOD}:unlocks/tiers/argent":
         err(f"ricetta {MOD}:{rid}: lucchetto {d.get('required_advancement')} invece di {MOD}:unlocks/tiers/argent")
     if d.get("result") != {"id": f"allthemodium:{rid.rpartition('/')[2]}", "count": 1}:
@@ -240,8 +239,13 @@ for rid in sorted(_alloy_rids):
     if not d.get("world_conditions") or not d.get("disable_yield_upgrades"):
         err(f"ricetta {MOD}:{rid}: mancano world_conditions o disable_yield_upgrades")
 _ae = load_json(os.path.join(RES, f"data/spectrum/modonomicon/books/guidebook/entries/equipment/{MOD}_alloys.json")) or {}
-if "allthetweaks" not in json.dumps(_ae.get("load_condition", {})):
-    err("voce delle leghe: manca la load_condition not allthetweaks (nei pack ATM mostrerebbe ricette mancanti)")
+if "load_condition" in _ae:
+    err("voce delle leghe: load_condition non prevista (la nasconde l'advancement hidden/alloy_recipes_active)")
+_conds = {c.get("advancement_id") for c in _ae.get("condition", {}).get("children", [])}
+if _ae.get("condition", {}).get("type") != "modonomicon:and" or _conds != {f"{MOD}:unlocks/tiers/argent", f"{MOD}:hidden/alloy_recipes_active"}:
+    err(f"voce delle leghe: condizione {_ae.get('condition')} invece di and(argent, hidden/alloy_recipes_active)")
+if not adv_exists(f"{MOD}:hidden/alloy_recipes_active"):
+    err("manca l'advancement hidden/alloy_recipes_active")
 if {p.get("recipe_id") for p in _ae.get("pages", []) if p.get("recipe_id")} != {f"{MOD}:{r}" for r in _alloy_rids}:
     err("voce delle leghe: le pagine non coincidono con le 3 ricette")
 

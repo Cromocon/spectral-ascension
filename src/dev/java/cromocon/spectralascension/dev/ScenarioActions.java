@@ -188,6 +188,19 @@ public final class ScenarioActions {
             case "fov" -> client(() -> setFov(s));
             case "mine" -> MineActions.mine(s);
             case "count_blocks" -> MineActions.countBlocks(s);
+            case "ultimine" -> ultimine(s);
+            case "dump_wall" -> onServer((server, sp) -> {
+                // mappa ASCII (# pietra, . altro) di un rettangolo sul piano z di `from`: una riga per y, dall'alto
+                BlockPos a = Scenario.pos(s, "from"), b = Scenario.pos(s, "to");
+                StringBuilder sb = new StringBuilder("\n");
+                for (int y = Math.max(a.getY(), b.getY()); y >= Math.min(a.getY(), b.getY()); y--) {
+                    for (int x = Math.min(a.getX(), b.getX()); x <= Math.max(a.getX(), b.getX()); x++)
+                        sb.append(sp.serverLevel().getBlockState(new BlockPos(x, y, a.getZ())).is(net.minecraft.world.level.block.Blocks.STONE) ? '#' : '.');
+                    sb.append('\n');
+                }
+                var attr = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.getHolder(cromocon.spectralascension.item.WorkstaffUltimine.MAX_BLOCKS_ATTRIBUTE);
+                return StepResult.ok(sb + "max_blocks_modifier=" + attr.map(h -> sp.getAttributeValue(h)).orElse(Double.NaN));
+            });
             case "area_prediction" -> client(() -> {
                 cromocon.spectralascension.client.WorkstaffAreaPrediction.enabled = Scenario.bool(s, "value", true);
                 return StepResult.ok("previsione dell'area della workstaff sul client: " + (cromocon.spectralascension.client.WorkstaffAreaPrediction.enabled ? "on" : "off"));
@@ -408,6 +421,21 @@ public final class ScenarioActions {
     }
 
     /** Lavoro sul thread del server integrato, con il ServerPlayer corrispondente al giocatore del client. */
+    /** ultimine: {@code pressed} (default true): stato «tasto premuto» di FTB Ultimine per il giocatore, lato server (reflection, la mod è opzionale). */
+    private static Exec ultimine(JsonObject s) {
+        boolean pressed = Scenario.bool(s, "pressed", true);
+        return onServer((server, sp) -> {
+            try {
+                Class<?> c = Class.forName("dev.ftb.mods.ftbultimine.FTBUltimine");
+                Object inst = c.getMethod("getInstance").invoke(null);
+                c.getMethod("setKeyPressed", ServerPlayer.class, boolean.class).invoke(inst, sp, pressed);
+                return StepResult.ok("Ultimine premuto = " + pressed + ", fame " + sp.getFoodData().getFoodLevel() + ", mano " + sp.getMainHandItem().getDamageValue() + "/" + sp.getMainHandItem().getMaxDamage());
+            } catch (ReflectiveOperationException e) {
+                return StepResult.fail("FTB Ultimine non caricato (usa --ultimine): " + e);
+            }
+        });
+    }
+
     static Exec onServer(BiFunction<MinecraftServer, ServerPlayer, StepResult> f) {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();

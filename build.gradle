@@ -136,6 +136,11 @@ dependencies {
     // da Modrinth (stessi jar dell'istanza ATM10). Solo sviluppo/test (runClient, runClientAuto, runGameTestServer): i GameTest
     // SAApothicTests girano solo con Apothic caricato. La config di Apothic dell'istanza (src/gametest-config/apotheosis) viene
     // copiata nella cartella della run da copyApothicConfig.
+    // -Pultimine: FTB Ultimine VERO (+ Architectury, FTB Library, FTB Teams) da libs/ultimine (jar copiati in sola lettura
+    // dall'istanza ATM10, cartella fuori da git). Solo sviluppo (runClient/runClientAuto), mai nel jar della mod.
+    if (project.hasProperty('ultimine')) {
+        runtimeOnly fileTree(dir: 'libs/ultimine', include: '*.jar')
+    }
     if (project.hasProperty('apothic')) {
         runtimeOnly "maven.modrinth:apothic-enchanting:1.21.1-1.6.4"
         runtimeOnly "maven.modrinth:apothic-attributes:1.21.1-2.11.0"

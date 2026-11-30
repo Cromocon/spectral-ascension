@@ -182,6 +182,7 @@ public final class SATools {
             } finally {
                 breakingArea = false;
             }
+            WorkstaffUltimine.onAreaBroken(player, broken); // conta l'area nel limite di FTB Ultimine
             // Dopo la guardia: questi 2001 non vanno annullati (ServerLevelMixin annulla quelli di playerWillDestroy).
             WorkstaffArea.sendBreakEffects(level, broken, brokenStates);
         }

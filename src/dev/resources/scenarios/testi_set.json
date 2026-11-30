@@ -1,0 +1,17 @@
+// Pagine del libro: stivali T6 (frase Shieldgrasp Amulet) + set T6, stivali T9 + set T9. Lingua dal options.txt del client.
+{
+  "description": "Pagine stivali e set T6/T9 nel libro, per controllare che i testi entrino",
+  "stop_on_fail": false,
+  "steps": [
+    {"action": "command", "expect": "any", "commands": ["gamemode creative", "advancement grant @s everything"]},
+    {"action": "wait", "ticks": 40},
+    {"action": "open_screen", "screen": "guidebook", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 16},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "t6_stivali_set"},
+    {"action": "open_screen", "screen": "guidebook", "entry": "spectrum:equipment/spectral_ascension_t9_equipment", "page": 16},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "t9_stivali_set"},
+    {"action": "close_screen"},
+    {"action": "command", "expect": "any", "commands": ["advancement revoke @s everything"]}
+  ]
+}

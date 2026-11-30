@@ -36,7 +36,7 @@ The special weapons keep everything that makes their Spectrum counterparts uniqu
 
 ## Armor and Azure Dike
 
-Wearing a full set of four pieces, from any mix of tiers, grants the Azure Dike of Spectrum's whole line of Dike accessories at once. While the set is worn, Dike accessories in your trinket slots stop counting, so those slots are free for something else.
+Wearing a full set of four pieces, from any mix of tiers, grants the Azure Dike of Spectrum's whole line of Dike accessories at once. While the set is worn, the Dike accessories already fused into the armor stop counting, so those slots are free for something else; other Dike accessories, such as gloves, still add their Azure Dike on top.
 
 ## Enchantments and the ATM10 caps
 
@@ -89,6 +89,10 @@ Known limitations:
 - Balance is still being tuned, and some values may change between versions.
 - The ATM10 enchantment caps are a fixed table matching ATM10's defaults; they do not follow changes to Apothic Enchanting's configuration.
 - On a dedicated server, the tooltips of the ultra greatsword and crossbow can fail if another mod asks for them on the server side. The error comes from inside Spectrum and affects Spectrum's own glass crest items too.
+
+## How it is made
+
+This addon is developed together with AI, which is used to write the code. I, Cromocon, make the textures and test that everything works.
 
 ## License
 

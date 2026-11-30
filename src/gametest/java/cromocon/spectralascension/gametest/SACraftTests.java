@@ -1,6 +1,7 @@
 package cromocon.spectralascension.gametest;
 
 import cromocon.spectralascension.SpectralAscension;
+import cromocon.spectralascension.compat.AlloyRecipeGate;
 import cromocon.spectralascension.item.SATier;
 import cromocon.spectralascension.registry.SABlocks;
 import cromocon.spectralascension.registry.SAItems;
@@ -10,6 +11,7 @@ import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
 import de.dafuqs.spectrum.registries.SpectrumBlocks;
 import de.dafuqs.spectrum.registries.SpectrumItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,6 +24,12 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -355,7 +363,8 @@ public final class SACraftTests {
      * Le 3 leghe di Allthemodium alla Fusion Shrine (gen_data.ALLOYS). Spectrum controlla world_conditions solo all'avvio
      * del craft (FusionShrineBlockEntity.serverTick, craftingTime == 0, con areConditionMetCurrently): qui si mette il
      * mondo nella condizione sbagliata (la ricetta non deve partire) e poi in quella giusta, e si fa il craft. Tempo e
-     * meteo tornano come prima nello stesso tick. Il JSON deve avere la condizione «non in un pack ATM» (allthetweaks).
+     * meteo tornano come prima nello stesso tick. Nell'ambiente di sviluppo nessun'altra ricetta fa le leghe (quella
+     * blocco → lingotto di Allthemodium non conta): AlloyRecipeGate non toglie nulla e dà l'advancement della voce.
      */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void alloy_fusion_recipes(GameTestHelper helper) {
@@ -397,28 +406,60 @@ public final class SACraftTests {
                 }
                 ItemStack result = fusionCraft(helper, r, ItemStack.EMPTY, pos, problems, rid);
                 if (!result.is(ingot) || result.getCount() != 1) problems.add(rid + ": il craft dà " + result);
-                // Condizione di caricamento nel JSON generato: neoforge:not { neoforge:or [ mod_loaded allthetweaks ] }.
-                var res = server.getResourceManager().getResource(SpectralAscension.id("recipe/" + rid + ".json"));
-                if (res.isEmpty()) {
-                    problems.add(rid + ": JSON non trovato");
-                } else try (var reader = res.get().openAsReader()) {
-                    var conds = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("neoforge:conditions");
-                    boolean notAtm = false;
-                    for (var e : conds) {
-                        var o = e.getAsJsonObject();
-                        if (o.get("type").getAsString().equals("neoforge:not") && o.getAsJsonObject("value").toString().contains("\"modid\":\"allthetweaks\""))
-                            notAtm = true;
-                    }
-                    if (!notAtm) problems.add(rid + ": nel JSON manca la condizione not allthetweaks");
-                } catch (java.io.IOException e) {
-                    problems.add(rid + ": " + e);
-                }
                 report.add(c.alloy() + " → " + result);
             }
+            var removed = AlloyRecipeGate.toRemove(server.getRecipeManager().getRecipes(), level.registryAccess());
+            if (!removed.isEmpty()) problems.add("AlloyRecipeGate toglierebbe " + removed);
+            ServerPlayer player = mockPlayer(helper);
+            AlloyRecipeGate.updateAdvancement(server, java.util.stream.Stream.of(player));
+            var adv = server.getAdvancements().get(AlloyRecipeGate.ADVANCEMENT);
+            if (adv == null || !player.getAdvancements().getOrStartProgress(adv).isDone()) problems.add("advancement " + AlloyRecipeGate.ADVANCEMENT + " non dato");
         } finally {
             setWorld(level, savedTime, savedRain);
         }
         finish(helper, "ricette delle leghe", problems, report);
+    }
+
+    private static RecipeHolder<?> fakeRecipe(String path, Item result, Ingredient ingredient) {
+        return new RecipeHolder<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sa_fake", path),
+                new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(result), NonNullList.of(Ingredient.EMPTY, ingredient)));
+    }
+
+    private static Item alloyIngot(String alloy) {
+        return BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allthemodium", alloy + "_ingot"));
+    }
+
+    private static TagKey<Item> itemTag(String id) {
+        return TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.parse(id));
+    }
+
+    /**
+     * AlloyRecipeGate sulle ricette vere più ricette finte: (a) un'altra ricetta che fa la lega vibranium-allthemodium da
+     * oggetti qualsiasi → si toglie solo la nostra di quella lega; (b) blocco → lingotto, polvere → lingotto e pepita →
+     * lingotto (oggetto o tag col nome della lega) non contano → non si toglie nulla.
+     */
+    @GameTest(template = EMPTY)
+    public static void alloy_recipe_gate(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var level = helper.getLevel();
+        var real = level.getServer().getRecipeManager().getRecipes();
+        var vib = AlloyRecipeGate.ALLOYS.get(0);
+        List<RecipeHolder<?>> withProducer = new ArrayList<>(real);
+        withProducer.add(fakeRecipe("powah_like", alloyIngot(vib), Ingredient.of(Items.DIRT)));
+        var removedA = AlloyRecipeGate.toRemove(withProducer, level.registryAccess());
+        if (!removedA.equals(java.util.Set.of(AlloyRecipeGate.ourRecipe(vib)))) problems.add("(a) tolte " + removedA + " invece della sola " + vib);
+        report.add("(a) tolte " + removedA);
+        List<RecipeHolder<?>> onlyForms = new ArrayList<>(real);
+        for (String alloy : AlloyRecipeGate.ALLOYS) {
+            Item block = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("allthemodium", alloy + "_block"));
+            onlyForms.add(fakeRecipe(alloy + "_from_block", alloyIngot(alloy), Ingredient.of(block)));
+            onlyForms.add(fakeRecipe(alloy + "_from_dust", alloyIngot(alloy), Ingredient.of(itemTag("c:dusts/" + alloy))));
+            onlyForms.add(fakeRecipe(alloy + "_from_nugget", alloyIngot(alloy), Ingredient.of(itemTag("c:nuggets/" + alloy))));
+        }
+        var removedB = AlloyRecipeGate.toRemove(onlyForms, level.registryAccess());
+        if (!removedB.isEmpty()) problems.add("(b) tolte " + removedB + " con sole ricette blocco/polvere/pepita → lingotto");
+        report.add("(b) tolte " + removedB);
+        finish(helper, "filtro delle ricette delle leghe", problems, report);
     }
 
     /**

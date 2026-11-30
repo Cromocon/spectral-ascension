@@ -1,0 +1,102 @@
+package cromocon.spectralascension.compat;
+
+import com.mojang.serialization.JsonOps;
+import cromocon.spectralascension.SpectralAscension;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/**
+ * Le nostre 3 ricette delle leghe di Allthemodium (gen_data.ALLOYS) servono solo dove la lega non ha già una ricetta:
+ * ATM10 le fa con KubeJS (Powah, Ars, Industrial Foregoing), Allthemodium con Tinkers. Alla fine di
+ * RecipeManager.apply (RecipeManagerMixin: KubeJS ha già scritto le sue ricette nella mappa JSON all'inizio di apply)
+ * si toglie la nostra ricetta di ogni lega che ha una ricetta "produttrice" di un'altra mod. Si rivaluta a ogni /reload.
+ * L'advancement nascosto {@link #ADVANCEMENT} (sblocca la voce del libro) si dà se almeno una delle nostre è rimasta.
+ */
+public final class AlloyRecipeGate {
+    public static final List<String> ALLOYS = List.of("vibranium_allthemodium_alloy", "unobtainium_allthemodium_alloy", "unobtainium_vibranium_alloy");
+    public static final ResourceLocation ADVANCEMENT = SpectralAscension.id("hidden/alloy_recipes_active");
+    public static final String CRITERION = "active";
+
+    private AlloyRecipeGate() {
+    }
+
+    public static ResourceLocation ourRecipe(String alloy) {
+        return SpectralAscension.id("fusion_shrine/alloys/" + alloy + "_ingot");
+    }
+
+    /** Id delle nostre ricette da togliere: quelle delle leghe con una ricetta produttrice non nostra. Logga una riga per lega. */
+    public static Set<ResourceLocation> toRemove(Collection<RecipeHolder<?>> recipes, HolderLookup.Provider registries) {
+        Map<ResourceLocation, String> ingotToAlloy = new HashMap<>();
+        for (String alloy : ALLOYS) ingotToAlloy.put(ResourceLocation.fromNamespaceAndPath("allthemodium", alloy + "_ingot"), alloy);
+        Set<ResourceLocation> present = new HashSet<>();
+        Map<String, ResourceLocation> producers = new HashMap<>();
+        for (RecipeHolder<?> holder : recipes) {
+            if (holder.id().getNamespace().equals(SpectralAscension.MOD_ID)) {
+                present.add(holder.id());
+                continue;
+            }
+            try {
+                ItemStack result = holder.value().getResultItem(registries);
+                String alloy = result.isEmpty() ? null : ingotToAlloy.get(BuiltInRegistries.ITEM.getKey(result.getItem()));
+                if (alloy == null || producers.containsKey(alloy)) continue;
+                if (holder.value().getIngredients().stream().noneMatch(i -> mentions(i, alloy, registries))) producers.put(alloy, holder.id());
+            } catch (RuntimeException ignored) {
+                // ricette speciali che non sanno dare un risultato o gli ingredienti senza un input: non contano
+            }
+        }
+        Set<ResourceLocation> remove = new HashSet<>();
+        for (String alloy : ALLOYS) {
+            ResourceLocation ours = ourRecipe(alloy);
+            if (!present.contains(ours)) continue;
+            ResourceLocation other = producers.get(alloy);
+            if (other == null) {
+                SpectralAscension.LOGGER.info("Alloy recipe {} kept: no other recipe makes {}", ours, alloy);
+            } else {
+                remove.add(ours);
+                SpectralAscension.LOGGER.info("Alloy recipe {} removed: {} already makes {}", ours, other, alloy);
+            }
+        }
+        return remove;
+    }
+
+    /**
+     * L'ingrediente nomina la lega (blocco, pepita, polvere: id dell'oggetto o del tag)? Si legge il JSON dell'ingrediente,
+     * non getItems(): durante apply i tag non sono ancora legati e getItems() metterebbe in cache un risultato sbagliato.
+     */
+    private static boolean mentions(Ingredient ingredient, String alloy, HolderLookup.Provider registries) {
+        return Ingredient.CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), ingredient).result()
+                .map(json -> json.toString().contains(alloy))
+                .orElse(true); // non leggibile: meglio tenere la nostra ricetta (al massimo un doppione) che toglierla a torto
+    }
+
+    /** Dà o toglie l'advancement nascosto ai giocatori: login e dopo /reload (gli advancement sono già ricaricati). */
+    public static void onDatapackSync(OnDatapackSyncEvent event) {
+        updateAdvancement(event.getPlayerList().getServer(), event.getRelevantPlayers());
+    }
+
+    public static void updateAdvancement(MinecraftServer server, Stream<ServerPlayer> players) {
+        AdvancementHolder advancement = server.getAdvancements().get(ADVANCEMENT);
+        if (advancement == null) return;
+        boolean active = ALLOYS.stream().anyMatch(a -> server.getRecipeManager().byKey(ourRecipe(a)).isPresent());
+        players.forEach(p -> {
+            if (active) p.getAdvancements().award(advancement, CRITERION);
+            else p.getAdvancements().revoke(advancement, CRITERION);
+        });
+    }
+}

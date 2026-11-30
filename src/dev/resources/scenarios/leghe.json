@@ -7,6 +7,9 @@
       "gamemode creative", "clear @s", "time set 6000", "weather clear", "tp @s 0.5 -60 -6.5 180 0",
       "advancement revoke @s everything"
     ]},
+    // revoke everything toglie anche spectral_ascension:hidden/alloy_recipes_active: /reload lo ridà (AlloyRecipeGate, OnDatapackSyncEvent)
+    {"action": "command", "expect": "any", "commands": ["reload"]},
+    {"action": "wait", "ticks": 40},
     {"action": "reset_book", "book": "spectrum:guidebook"},
     {"action": "wait", "ticks": 10},
     {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_alloys", "unlocked": false},

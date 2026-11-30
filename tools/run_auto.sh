@@ -18,12 +18,13 @@ while [ $# -gt 0 ]; do
     --scenario) SCENARIO="$2"; shift 2;;
     --window) WINDOW=1; shift;;
     --size) SIZE="$2"; shift 2;;
+    --ultimine) ULT=1; shift;;  # FTB Ultimine vero da libs/ultimine (-Pultimine)
     --jei) JEI=1; shift;;       # JEI + SpectrumJEI senza EMI (come ATM10): -PjeiOnly
     --inner) INNER=1; shift;;
     *) echo "argomento sconosciuto: $1" >&2; exit 2;;
   esac
 done
-JEIARG=""; [ "$JEI" = 1 ] && JEIARG="-PjeiOnly"
+JEIARG=""; [ "$JEI" = 1 ] && JEIARG="-PjeiOnly"; [ "${ULT:-${SA_ULT:-0}}" = 1 ] && JEIARG="$JEIARG -Pultimine"
 OUT="$ROOT/run/client/auto.out"
 mkdir -p "$ROOT/run/client"
 
@@ -63,7 +64,7 @@ fi
 
 W="${SIZE%x*}"; H="${SIZE#*x}"
 # Il compositor esce quando termina lo script di sessione (--inner); socket proprio, non tocca wayland-1.
-export SA_JEI="$JEI" SA_INNER=1 SA_TIMEOUT="$TIMEOUT" SA_SCENARIO="$SCENARIO"   # kwin accetta solo un percorso: i parametri passano per ambiente
+export SA_ULT="${ULT:-0}" SA_JEI="$JEI" SA_INNER=1 SA_TIMEOUT="$TIMEOUT" SA_SCENARIO="$SCENARIO"   # kwin accetta solo un percorso: i parametri passano per ambiente
 export ALSOFT_DRIVERS=null   # niente audio: il client automatico non deve suonare sulle casse dell'utente (OpenAL Soft con driver nullo)
 # kwin spezza i percorsi con spazi: si passa un wrapper temporaneo con percorso senza spazi.
 WRAP="$(mktemp /tmp/sa-inner-XXXXXX.sh)"
