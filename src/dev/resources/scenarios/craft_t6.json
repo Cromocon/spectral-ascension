@@ -1,11 +1,11 @@
 // Craft REALI nel mondo del T6, tutti alla Fusion Shrine con Dragonrot (dal 2026-11-18 il T6 non usa più il Pedestal).
 // Ingredienti esatti dai JSON generati (src/main/resources/data/spectral_ascension/recipe/fusion_shrine/t6/...):
 //   trichromatic_sword: bedrock_sword, 6 lingotti allthemodium, 6 bedrock_dust, 32 polveri amethyst/citrine/topaz,
-//     800 tick, senza copy_components → Sharpness VII
-//   trichromatic_workstaff: glass_crest_workstaff, 6 lingotti, 6 bedrock_dust, stesse polveri, 1200 tick
-//     → Fortune VI + Efficiency V (+ incantesimi copiati)
+//     1600 tick, senza copy_components → Sharpness VII
+//   trichromatic_workstaff: glass_crest_workstaff, 6 lingotti, 6 bedrock_dust, stesse polveri, 2000 tick
+//     → Fortune VI + Efficiency VII (+ incantesimi copiati)
 //   trichromatic_bident: ferocious + fractal glass crest bident, 8 lingotti, 8 bedrock_dust, stesse polveri
-//     (7 ingredienti) → Impaling V, set Ferocious dal primo bident (attivo), set Fractal dal secondo (memorizzato)
+//     (7 ingredienti) → Impaling VIII, set Ferocious dal primo bident (attivo), set Fractal dal secondo (memorizzato)
 // Le due Fusion Shrine lavorano in parallelo per risparmiare un minuto.
 {
   "description": "Craft reali alla Fusion Shrine con Dragonrot: spada (base bedrock), workstaff e bident (glass crest)",
@@ -62,7 +62,7 @@
     {"action": "hide_hud", "value": false},
     {"action": "command", "command": "data get block 0 -60 12 CraftingTime"},
     // risultato: a terra sopra la shrine; incantesimi ESATTI della ricetta e indistruttibile
-    {"action": "assert_item", "pos": [0, -59, 12], "radius": 4, "within": 900, "dump": true,
+    {"action": "assert_item", "pos": [0, -59, 12], "radius": 4, "within": 1700, "dump": true,
       "predicate": "spectral_ascension:trichromatic_sword[minecraft:enchantments={levels:{\"minecraft:sharpness\":9,\"minecraft:looting\":3}}]"},
     {"action": "fly", "value": false},
     // raccolta: ci si teletrasporta SULL'oggetto a terra (con una posizione fissa a volte restava fuori portata)
@@ -87,7 +87,7 @@
     {"action": "use_on_block", "pos": [24, -60, 12], "face": "north"},
     {"action": "command", "command": "data get block 24 -60 12"},
     // la workstaff glass crest come la ha un giocatore: rinominata, Fortune IV (di serie) + Unbreaking III aggiunto.
-    // Atteso: nome copiato (copy_components), Fortune VI + Efficiency V della ricetta (Fortune IV si perde: è più basso); Unbreaking si perde perché
+    // Atteso: nome copiato (copy_components), Fortune VI + Efficiency VII della ricetta (Fortune IV si perde: è più basso); Unbreaking si perde perché
     // i nostri oggetti sono tolti da minecraft:enchantable/durability (indistruttibili, scelta di design)
     {"action": "hold", "slot": 1, "item": "spectrum:glass_crest_workstaff[minecraft:custom_name='\"Workstaff di prova\"',minecraft:enchantments={levels:{\"minecraft:fortune\":4,\"minecraft:unbreaking\":3}}]"},
     {"action": "use_on_block", "pos": [24, -60, 12], "face": "north"},
@@ -148,12 +148,12 @@
     {"action": "command", "command": "data get block 24 -60 30 CraftingTime"},
 
     // ---------------------------------------------------------------- risultati
-    {"action": "assert_item", "pos": [24, -59, 12], "radius": 4, "within": 1300, "dump": true,
-      "predicate": "spectral_ascension:trichromatic_workstaff[minecraft:enchantments={levels:{\"minecraft:fortune\":6,\"minecraft:efficiency\":5}},minecraft:custom_name='\"Workstaff di prova\"',minecraft:unbreakable]"},
-    {"action": "assert_item", "pos": [24, -59, 30], "radius": 4, "within": 200, "dump": true,
-      "predicate": "spectral_ascension:trichromatic_bident[minecraft:enchantments={levels:{\"minecraft:impaling\":5,\"minecraft:loyalty\":3}},spectral_ascension:bident_mode=ferocious,minecraft:custom_name='\"Bident di prova\"',minecraft:unbreakable]"},
+    {"action": "assert_item", "pos": [24, -59, 12], "radius": 4, "within": 2100, "dump": true,
+      "predicate": "spectral_ascension:trichromatic_workstaff[minecraft:enchantments={levels:{\"minecraft:fortune\":6,\"minecraft:efficiency\":7}},minecraft:custom_name='\"Workstaff di prova\"',minecraft:unbreakable]"},
+    {"action": "assert_item", "pos": [24, -59, 30], "radius": 4, "within": 300, "dump": true,
+      "predicate": "spectral_ascension:trichromatic_bident[minecraft:enchantments={levels:{\"minecraft:impaling\":8,\"minecraft:loyalty\":3}},spectral_ascension:bident_mode=ferocious,minecraft:custom_name='\"Bident di prova\"',minecraft:unbreakable]"},
     {"action": "assert_item", "pos": [24, -59, 30], "radius": 4, "dump": true,
-      "predicate": "spectral_ascension:trichromatic_bident[spectral_ascension:bident_enchantments={base:{\"minecraft:impaling\":5},ferocious:{\"minecraft:loyalty\":3},fractal:{\"minecraft:riptide\":3},applied:{\"minecraft:impaling\":5,\"minecraft:loyalty\":3}}]"},
+      "predicate": "spectral_ascension:trichromatic_bident[spectral_ascension:bident_enchantments={base:{\"minecraft:impaling\":8},ferocious:{\"minecraft:loyalty\":3},fractal:{\"minecraft:riptide\":3},applied:{\"minecraft:impaling\":8,\"minecraft:loyalty\":3}}]"},
     {"action": "hide_hud", "value": true, "hand": false},
     {"action": "look", "at": [24, -59, 30]},
     {"action": "wait", "ticks": 10},
@@ -182,7 +182,7 @@
     {"action": "sneak", "value": false},
     {"action": "wait", "ticks": 5},
     {"action": "assert_item", "slot": "mainhand", "dump": true,
-      "predicate": "spectral_ascension:trichromatic_bident[spectral_ascension:bident_mode=fractal,minecraft:enchantments={levels:{\"minecraft:impaling\":5,\"minecraft:riptide\":3}}]"},
+      "predicate": "spectral_ascension:trichromatic_bident[spectral_ascension:bident_mode=fractal,minecraft:enchantments={levels:{\"minecraft:impaling\":8,\"minecraft:riptide\":3}}]"},
     {"action": "screenshot", "name": "bident_fractal"},
     {"action": "sneak", "value": true},
     {"action": "use_item"},
@@ -190,14 +190,14 @@
     {"action": "sneak", "value": false},
     {"action": "wait", "ticks": 5},
     {"action": "assert_item", "slot": "mainhand", "dump": true,
-      "predicate": "spectral_ascension:trichromatic_bident[spectral_ascension:bident_mode=off,minecraft:enchantments={levels:{\"minecraft:impaling\":5}}]"},
+      "predicate": "spectral_ascension:trichromatic_bident[spectral_ascension:bident_mode=off,minecraft:enchantments={levels:{\"minecraft:impaling\":8}}]"},
     {"action": "sneak", "value": true},
     {"action": "use_item"},
     {"action": "gui_click", "screen": "BidentScreen", "offset": [-64, -4]},
     {"action": "sneak", "value": false},
     {"action": "wait", "ticks": 5},
     {"action": "assert_item", "slot": "mainhand", "dump": true,
-      "predicate": "spectral_ascension:trichromatic_bident[spectral_ascension:bident_mode=ferocious,minecraft:enchantments={levels:{\"minecraft:impaling\":5,\"minecraft:loyalty\":3}}]"},
+      "predicate": "spectral_ascension:trichromatic_bident[spectral_ascension:bident_mode=ferocious,minecraft:enchantments={levels:{\"minecraft:impaling\":8,\"minecraft:loyalty\":3}}]"},
     // ---------------------------------------------------------------- livelli oltre il X (chiavi enchantment.level.11-30 della mod)
     // il tooltip dell'elmo T7/T8 (Projectile Protection 11) mostrava «enchantment.level.11»: in chat la traduzione del client
     {"action": "command", "command": "tellraw @s [{\"translate\":\"enchantment.minecraft.projectile_protection\"},\" \",{\"translate\":\"enchantment.level.11\"},\" / \",{\"translate\":\"enchantment.minecraft.sharpness\"},\" \",{\"translate\":\"enchantment.level.7\"},\" / \",{\"translate\":\"enchantment.level.30\"}]"},

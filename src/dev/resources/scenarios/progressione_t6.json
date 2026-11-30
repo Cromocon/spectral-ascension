@@ -154,6 +154,7 @@
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_bow", "done": false},
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_fishing_rod", "done": false},
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_shears", "done": false},
+    {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_mace", "done": false},
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_boots", "done": false},
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t6/trichromatic_sword", "unlocked": false},
     {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 8, "unlocked": false},
@@ -178,7 +179,7 @@
     {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "unlocked": true},
     {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 0, "unlocked": true},
     {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 1, "unlocked": false},
-    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 13, "unlocked": false},
+    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 14, "unlocked": false},
     {"action": "book_focus", "entry": "spectrum:equipment/spectral_ascension_t6_equipment"},
     {"action": "wait", "ticks": 5},
     {"action": "screenshot", "name": "libro_equipment_dopo_t6_tooltip"},
@@ -197,6 +198,7 @@
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_bow"},
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_fishing_rod"},
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_shears"},
+    {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_mace"},
     // gli stivali chiedono anche Shieldgrasp Amulet e Azuresque Dike Core (passo 6)
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_boots", "done": false},
     // la Fusion Shrine come TIPO di ricetta è ancora bloccata (spectrum:build_fusion_shrine): ricetta e pagina chiuse
@@ -207,7 +209,7 @@
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t6/trichromatic_boots", "unlocked": false},
     // pagina ricetta e ricetta: stesso advancement (checklist §A)
     {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 8, "unlocked": true},
-    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 15, "unlocked": false},
+    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 16, "unlocked": false},
     {"action": "open_screen", "screen": "guidebook", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 8},
     {"action": "wait", "ticks": 5},
     {"action": "screenshot", "name": "voce_t6_pagina_spada"},
@@ -255,7 +257,7 @@
     {"action": "wait", "ticks": 5},
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_chestplate"},
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t6/trichromatic_chestplate", "unlocked": true},
-    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 13, "unlocked": true},
+    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 14, "unlocked": true},
     {"action": "command", "command": "advancement grant @s only spectrum:unlocks/trinkets/shieldgrasp_amulet"},
     {"action": "wait", "ticks": 5},
     {"action": "assert_advancement", "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_boots", "done": false},
@@ -269,9 +271,9 @@
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t6/trichromatic_helmet", "unlocked": true},
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t6/trichromatic_leggings", "unlocked": true},
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t6/trichromatic_boots", "unlocked": true},
-    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 12, "unlocked": true},
-    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 14, "unlocked": true},
+    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 13, "unlocked": true},
     {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 15, "unlocked": true},
+    {"action": "assert_book_entry", "entry": "spectrum:equipment/spectral_ascension_t6_equipment", "page": 16, "unlocked": true},
 
     // ---------------------------------------------------------------- 7. tutto sbloccato
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t6/trichromatic_axe"},

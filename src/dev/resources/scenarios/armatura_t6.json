@@ -140,6 +140,11 @@
       "view": "front"
     },
     {
+      "action": "command",
+      "expect": "any",
+      "command": "tp @s 300.5 -60 300.5 0 15"
+    },
+    {
       "action": "move",
       "direction": "forward",
       "sprint": true,

@@ -14,7 +14,7 @@
     // (spada T7: dal 2026-11-19 anche il T7 è tutto alla Fusion Shrine; serve lo sblocco del tipo di ricetta, vedi sotto)
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t7/umbral_sword", "unlocked": false},
     // Fusion Shrine: spectrum:build_fusion_shrine (sblocco del TIPO di ricetta) + required_advancement della ricetta
-    {"action": "command", "command": "advancement grant @s until spectrum:build_fusion_shrine"},
+    {"action": "command", "expect": "any", "command": "advancement grant @s until spectrum:build_fusion_shrine"},
     {"action": "command", "command": "advancement grant @s through spectral_ascension:unlocks/equipment/t7/umbral_sword"},
     {"action": "wait", "ticks": 5},
     {"action": "assert_recipe_unlocked", "recipe": "spectral_ascension:fusion_shrine/t7/umbral_sword", "unlocked": true},
