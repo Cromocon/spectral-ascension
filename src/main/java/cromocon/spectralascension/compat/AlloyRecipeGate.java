@@ -1,5 +1,6 @@
 package cromocon.spectralascension.compat;
 
+import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import cromocon.spectralascension.SpectralAscension;
 import net.minecraft.advancements.AdvancementHolder;
@@ -19,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -40,8 +42,18 @@ public final class AlloyRecipeGate {
         return SpectralAscension.id("fusion_shrine/alloys/" + alloy + "_ingot");
     }
 
+    /** Candidate: ricette il cui JSON sorgente nomina il lingotto di una lega. Quelle fuori dalla mappa non lo sono. */
+    public static Predicate<ResourceLocation> candidates(Map<ResourceLocation, JsonElement> json) {
+        return id -> {
+            JsonElement j = json.get(id);
+            if (j == null) return false;
+            String text = j.toString();
+            return ALLOYS.stream().anyMatch(a -> text.contains("allthemodium:" + a + "_ingot"));
+        };
+    }
+
     /** Id delle nostre ricette da togliere: quelle delle leghe con una ricetta produttrice non nostra. Logga una riga per lega. */
-    public static Set<ResourceLocation> toRemove(Collection<RecipeHolder<?>> recipes, HolderLookup.Provider registries) {
+    public static Set<ResourceLocation> toRemove(Collection<RecipeHolder<?>> recipes, HolderLookup.Provider registries, Predicate<ResourceLocation> candidate) {
         Map<ResourceLocation, String> ingotToAlloy = new HashMap<>();
         for (String alloy : ALLOYS) ingotToAlloy.put(ResourceLocation.fromNamespaceAndPath("allthemodium", alloy + "_ingot"), alloy);
         Set<ResourceLocation> present = new HashSet<>();
@@ -51,6 +63,8 @@ public final class AlloyRecipeGate {
                 present.add(holder.id());
                 continue;
             }
+            // solo le candidate: durante apply i tag non sono legati e getResultItem di altre mod (es. IE) mette in cache un output vuoto
+            if (!candidate.test(holder.id())) continue;
             try {
                 ItemStack result = holder.value().getResultItem(registries);
                 String alloy = result.isEmpty() ? null : ingotToAlloy.get(BuiltInRegistries.ITEM.getKey(result.getItem()));

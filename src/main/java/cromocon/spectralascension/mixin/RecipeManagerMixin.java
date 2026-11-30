@@ -30,7 +30,7 @@ public abstract class RecipeManagerMixin {
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("TAIL"))
     private void spectral_ascension$gateAlloys(Map<ResourceLocation, JsonElement> json, ResourceManager resources, ProfilerFiller profiler, CallbackInfo ci) {
         RecipeManager self = (RecipeManager) (Object) this;
-        var remove = AlloyRecipeGate.toRemove(self.getRecipes(), registries);
+        var remove = AlloyRecipeGate.toRemove(self.getRecipes(), registries, AlloyRecipeGate.candidates(json));
         if (!remove.isEmpty()) self.replaceRecipes(self.getRecipes().stream().filter(h -> !remove.contains(h.id())).toList());
     }
 }

@@ -408,7 +408,7 @@ public final class SACraftTests {
                 if (!result.is(ingot) || result.getCount() != 1) problems.add(rid + ": il craft dà " + result);
                 report.add(c.alloy() + " → " + result);
             }
-            var removed = AlloyRecipeGate.toRemove(server.getRecipeManager().getRecipes(), level.registryAccess());
+            var removed = AlloyRecipeGate.toRemove(server.getRecipeManager().getRecipes(), level.registryAccess(), id -> true);
             if (!removed.isEmpty()) problems.add("AlloyRecipeGate toglierebbe " + removed);
             ServerPlayer player = mockPlayer(helper);
             AlloyRecipeGate.updateAdvancement(server, java.util.stream.Stream.of(player));
@@ -419,6 +419,8 @@ public final class SACraftTests {
         }
         finish(helper, "ricette delle leghe", problems, report);
     }
+
+    private static final java.util.function.Predicate<net.minecraft.resources.ResourceLocation> FAKE = id -> id.getNamespace().equals("sa_fake");
 
     private static RecipeHolder<?> fakeRecipe(String path, Item result, Ingredient ingredient) {
         return new RecipeHolder<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sa_fake", path),
@@ -446,7 +448,7 @@ public final class SACraftTests {
         var vib = AlloyRecipeGate.ALLOYS.get(0);
         List<RecipeHolder<?>> withProducer = new ArrayList<>(real);
         withProducer.add(fakeRecipe("powah_like", alloyIngot(vib), Ingredient.of(Items.DIRT)));
-        var removedA = AlloyRecipeGate.toRemove(withProducer, level.registryAccess());
+        var removedA = AlloyRecipeGate.toRemove(withProducer, level.registryAccess(), FAKE);
         if (!removedA.equals(java.util.Set.of(AlloyRecipeGate.ourRecipe(vib)))) problems.add("(a) tolte " + removedA + " invece della sola " + vib);
         report.add("(a) tolte " + removedA);
         List<RecipeHolder<?>> onlyForms = new ArrayList<>(real);
@@ -456,9 +458,31 @@ public final class SACraftTests {
             onlyForms.add(fakeRecipe(alloy + "_from_dust", alloyIngot(alloy), Ingredient.of(itemTag("c:dusts/" + alloy))));
             onlyForms.add(fakeRecipe(alloy + "_from_nugget", alloyIngot(alloy), Ingredient.of(itemTag("c:nuggets/" + alloy))));
         }
-        var removedB = AlloyRecipeGate.toRemove(onlyForms, level.registryAccess());
+        var removedB = AlloyRecipeGate.toRemove(onlyForms, level.registryAccess(), FAKE);
         if (!removedB.isEmpty()) problems.add("(b) tolte " + removedB + " con sole ricette blocco/polvere/pepita → lingotto");
         report.add("(b) tolte " + removedB);
+        // (c) le non candidate non si interrogano (getResultItem di IE in apply mette in cache un output vuoto); la candidata sì
+        int[] calls = {0};
+        List<RecipeHolder<?>> counted = new ArrayList<>(real);
+        for (String path : List.of("not_candidate", "candidate")) {
+            counted.add(new RecipeHolder<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sa_fake", path),
+                    new ShapelessRecipe("", CraftingBookCategory.MISC, new ItemStack(alloyIngot(vib)), NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.DIRT))) {
+                        @Override
+                        public ItemStack getResultItem(net.minecraft.core.HolderLookup.Provider registries) {
+                            if (path.equals("not_candidate")) calls[0]++;
+                            return super.getResultItem(registries);
+                        }
+                    }));
+        }
+        var removedC = AlloyRecipeGate.toRemove(counted, level.registryAccess(), id -> id.getPath().equals("candidate"));
+        if (calls[0] != 0) problems.add("(c) getResultItem chiamato " + calls[0] + " volte su una non candidata");
+        if (!removedC.equals(java.util.Set.of(AlloyRecipeGate.ourRecipe(vib)))) problems.add("(c) tolte " + removedC + " invece della sola " + vib);
+        var json = Map.<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement>of(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sa_fake", "j"), com.google.gson.JsonParser.parseString("{\"result\":{\"id\":\"allthemodium:" + vib + "_ingot\"}}"));
+        var cand = AlloyRecipeGate.candidates(json);
+        if (!cand.test(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sa_fake", "j")) || cand.test(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sa_fake", "k")))
+            problems.add("(c) candidates() sbagliato");
+        report.add("(c) tolte " + removedC + ", chiamate sulla non candidata " + calls[0]);
         finish(helper, "filtro delle ricette delle leghe", problems, report);
     }
 

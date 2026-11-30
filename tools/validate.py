@@ -375,6 +375,20 @@ for aid in graph:
         err("riferimento circolare tra advancement: " + " -> ".join(cyc))
         break
 
+# Advancement orfani: ogni file in advancement/ deve essere citato da una ricetta, una voce del libro, un altro advancement,
+# il codice Java (main, gametest, dev) o gen_data.py; altrimenti non lo legge nessuno.
+_corpus = []
+for _base in (os.path.join(RES, "data"), JAVA, os.path.join(ROOT, "src", "gametest"), os.path.join(ROOT, "src", "dev")):
+    for _r, _, _fs in os.walk(_base):
+        for _f in _fs:
+            if _f.endswith((".json", ".java")):
+                _corpus.append((os.path.join(_r, _f), open(os.path.join(_r, _f), encoding="utf-8").read()))
+_corpus.append(("gen_data", open(os.path.join(ROOT, "tools", "gen_data.py"), encoding="utf-8").read()))
+for aid in sorted(ADVS):
+    _own = os.path.join(RES, f"data/{MOD}/advancement/{aid}.json")
+    if not any(f"{MOD}:{aid}" in t for f, t in _corpus if f != _own):
+        err(f"advancement {MOD}:{aid}: non è citato da nessuna ricetta, voce del libro, advancement, codice o gen_data")
+
 # ---------- Item: modello, texture, traduzioni ----------
 
 for item in sorted(ITEMS):
@@ -389,7 +403,7 @@ for item in sorted(ITEMS):
     for lang, keys in LANG.items():
         if item not in BLOCKS and f"item.{MOD}.{item}" not in keys:  # i blocchi usano block.<mod>.<id>
             err(f"item {item}: manca la traduzione in {lang}")
-    if not any(f'"{MOD}:{item}"' in open(os.path.join(RES, f"data/{MOD}/recipe/{r}.json"), encoding="utf-8").read()
+    if not any(((load_json(os.path.join(RES, f"data/{MOD}/recipe/{r}.json")) or {}).get("result") or {}).get("id") == f"{MOD}:{item}"
                for r in RECIPES):
         err(f"item {item}: nessuna ricetta lo produce")
 
@@ -571,15 +585,8 @@ _ec_pngs = sorted(f for f in os.listdir(_EC_TEX) if f.endswith(".png")) if os.pa
 _tier_pngs = sorted(f for f in os.listdir(_MOD_TEX) if f.endswith(".png") and f.split("_")[0] in ("trichromatic", "umbral", "argent", "prismatic"))
 if not os.path.isfile(os.path.join(_EC, "pack.mcmeta")):
     err("Eternal Classics: manca pack.mcmeta")
-if len(_ec_pngs) != 184:  # 180 + le 4 mazze (2026-11-26)
-    err(f"Eternal Classics: {len(_ec_pngs)} texture invece di 184")
-# Texture della mod che non hanno ancora la versione EC (il pack ricade sulla texture base): solo avviso.
-EC_DA_FARE = set()  # vuoto: le mazze EC sono state aggiunte il 2026-11-26
 for _n in sorted(set(_ec_pngs) ^ set(_tier_pngs)):
-    if _n in EC_DA_FARE and _n not in _ec_pngs:
-        warn(f"Eternal Classics: {_n} senza versione EC (da disegnare; il pack usa la texture base)")
-    else:
-        err(f"Eternal Classics: {_n} non coincide 1:1 con le texture T6-T9 della mod")
+    err(f"Eternal Classics: {_n} non coincide 1:1 con le texture T6-T9 della mod")
 for _n in _ec_pngs:
     if not os.path.isfile(os.path.join(_EC_TEX, _n + ".mcmeta")):
         err(f"Eternal Classics: manca {_n}.mcmeta")

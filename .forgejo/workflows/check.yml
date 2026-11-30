@@ -1,12 +1,12 @@
 name: Check
 
-# Runs on every push to a branch and on pull requests (NOT on tags: v* tags are handled by release.yml).
-# Steps: build, tools/validate.py, tools/gen_data.py (committed data must be up to date), GameTest server.
+# Runs on every push to main and on pull requests (NOT on tags: v* tags are handled by release.yml).
+# Steps: build + compileDevJava + GameTest server (one Gradle run), tools/validate.py, tools/gen_data.py (committed data must be up to date).
 
 on:
   push:
     branches:
-      - '**'
+      - main
   pull_request:
 
 jobs:
@@ -35,10 +35,29 @@ jobs:
       - name: Check out
         uses: https://data.forgejo.org/actions/checkout@v4
 
-      - name: Build
-        run: sh ./gradlew build --no-daemon --console=plain
+      # tools/reset_test_world.py is not in the repo and build.gradle skips it (onlyIf), so the world is created fresh.
+      # One Gradle run: if build or compileDevJava fails, Gradle stops before the GameTest, its error is in the output above
+      # and the missing log (or the exit code) fails the job. compileDevJava: src/dev is not part of build, CI must still compile it.
+      - name: Build and GameTest
+        run: |
+          rc=0
+          log=run/gametest/logs/latest.log
+          rm -f "$log"
+          sh ./gradlew build compileDevJava runGameTestServer --no-daemon --console=plain || rc=$?
+          if [ ! -f "$log" ]; then
+            echo "::error::GameTest log $log not found: build or GameTest did not run (gradle exit code $rc)"; exit 1
+          fi
+          # check_log.py exits with 1 on errors that mention the mod or on failed tests. It does not exit with
+          # non-zero for the generic ERROR lines (spawn placement, RuntimeDistCleaner Screen), which are only printed.
+          python3 -I tools/check_log.py "$log" || { echo "::error::tools/check_log.py found problems"; exit 1; }
+          # check_log.py would also pass if no test ran at all: "All N required tests passed" with N >= 80 is required
+          # (the suite has more than 80 tests; a lower number means tests silently disappeared).
+          n=$(sed -nE 's/.*All ([0-9]+) required tests passed.*/\1/p' "$log" | tail -1)
+          echo "GameTest: ${n:-none} required tests passed"
+          [ "${n:-0}" -ge 80 ] || { echo "::error::Line 'All N required tests passed' with N >= 80 not found in the GameTest log (N=${n:-none})"; exit 1; }
+          [ "$rc" = 0 ] || { echo "::error::runGameTestServer failed (exit code $rc)"; exit 1; }
 
-      # Looks for the Spectrum/Allthemodium jars in $GRADLE_USER_HOME (or ~/.gradle), filled by the build above.
+      # Looks for the Spectrum/Allthemodium jars in $GRADLE_USER_HOME (or ~/.gradle), filled by the Gradle run above.
       # design/ is not in the repo: the comparison with the approved texture sets is skipped with a warning.
       # validate.py exits with 1 if it finds errors.
       - name: Validate data
@@ -53,19 +72,3 @@ jobs:
             git diff --stat -- src/ | tail -20
             exit 1
           fi
-
-      # tools/reset_test_world.py is not in the repo and build.gradle skips it (onlyIf), so the world is created fresh.
-      - name: GameTest
-        run: |
-          rc=0
-          sh ./gradlew runGameTestServer --no-daemon --console=plain || rc=$?
-          log=run/gametest/logs/latest.log
-          if [ ! -f "$log" ]; then
-            echo "::error::GameTest log $log not found (gradle exit code $rc)"; exit 1
-          fi
-          # check_log.py exits with 1 on errors that mention the mod or on failed tests. It does not exit with
-          # non-zero for the generic ERROR lines (spawn placement, RuntimeDistCleaner Screen), which are only printed.
-          python3 -I tools/check_log.py "$log" || { echo "::error::tools/check_log.py found problems"; exit 1; }
-          # check_log.py would also pass if no test ran at all: the "All N required tests passed" line is required.
-          grep -E 'All [1-9][0-9]* required tests passed' "$log" || { echo "::error::Line 'All N required tests passed' (N >= 1) not found in the GameTest log: no test ran or none passed"; exit 1; }
-          [ "$rc" = 0 ] || { echo "::error::runGameTestServer failed (exit code $rc)"; exit 1; }

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Lancia ./gradlew runClientAuto dentro un compositor KDE virtuale (nessuna finestra sul desktop dell'utente).
-# Uso: tools/run_auto.sh [--scenario NOMI] [--timeout SECONDI] [--window] [--size LxA]
+# Uso: tools/run_auto.sh [--scenario NOMI] [--timeout SECONDI] [--window] [--size LxA] [--jei] [--ultimine]
 #   --scenario A,B  scenari da eseguire (default: all = tutti); il gioco si chiude da solo alla fine
 #   --timeout N   chiude il gioco dopo N secondi (default 600; 0 = nessun limite)
 #   --jei         JEI + SpectrumJEI senza EMI (-PjeiOnly), come nell'istanza ATM10
+#   --ultimine    FTB Ultimine vero da libs/ultimine (-Pultimine)
 #   --window      ripiego: niente compositor virtuale, finestra normale sul desktop
 #   --size 1600x900  (schermo virtuale; la finestra del gioco è 1280x720)
 # Log del gioco: run/client/logs/latest.log   Output gradle: run/client/auto.out
@@ -27,6 +28,8 @@ done
 JEIARG=""; [ "$JEI" = 1 ] && JEIARG="-PjeiOnly"; [ "${ULT:-${SA_ULT:-0}}" = 1 ] && JEIARG="$JEIARG -Pultimine"
 OUT="$ROOT/run/client/auto.out"
 mkdir -p "$ROOT/run/client"
+# Via il report del giro precedente: se il client non parte, check_scenari.py deve dire «report non trovato».
+rm -f "$ROOT/run/client/scenari-report/latest.json"
 
 kill_game() {
   # il client gira in un JVM figlio del daemon gradle: lo si riconosce dalla system property
@@ -70,6 +73,8 @@ export ALSOFT_DRIVERS=null   # niente audio: il client automatico non deve suona
 WRAP="$(mktemp /tmp/sa-inner-XXXXXX.sh)"
 export SA_DONE="$WRAP.done"; rm -f "$SA_DONE"
 printf '#!/usr/bin/env bash\nexec "%s"\n' "$ROOT/tools/run_auto.sh" >"$WRAP"; chmod +x "$WRAP"
+# Il socket sa-virtual resta bloccato finché il kwin del giro precedente non è uscito: aspetta fino a ~30 s.
+for _ in $(seq 30); do pgrep -f 'kwin_wayland --virtual .*--socket sa-virtual' >/dev/null || break; sleep 1; done
 setsid kwin_wayland --virtual --width "$W" --height "$H" --socket sa-virtual --xwayland \
   "$WRAP" &
 KPID=$!

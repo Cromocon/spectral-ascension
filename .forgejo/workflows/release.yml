@@ -58,16 +58,17 @@ jobs:
           fi
           echo "---- release notes ----"; cat release_notes.md
 
+      - name: Build
+        run: |
+          sh ./gradlew build --no-daemon --console=plain
+          test -f "$JAR" || { echo "::error::$JAR was not produced"; ls build/libs; exit 1; }
+
+      # After Build: validate.py finds the Spectrum/Allthemodium jars in the Gradle cache that the build fills.
       - name: Validate
         run: |
           set -eu
           command -v python3 >/dev/null || { echo "::error::python3 not available"; exit 1; }
           python3 -I tools/validate.py
-
-      - name: Build
-        run: |
-          sh ./gradlew build --no-daemon --console=plain
-          test -f "$JAR" || { echo "::error::$JAR was not produced"; ls build/libs; exit 1; }
 
       - name: Forgejo release
         env:

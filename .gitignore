@@ -30,3 +30,6 @@ __pycache__/
 tools/reset_test_world.py
 # Risultati dei test ciechi sulle texture (output generato)
 tools/test_cieco/
+# Strumenti per le texture e template d'addon: solo in locale dell'autore
+tools/texture_*.py
+ricerca/template-addon/

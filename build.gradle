@@ -25,6 +25,8 @@ sourceSets {
     gametest {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
+        // -Pmeasure: include SAMeasureTests (misure di bilanciamento lunghe, quasi senza asserzioni): fuori dalla CI e dal giro normale.
+        if (!project.hasProperty('measure')) java.exclude '**/SAMeasureTests.java'
     }
 }
 configurations {
