@@ -17,6 +17,16 @@ Port to Spectrum 1.13.
 ### Requirements
 Minecraft 1.21.1, NeoForge 21.1.265 or newer, Spectrum 1.13.0 and Revelationary 1.5.2 (not part of ATM10), Allthemodium 3.2.1 or newer, Curios 9.5.1 or newer (already required by Spectrum and part of ATM10). Install on both client and server.
 
+## 0.4.1
+
+Bug fix release.
+
+### Fixes
+- **Overenchanting:** finding a book or item above the vanilla maximum no longer unlocks overenchanting before the Enchanter is built. It now needs both, in either order.
+
+### Requirements
+Minecraft 1.21.1, NeoForge 21.1.265 or newer, Spectrum 1.12.9 and Revelationary 1.5.2 (not part of ATM10), Allthemodium 3.2.1 or newer, Curios 9.5.1 or newer (already required by Spectrum and part of ATM10). Install on both client and server.
+
 ## 0.4.0
 
 Maces, Allthemodium alloys and a round of workstaff and armor improvements.
