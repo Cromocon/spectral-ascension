@@ -583,6 +583,59 @@ public final class SAEdgeCaseTests {
             boolean offline = enchanterHasUpgradeRecipe(enchanterOff);
             report.add("proprietario offline: " + (offline ? "upgrade accettato" : "upgrade rifiutato (valore salvato)"));
             if (offline) problems.add("proprietario offline: upgrade accettato senza valore salvato");
+
+            // Upgrade di più livelli (III → V) con la struttura completa e il tick vero, overenchanting sbloccato DOPO aver
+            // piazzato l'Enchanter: dopo ogni livello Spectrum ricontrolla la ricetta in recipeMatches (Spectrum 1.13).
+            ServerPlayer owner2 = mockPlayer(helper);
+            byUuid.put(owner2.getUUID(), owner2);
+            for (var gateId : java.util.Arrays.asList(recipe.getRecipeTypeUnlockIdentifier(), recipe.getRequiredAdvancement().orElse(null))) {
+                if (gateId == null) continue;
+                var gate = server.getAdvancements().get(gateId);
+                helper.assertTrue(gate != null, "advancement della ricetta di Thorns mancante: " + gateId);
+                for (String c : gate.value().criteria().keySet()) owner2.getAdvancements().award(gate, c);
+            }
+            if (!recipe.canPlayerCraft(owner2)) problems.add("il proprietario non può usare la ricetta di upgrade di Thorns");
+            BlockPos multiPos = helper.absolutePos(new BlockPos(0, 130, 40));
+            de.dafuqs.spectrum.registries.SpectrumMultiblocks.get(de.dafuqs.spectrum.registries.SpectrumMultiblocks.ENCHANTER)
+                    .place(level, multiPos.below(3), net.minecraft.world.level.block.Rotation.NONE);
+            if (!de.dafuqs.spectrum.blocks.enchanter.EnchanterBlock.verifyStructure(level, multiPos, null))
+                problems.add("struttura dell'Enchanter piazzata non valida");
+            var multi = (EnchanterBlockEntity) level.getBlockEntity(multiPos);
+            for (var offset : EnchanterBlockEntity.ITEM_BOWL_OFFSETS) {
+                if (level.getBlockEntity(multiPos.offset(offset)) instanceof ItemBowlBlockEntity bowl)
+                    bowl.setItem(0, new ItemStack(data.ingredient().getItems()[0].getItem(), 64));
+                else problems.add("bowl mancante in " + offset);
+            }
+            multi.setItem(0, book(thorns, 3));
+            multi.setItem(1, gem.copy());
+            multi.setOwner(owner2); // senza l'advancement
+            multi.inventoryChanged();
+            var state = level.getBlockState(multiPos);
+            for (int i = 0; i < 20; i++) EnchanterBlockEntity.serverTick(level, multiPos, state, multi);
+            int stuck = multi.getItem(0).getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(thorns);
+            if (stuck != 3) problems.add("senza l'advancement Thorns III è salito a " + stuck);
+            ItemStack unlock = book(thorns, 4);
+            owner2.getInventory().add(unlock.copy());
+            CriteriaTriggers.INVENTORY_CHANGED.trigger(owner2, owner2.getInventory(), unlock);
+            int reached = 3, dropped = 0;
+            Field currentRecipe;
+            try {
+                currentRecipe = EnchanterBlockEntity.class.getDeclaredField("currentRecipe");
+                currentRecipe.setAccessible(true);
+                for (int i = 0; i < 5000 && reached < 5; i++) {
+                    EnchanterBlockEntity.serverTick(level, multiPos, state, multi);
+                    reached = multi.getItem(0).getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(thorns);
+                    // fra un livello e l'altro la ricetta non deve cadere (recipeMatches dopo il craft)
+                    if (reached == 4 && currentRecipe.get(multi) == null) dropped++;
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            report.add("Thorns III, overenchanting sbloccato dopo il piazzamento, tick veri: arriva a " + reached
+                    + " (atteso V), ricetta persa fra IV e V per " + dropped + " tick");
+            if (reached != 5) problems.add("upgrade di più livelli fermo a " + reached + " invece di V");
+            if (dropped > 0) problems.add("dopo Thorns IV l'Enchanter perde la ricetta per " + dropped + " tick (recipeMatches)");
+            byUuid.remove(owner2.getUUID());
         } finally {
             byUuid.remove(owner.getUUID());
         }

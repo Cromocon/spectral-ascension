@@ -71,7 +71,7 @@ Tested setup:
 
 - Minecraft 1.21.1
 - NeoForge 21.1.265
-- Spectrum 1.12.9
+- Spectrum 1.13.0
 - Revelationary 1.5.2
 - Allthemodium 3.2.1
 - Java 21

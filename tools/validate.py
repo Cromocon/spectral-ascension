@@ -312,7 +312,7 @@ else:
         _n, _hi = _m.group(1), int(_m.group(3))
         if _n in _names and _hi > _cap[_names[_n]]:
             err(f"pagina Overchanting: {_n} arriva a {_hi}, oltre il tetto ATM10 {_cap[_names[_n]]}")
-    for _want in ("- Thorns: 3 \u2192 5", "- Exuberance: 5 \u2192 8", "- Sniping: 2 \u2192 5", "- Bane of Arthrop.: 5 \u2192 5"):
+    for _want in ("- Thorns: 3 \u2192 5", "- Exuberance: 5 \u2192 8", "- Sniping: 2 \u2192 4", "- Bane of Arthrop.: 5 \u2192 5"):
         if _want not in _oc_text:
             err(f"pagina Overchanting: manca la riga «{_want}»")
 

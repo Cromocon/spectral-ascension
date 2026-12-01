@@ -169,9 +169,9 @@ OBJECTS = [
      "copy_components": True, "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:impaling": 8},
      "en": "Bident", "it": "Bidente",
-     "guide_en": "I fused a Ferocious and a Fractal Bident into one, and now I am the one who chooses the power "
+     "guide_en": "I fused a Ferocious and a Fractal Bident into one: it reaches farther, and now I am the one who chooses the power "
                  "I need in the moment.",
-     "guide_it": "Ho fuso un bidente Ferocious e uno Fractal in uno solo, e ora scelgo io l'abilità che mi serve nel momento."},
+     "guide_it": "Ho fuso un bidente Ferocious e uno Fractal in uno solo: arriva più lontano, e ora scelgo io l'abilità che mi serve nel momento."},
     {"tier": "t6", "kind": "axe", "machine": "fusion", "base": "spectrum:bedrock_axe",
      "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:efficiency": 7},
@@ -383,8 +383,8 @@ T7_GUIDE = {
                          "Più pesante e più lungo del precedente: colpisce più lontano, e il suo schianto a terra è ancora più forte."),
     "crossbow": ("It loads faster than ever, and its bolts fly faster and truer. I barely have to aim anymore.",
                  "Si carica più in fretta che mai, e i dardi volano più veloci e più precisi. Quasi non devo più prendere la mira."),
-    "bident": ("It kept everything it was, and now its strikes slip deeper through armor and protection.",
-               "Ha tenuto tutto quello che era, e ora i suoi colpi passano più a fondo armature e protezioni."),
+    "bident": ("It kept everything it was; its reach has grown, and its strikes slip deeper through armor and protection.",
+               "Ha tenuto tutto quello che era; la sua portata è cresciuta, e i colpi passano più a fondo armature e protezioni."),
     "axe": ("It falls like a shadow, and the tree is down before I hear it.",
             "Cade come un'ombra, e l'albero è a terra prima che io lo senta."),
     "shovel": ("The earth opens before it as if it remembered the dark below.",
@@ -435,8 +435,8 @@ T8_GUIDE = {
                          "La sua portata si allunga ancora, e il suo schianto a terra è più forte che mai."),
     "crossbow": ("It loads faster still, and now its bolts leave so fast they seem to arrive before the sound.",
                  "Si carica ancora più in fretta, e ora i dardi partono così veloci che sembrano arrivare prima del suono."),
-    "bident": ("It forgot nothing of what it was, and its strikes pierce armor and protection deeper than before.",
-               "Non ha dimenticato niente di quello che era, e i suoi colpi passano armature e protezioni ancora più a fondo."),
+    "bident": ("It forgot nothing of what it was: it now strikes from even farther away and pierces armor and protection deeper than before.",
+               "Non ha dimenticato niente di quello che era: ora colpisce da ancora più distante, e passa armature e protezioni più a fondo di prima."),
     "axe": ("A pale flash, and the tree is already down.",
             "Un lampo pallido, e l'albero è già a terra."),
     "shovel": ("The earth opens before it as if the moon had asked.",
@@ -749,14 +749,14 @@ KIND_TAGS = {
     # Come glass_crest_workstaff: spectrum:pickaxes/axes/hoes finiscono in minecraft:* e c:tools/mining_tool,
     # spectrum:workstaffs in c:tools/knife e altri. Escluso spectrum:glass_crest_equipment (raggruppa il materiale
     # glass crest e fa scattare l'advancement lategame/create_glass_crest_tool).
-    "workstaff": ["spectrum:workstaffs", "spectrum:pickaxes", "spectrum:axes", "spectrum:hoes"],
+    "workstaff": ["spectrum:workstaffs", "spectrum:pickaxes", "spectrum:axes", "spectrum:shovels", "spectrum:hoes"],
     # Come le versioni glass crest (escluso spectrum:glass_crest_equipment). spectrum:greatswords → spectrum:swords →
     # minecraft:swords; spectrum:crossbows e spectrum:bidents finiscono in c:tools/* da soli.
     "ultra_greatsword": ["spectrum:greatswords"],
     "crossbow": ["spectrum:crossbows", "minecraft:enchantable/crossbow"],
-    # I bident glass crest stanno anche in spectrum:shovels. #spectrum:bidents è in minecraft:enchantable/durability:
-    # da lì ci toglie il "remove" di gen_tags.
-    "bident": ["spectrum:bidents", "spectrum:shovels", "minecraft:enchantable/trident"],
+    # Da Spectrum 1.13 i bident non sono più in spectrum:shovels (ci sono le workstaff). #spectrum:bidents è in
+    # minecraft:enchantable/durability: da lì ci toglie il "remove" di gen_tags.
+    "bident": ["spectrum:bidents", "minecraft:enchantable/trident"],
     "axe": ["minecraft:axes"],
     "shovel": ["minecraft:shovels"],
     "hoe": ["minecraft:hoes"],
@@ -1276,7 +1276,7 @@ def gen_tier_hint(tier_id, lang):
         write_json(f"data/{MOD}/advancement/triggers/hints/{tier_id}_page{i}.json",
                    {"criteria": criteria, "requirements": [["hint_purchased"] + built]})
         item, count = h["cost"][i]
-        # Spectrum 1.12.9 legge `amount` (BookHintPage.fromJson); i suoi JSON e il wiki usano `cost`: scriviamo entrambe per compatibilità con la correzione futura.
+        # Spectrum (1.12.9 e 1.13.0) legge `amount` (BookHintPage.fromJson); i suoi JSON e il wiki usano `cost`: scriviamo entrambe per compatibilità con la correzione futura.
         pages.append({"type": "spectrum:hint", "title": h["titles"][i],
                       "completion_advancement": f"{MOD}:triggers/hints/{tier_id}_page{i}",
                       "cost": {"item": item, "count": count},
@@ -1570,7 +1570,7 @@ VANILLA_MAX = {
 
 def gen_overenchanting_unlock():
     """Override di spectrum:milestones/unlock_overenchanting_with_enchanter (stesso percorso: il nostro pack si carica
-    dopo quello di Spectrum, ordering AFTER nel mods.toml). In Spectrum 1.12.9 l'unico criterio è
+    dopo quello di Spectrum, ordering AFTER nel mods.toml). In Spectrum (1.12.9 e 1.13.0) l'unico criterio è
     revelationary:advancement_gotten su spectrum:__wip, che non esiste: overenchanting irraggiungibile (ricerca/03 §1.3).
     Il file di Spectrum non ha display, parent né rewards: non c'è altro da conservare. Nuova condizione (decisione
     utente): avere in inventario, con uno dei 42 incantesimi della tabella ATM10 sopra il massimo vanilla (es.
@@ -1602,12 +1602,13 @@ def gen_overenchanting_unlock():
 # Pagina «Overchanting» del guidebook di Spectrum (entries/enchanting/overchanting.json): l'elenco «vanilla → massimo»
 # sta nelle chiavi di lingua page1..page3.text (non nel JSON della voce). I numeri di Spectrum non coincidono con le
 # ricette spectrum:enchantment_upgrade (massimo = levels + 1) tagliate al tetto ATM10 (EnchantmentUpgradeRecipeMixin):
-# qui sono corretti Exuberance (10 -> 8), Sniping (4 -> 5), Bane of Arthropods (8 -> 5: la ricetta ha 3 livelli, massimo 4,
-# sotto il massimo vanilla 5, quindi non si alza) e Thorns (6 -> 5, tetto ATM10). Tutto il resto è copiato da Spectrum 1.12.9.
+# qui sono corretti Exuberance (10 -> 8), Bane of Arthropods (8 -> 5: la ricetta ha 3 livelli, massimo 4,
+# sotto il massimo vanilla 5, quindi non si alza) e Thorns (6 -> 5, tetto ATM10). Tutto il resto è copiato da Spectrum 1.13.0
+# (in 1.13 la ricetta di Sniping ha un livello in meno: massimo 4, come scrive Spectrum).
 # Le chiavi vanno in assets/spectrum/lang/en_us.json (stesso file di Spectrum, il nostro pack si carica dopo): nel
 # namespace della mod i namespace sono caricati in ordine alfabetico e «spectrum» vincerebbe. Spectrum non ha it_it.
 OVERCHANTING_PAGES = {
-    "book.spectrum.guidebook.overchanting.page1.text": "- Clovers' Favor: 3 \u2192 6\n- Disarming: 2 \u2192 4\n- Exuberance: 5 \u2192 8\n- First Strike: 2 \u2192 5\n- Improved Critical: 2 \u2192 4\n- Inertia: 2 \u2192 5\n- Tight Grip: 2 \u2192 4\n- Trophy Hunter: 3 \u2192 5\n- Sniping: 2 \u2192 5",
+    "book.spectrum.guidebook.overchanting.page1.text": "- Clovers' Favor: 3 \u2192 6\n- Disarming: 2 \u2192 4\n- Exuberance: 5 \u2192 8\n- First Strike: 2 \u2192 5\n- Improved Critical: 2 \u2192 4\n- Inertia: 2 \u2192 5\n- Tight Grip: 2 \u2192 4\n- Trophy Hunter: 3 \u2192 5\n- Sniping: 2 \u2192 4",
     "book.spectrum.guidebook.overchanting.page2.text": "- Bane of Arthrop.: 5 \u2192 5\n- Blast Protection: 4 \u2192 8\n- Depth Strider: 3 \u2192 3\n- Efficiency: 5 \u2192 8\n- Feather Falling: 4 \u2192 6\n- Fire Aspect: 2 \u2192 4\n- Fire Protection: 4 \u2192 8\n- Fortune: 3 \u2192 5\n- Frost Walker: 2 \u2192 4\n- Impaling: 5 \u2192 8\n- Knockback: 2 \u2192 5\n- Looting: 3 \u2192 6\n- Loyalty: 3 \u2192 4",
     "book.spectrum.guidebook.overchanting.page3.text": "- Luck of the Sea: 3 \u2192 5\n- Lure: 3 \u2192 5\n- Piercing: 4 \u2192 8\n- Power: 5 \u2192 8\n- Proj. Protection: 4 \u2192 8\n- Protection: 4 \u2192 8\n- Punch: 2 \u2192 5\n- Quick Charge: 3 \u2192 5\n- Respiration: 3 \u2192 6\n- Riptide: 3 \u2192 4\n- Sharpness: 5 \u2192 8\n- Smite: 5 \u2192 8\n- Soul Speed: 3 \u2192 4\n- Sweeping Edge: 3 \u2192 7\n- Thorns: 3 \u2192 5\n- Unbreaking: 3 \u2192 6",
 }

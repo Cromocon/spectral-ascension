@@ -123,6 +123,12 @@ public final class SATestUtil {
         return BuiltInRegistries.ITEM.getKey(item).getPath();
     }
 
+    /** Vero con -Patm: ci sono le mod vere di ATM10 (libs/atm), che fanno anche le leghe di Allthemodium. */
+    public static boolean atmMods() {
+        var mods = net.neoforged.fml.ModList.get();
+        return java.util.stream.Stream.of("immersiveengineering", "kubejs", "powah", "ars_nouveau", "industrialforegoing").allMatch(mods::isLoaded);
+    }
+
     /** Fallisce con tutti i problemi (uno per riga nel log) oppure riesce scrivendo il riassunto. */
     public static void finish(GameTestHelper helper, String name, List<String> problems, List<String> report) {
         report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] {}: {}", name, r));

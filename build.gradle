@@ -103,7 +103,7 @@ neoForge.addModdingDependenciesTo(sourceSets.dev)
 neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 dependencies {
-    // Spectrum 1.12.9: solo su Modrinth (il maven di DaFuqs si ferma a 1.12.5). Il POM Modrinth è vuoto,
+    // Spectrum 1.13.0: solo su Modrinth (il maven di DaFuqs si ferma a 1.12.5). Il POM Modrinth è vuoto,
     // quindi le dipendenze di Spectrum vanno dichiarate a mano qui sotto.
     implementation "maven.modrinth:spectrum:${spectrum_version}"
     implementation "de.dafuqs:revelationary-neoforge:${revelationary_version}"
@@ -143,6 +143,11 @@ dependencies {
     if (project.hasProperty('ultimine')) {
         runtimeOnly fileTree(dir: 'libs/ultimine', include: '*.jar')
     }
+    // -Patm: Immersive Engineering, KubeJS, Powah, Ars Nouveau, Industrial Foregoing (+ dipendenze) da libs/atm (jar copiati in sola
+    // lettura dall'istanza ATM10, fuori da git), per i GameTest di SAAtmTests. Solo sviluppo, mai nel jar della mod.
+    if (project.hasProperty('atm')) {
+        runtimeOnly fileTree(dir: 'libs/atm', include: '*.jar')
+    }
     if (project.hasProperty('apothic')) {
         runtimeOnly "maven.modrinth:apothic-enchanting:1.21.1-1.6.4"
         runtimeOnly "maven.modrinth:apothic-attributes:1.21.1-2.11.0"
@@ -172,6 +177,16 @@ var copyUltimineConfig = tasks.register('copyUltimineConfig', Copy) {
 }
 if (project.hasProperty('ultimine')) {
     tasks.matching { it.name in ['runClient', 'runClientAuto'] }.configureEach { dependsOn copyUltimineConfig }
+}
+
+// Con -Patm: lo script KubeJS di ATM10 che crea le ricette delle leghe (libs/atm/kubejs, copia fuori da git) nella cartella della run.
+var copyAtmScripts = tasks.register('copyAtmScripts', Copy) {
+    outputs.upToDateWhen { false }
+    into 'run'
+    from('libs/atm/kubejs') { into 'gametest/kubejs' }   // server_scripts + data (schema delle ricette di Industrial Foregoing)
+}
+if (project.hasProperty('atm')) {
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn copyAtmScripts }
 }
 
 // Crea il mondo di test sa_test se non esiste (non lo sovrascrive mai). Lo script è solo locale (tools/reset_test_world.py è

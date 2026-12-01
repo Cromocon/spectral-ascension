@@ -152,11 +152,11 @@ public final class SAItems {
     /**
      * Bident: fonde Ferocious e Fractal (modalità in SABident). Impaling VIII (i due glass crest di Spectrum: VI).
      * Valori PROVVISORI sopra il Ferocious (-2,2 / 13 / 33% / 33%): velocità -2,2, danno 15, perforazione armatura e
-     * protezione 36%. Parte in modalità Ferocious, come i glass crest che escono già attivi.
+     * protezione 36%, portata extra 0,25 (glass crest 0, +0,25 per tier). Parte in modalità Ferocious, come i glass crest che escono già attivi.
      */
     public static final DeferredItem<SABident> TRICHROMATIC_BIDENT = tab(ITEMS.register("trichromatic_bident",
             () -> new SABident(SATier.T6, tool(SATier.T6).component(SAComponents.BIDENT_MODE.get(), BidentMode.FEROCIOUS),
-                    -2.2, 15, 0.36F, 0.36F, Map.of(Enchantments.IMPALING, 8))));
+                    -2.2, 15, 0.25, 0.36F, 0.36F, Map.of(Enchantments.IMPALING, 8))));
 
     // Armatura: incantesimo caratteristico della bedrock per pezzo (livello 5 in Spectrum, vedi armorPiece) al livello T6 (tetto ATM10 - 2).
     // Il Dike del set completo è in SAArmorSet; statistiche in SAArmorMaterials.
@@ -226,12 +226,12 @@ public final class SAItems {
             () -> new SATools.Crossbow(SATier.T7, 2.5F, 1.25F, 0.53F, tool(SATier.T7), Map.of(Enchantments.PIERCING, 7, Enchantments.QUICK_CHARGE, 4))));
 
     /**
-     * Bident T7: velocità -2,2, danno 18, perforazione armatura e protezione 39% (T6 -2,2 / 15 / 36% / 36%, Ferocious
+     * Bident T7: velocità -2,2, danno 18, portata extra 0,5, perforazione armatura e protezione 39% (T6 -2,2 / 15 / 36% / 36%, Ferocious
      * -2,2 / 13 / 33% / 33%). PROVVISORI. Upgrade alla Fusion Shrine del bident T6, che porta modalità e set.
      */
     public static final DeferredItem<SABident> UMBRAL_BIDENT = tab(ITEMS.register("umbral_bident",
             () -> new SABident(SATier.T7, tool(SATier.T7).component(SAComponents.BIDENT_MODE.get(), BidentMode.FEROCIOUS),
-                    -2.2, 18, 0.39F, 0.39F, Map.of(Enchantments.IMPALING, 9))));
+                    -2.2, 18, 0.5, 0.39F, 0.39F, Map.of(Enchantments.IMPALING, 9))));
 
     public static final DeferredItem<SAArmorItem> UMBRAL_HELMET = armorPiece(SATier.T7, SAArmorMaterials.UMBRAL, ArmorItem.Type.HELMET, 10);
     public static final DeferredItem<SAArmorItem> UMBRAL_CHESTPLATE = armorPiece(SATier.T7, SAArmorMaterials.UMBRAL, ArmorItem.Type.CHESTPLATE, 7);
@@ -304,12 +304,12 @@ public final class SAItems {
                     Map.of(Enchantments.PIERCING, 8, Enchantments.QUICK_CHARGE, 4, SpectrumEnchantmentKeys.SNIPING, 1))));
 
     /**
-     * Bident T8: velocità -2,2, danno 21, perforazione armatura e protezione 42% (+3 punti per
+     * Bident T8: velocità -2,2, danno 21, portata extra 0,75, perforazione armatura e protezione 42% (+3 punti per
      * tier da T7). PROVVISORI. Upgrade alla Fusion Shrine del bident T7, che porta modalità e set.
      */
     public static final DeferredItem<SABident> ARGENT_BIDENT = tab(ITEMS.register("argent_bident",
             () -> new SABident(SATier.T8, tool(SATier.T8).component(SAComponents.BIDENT_MODE.get(), BidentMode.FEROCIOUS),
-                    -2.2, 21, 0.42F, 0.42F, Map.of(Enchantments.IMPALING, 10))));
+                    -2.2, 21, 0.75, 0.42F, 0.42F, Map.of(Enchantments.IMPALING, 10))));
 
     public static final DeferredItem<SAArmorItem> ARGENT_HELMET = armorPiece(SATier.T8, SAArmorMaterials.ARGENT, ArmorItem.Type.HELMET, 11);
     public static final DeferredItem<SAArmorItem> ARGENT_CHESTPLATE = armorPiece(SATier.T8, SAArmorMaterials.ARGENT, ArmorItem.Type.CHESTPLATE, 8);
@@ -386,12 +386,12 @@ public final class SAItems {
                     Map.of(Enchantments.PIERCING, 10, Enchantments.QUICK_CHARGE, 4, SpectrumEnchantmentKeys.SNIPING, 2))));
 
     /**
-     * Bident Alloy: velocità -2,2, danno 24, perforazione armatura e protezione 45% (+3 punti per
+     * Bident Alloy: velocità -2,2, danno 24, portata extra 1,0, perforazione armatura e protezione 45% (+3 punti per
      * tier). PROVVISORI. Upgrade alla Fusion Shrine del bident T8, che porta modalità e set.
      */
     public static final DeferredItem<SABident> PRISMATIC_BIDENT = tab(ITEMS.register("prismatic_bident",
             () -> new SABident(SATier.ALLOY, tool(SATier.ALLOY).component(SAComponents.BIDENT_MODE.get(), BidentMode.FEROCIOUS),
-                    -2.2, 24, 0.45F, 0.45F, Map.of(Enchantments.IMPALING, 12))));
+                    -2.2, 24, 1.0, 0.45F, 0.45F, Map.of(Enchantments.IMPALING, 12))));
 
     public static final DeferredItem<SAArmorItem> PRISMATIC_HELMET = armorPiece(SATier.ALLOY, SAArmorMaterials.PRISMATIC, ArmorItem.Type.HELMET, 13);
     public static final DeferredItem<SAArmorItem> PRISMATIC_CHESTPLATE = armorPiece(SATier.ALLOY, SAArmorMaterials.PRISMATIC, ArmorItem.Type.CHESTPLATE, 10);

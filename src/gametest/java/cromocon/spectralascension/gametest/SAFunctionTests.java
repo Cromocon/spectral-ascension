@@ -954,4 +954,38 @@ public final class SAFunctionTests {
     static List<LivingEntity> living(GameTestHelper helper, BlockPos pos, double r) {
         return helper.getLevel().getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(r), Entity::isAlive);
     }
+
+    /**
+     * Danno da lancio dei 4 bident (Spectrum 1.13: danno d'attacco del lanciatore + bident, x2, più gli incantesimi):
+     * un BidentEntity vero colpisce un iron golem senza armatura (onHitEntity di ThrownTrident, con la mixin di
+     * Spectrum). Si misura la vita persa e la si scrive nel log; basta che sia positiva e cresca per tier.
+     */
+    @GameTest(template = EMPTY)
+    public static void bident_throw_damage(GameTestHelper helper) throws ReflectiveOperationException {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var onHit = net.minecraft.world.entity.projectile.ThrownTrident.class.getDeclaredMethod("onHitEntity", net.minecraft.world.phys.EntityHitResult.class);
+        onHit.setAccessible(true);
+        float previous = 0;
+        for (SATier tier : SATier.values()) {
+            var golem = helper.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(1, 2, 1));
+            golem.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            golem.setHealth(1000);
+            ServerPlayer player = mockPlayer(helper);
+            aim(player, helper.absolutePos(new BlockPos(1, 2, 4)), 180, 0);
+            var bident = new de.dafuqs.spectrum.entity.entity.BidentEntity(helper.getLevel());
+            bident.setPickupItemStack(enchanted(helper, item(tier, "bident")));
+            bident.setOwner(player);
+            bident.moveTo(golem.getX(), golem.getY() + 1, golem.getZ() + 1);
+            onHit.invoke(bident, new net.minecraft.world.phys.EntityHitResult(golem));
+            float damage = 1000 - golem.getHealth();
+            report.add(String.format(java.util.Locale.ROOT, "%s: danno da lancio %.1f contro un iron golem (armatura %d)",
+                    tier.idPrefix() + "_bident", damage, golem.getArmorValue()));
+            if (golem.getArmorValue() != 0) problems.add("il bersaglio ha armatura " + golem.getArmorValue());
+            if (damage <= previous) problems.add(tier + ": danno da lancio " + damage + " non maggiore del tier prima (" + previous + ")");
+            previous = damage;
+            golem.discard();
+            bident.discard();
+        }
+        finish(helper, "bident, danno da lancio", problems, report);
+    }
 }

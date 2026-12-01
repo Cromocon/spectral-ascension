@@ -368,6 +368,12 @@ public final class SACraftTests {
      */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void alloy_fusion_recipes(GameTestHelper helper) {
+        if (atmMods()) {
+            // con -Patm le leghe le fa ATM10 e AlloyRecipeGate toglie le nostre: lo controlla atm_alloys_removed_by_atm_script
+            SpectralAscension.LOGGER.info("[GameTest] {}: saltato con le mod di ATM10 (leghe fatte da ATM10)", "ricette delle leghe");
+            helper.succeed();
+            return;
+        }
         List<String> problems = new ArrayList<>(), report = new ArrayList<>();
         var level = helper.getLevel();
         var server = level.getServer();
@@ -442,6 +448,12 @@ public final class SACraftTests {
      */
     @GameTest(template = EMPTY)
     public static void alloy_recipe_gate(GameTestHelper helper) {
+        if (atmMods()) {
+            // con -Patm le leghe le fa ATM10 e AlloyRecipeGate toglie le nostre: lo controlla atm_alloys_removed_by_atm_script
+            SpectralAscension.LOGGER.info("[GameTest] {}: saltato con le mod di ATM10 (leghe fatte da ATM10)", "filtro delle ricette delle leghe");
+            helper.succeed();
+            return;
+        }
         List<String> problems = new ArrayList<>(), report = new ArrayList<>();
         var level = helper.getLevel();
         var real = level.getServer().getRecipeManager().getRecipes();

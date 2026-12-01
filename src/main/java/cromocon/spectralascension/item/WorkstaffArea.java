@@ -34,7 +34,7 @@ import java.util.function.Predicate;
  * Area dello scavo della workstaff, in un solo posto per il server (SATools.Workstaff.afterBreakingBlock) e per la
  * previsione del client (mixin MultiPlayerGameModeMixin), così i due non possono divergere.
  *
- * <p><b>Copia di Spectrum 1.12.9</b> ({@code de.dafuqs.spectrum.helpers.AoEHelper.doAoEBlockBreaking} e
+ * <p><b>Copia di Spectrum 1.12.9, uguale in 1.13.0</b> ({@code de.dafuqs.spectrum.helpers.AoEHelper.doAoEBlockBreaking} e
  * {@code breakBlockWithDrops} (in {@link #breakBlockWithDrops}, senza l'evento 2001 per blocco),
  * {@code AoEBreakingTool.afterBreakingBlock}, {@code InkPowered.tryDrainEnergy}):
  * a ogni aggiornamento di Spectrum va ricontrollata. La workstaff di Spectrum (WorkstaffItem) sul server passa

@@ -65,9 +65,9 @@ public class SABident extends MalachiteBidentItem implements SlotBackgroundEffec
     private final SATier tier;
     private final Map<ResourceKey<Enchantment>, Integer> enchantments;
 
-    public SABident(SATier tier, Properties properties, double attackSpeed, double damage, float armorPierce, float protPierce,
-                    Map<ResourceKey<Enchantment>, Integer> enchantments) {
-        super(properties, attackSpeed, damage, armorPierce, protPierce, false);
+    public SABident(SATier tier, Properties properties, double attackSpeed, double damage, double extraReach, float armorPierce,
+                    float protPierce, Map<ResourceKey<Enchantment>, Integer> enchantments) {
+        super(properties, attackSpeed, damage, extraReach, armorPierce, protPierce, false);
         this.tier = tier;
         this.enchantments = Map.copyOf(enchantments);
     }

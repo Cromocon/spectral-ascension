@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.0
+
+Port to Spectrum 1.13.
+
+### Changes
+- **Spectrum 1.13:** Spectral Ascension now requires Spectrum 1.13. If you play on Spectrum 1.12.9, stay on Spectral Ascension 0.4.x.
+- **Bidents:** every bident now has extra reach, growing with the tier: +0.25 on Trichromatic, +0.5 on Umbral, +0.75 on Argent and +1 on Prismatic.
+- **Bident throw damage:** follows Spectrum's fix to bident damage, so thrown bidents now hit for less than before. Melee damage is unchanged.
+- **Tags:** like in Spectrum, bidents are no longer shovels and workstaffs are.
+
+### Fixes
+- **Enchanter:** with Spectrum 1.13, an upgrade of several levels past the vanilla maximum, unlocked after the Enchanter was placed, moves from one level to the next without dropping and restarting.
+
+### Requirements
+Minecraft 1.21.1, NeoForge 21.1.265 or newer, Spectrum 1.13.0 and Revelationary 1.5.2 (not part of ATM10), Allthemodium 3.2.1 or newer, Curios 9.5.1 or newer (already required by Spectrum and part of ATM10). Install on both client and server.
+
 ## 0.4.0
 
 Maces, Allthemodium alloys and a round of workstaff and armor improvements.

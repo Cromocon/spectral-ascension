@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 /**
  * La copia degli incantesimi dalle bowl dell'Enchanter all'oggetto centrale (e il suo costo in XP) passa da
  * {@code EnchanterBlockEntity.getHighestEnchantmentsInItemBowls} → {@code collectHighestEnchantments} (unico chiamante,
- * verificato nel jar di Spectrum 1.12.9). Lì, per OGNI stack delle bowl (libri compresi, oggetti di qualunque mod), i
+ * verificato nei jar di Spectrum 1.12.9 e 1.13.0). Lì, per OGNI stack delle bowl (libri compresi, oggetti di qualunque mod), i
  * livelli dei 42 incantesimi della tabella di {@link SAEnchantCap} sono tagliati al massimo ATM10: un libro Sharpness
  * XII dà Sharpness IX, un oggetto T9 con Sharpness XII pure. Gli incantesimi fuori tabella (Spectrum, altre mod) non
  * sono toccati. Il costo in XP segue i livelli tagliati (stessa strada).

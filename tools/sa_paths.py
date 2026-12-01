@@ -5,7 +5,8 @@ Ordine di ricerca:
   2. variabile SA_MODS_DIR: cartella mods di un'istanza (es. quella di CurseForge), dove cerca
      spectrum-*.jar e allthemodium-*.jar;
   3. cache di Gradle (~/.gradle/caches/modules-2/files-2.1, o $GRADLE_USER_HOME): Gradle scarica già
-     questi jar per compilare la mod, basta aver lanciato almeno una volta ./gradlew build.
+     questi jar per compilare la mod, basta aver lanciato almeno una volta ./gradlew build. Per Spectrum prende la
+     versione scritta in gradle.properties (spectrum_version), così ogni branch usa il suo jar.
 Se non trova nulla, esce con un errore che spiega cosa impostare.
 
 Uso: from sa_paths import spectrum_jar, atm_jar   (dopo sys.path.insert della cartella tools)
@@ -41,9 +42,20 @@ def _find(env_jar, mods_prefix, gradle_pattern, nome):
              f"  - imposta SA_MODS_DIR=/percorso/della/cartella/mods della tua istanza (es. CurseForge).")
 
 
+def _gradle_property(name):
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gradle.properties")
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            key, sep, value = line.partition("=")
+            if sep and key.strip() == name:
+                return value.strip()
+    sys.exit(f"{name} non trovato in {path}")
+
+
 def spectrum_jar():
+    v = _gradle_property("spectrum_version")
     return _find("SA_SPECTRUM_JAR", "spectrum-",
-                 "maven.modrinth/spectrum/*/*/spectrum-*.jar", "Spectrum")
+                 f"maven.modrinth/spectrum/{glob.escape(v)}/*/spectrum-{glob.escape(v)}.jar", f"Spectrum {v}")
 
 
 def atm_jar():

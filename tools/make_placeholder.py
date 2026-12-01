@@ -7,7 +7,7 @@ Uso:
   python3 -I tools/make_placeholder.py <jar di spectrum> <nome texture spectrum> <t6|t7|t8|alloy> <png di uscita>
   <nome texture spectrum> è un nome in textures/item/ (es. bedrock_pickaxe) oppure, se contiene "/", il percorso
   completo nel jar (es. assets/spectrum/textures/armor/bedrock_armor.png, per il modello 3D dell'armatura).
-  es. python3 -I tools/make_placeholder.py "<spectrum-1.12.9-1.21.1-neo.jar>" bedrock_pickaxe t6 \
+  es. python3 -I tools/make_placeholder.py "<spectrum-1.13.0-1.21.1-neo.jar>" bedrock_pickaxe t6 \
         src/main/resources/assets/spectral_ascension/textures/item/trichromatic_pickaxe.png
 """
 import colorsys
