@@ -257,6 +257,7 @@ public final class SAApothicTests {
         for (Book b : List.of(new Book("Sharpness V", SAEdgeCaseTests.book(sharpness, 5), false), new Book("Sharpness VI", SAEdgeCaseTests.book(sharpness, 6), true),
                 new Book("Sharpness XII estratto con il tomo", fromTome, true))) {
             ServerPlayer player = mockPlayer(helper);
+            SAEdgeCaseTests.grantEnchanter(player, level.getServer().getAdvancements().get(ResourceLocation.parse("spectrum:midgame/build_enchanting_structure")));
             player.getInventory().add(b.stack().copy());
             CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), b.stack());
             boolean done = player.getAdvancements().getOrStartProgress(adv).isDone();

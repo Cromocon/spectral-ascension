@@ -542,6 +542,7 @@ public final class SAEdgeCaseTests {
             if (before) problems.add("senza l'advancement l'Enchanter accetta Thorns IV → V (oltre il massimo vanilla)");
 
             // advancement ottenuto DOPO, senza richiamare setOwner
+            grantEnchanter(owner, server.getAdvancements().get(ResourceLocation.parse("spectrum:midgame/build_enchanting_structure")));
             ItemStack above = book(thorns, 4);
             owner.getInventory().add(above.copy());
             CriteriaTriggers.INVENTORY_CHANGED.trigger(owner, owner.getInventory(), above);
@@ -614,6 +615,7 @@ public final class SAEdgeCaseTests {
             for (int i = 0; i < 20; i++) EnchanterBlockEntity.serverTick(level, multiPos, state, multi);
             int stuck = multi.getItem(0).getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(thorns);
             if (stuck != 3) problems.add("senza l'advancement Thorns III è salito a " + stuck);
+            grantEnchanter(owner2, server.getAdvancements().get(ResourceLocation.parse("spectrum:midgame/build_enchanting_structure")));
             ItemStack unlock = book(thorns, 4);
             owner2.getInventory().add(unlock.copy());
             CriteriaTriggers.INVENTORY_CHANGED.trigger(owner2, owner2.getInventory(), unlock);
@@ -901,14 +903,21 @@ public final class SAEdgeCaseTests {
             expected.add("book_" + id.getPath() + "_above_vanilla");
             expected.add("item_" + id.getPath() + "_above_vanilla");
         }
+        expected.add("built_enchanter");
+        expected.add("tick_built_enchanter");
         if (!adv.value().criteria().keySet().equals(expected))
             problems.add("criteri " + adv.value().criteria().keySet() + " invece di " + expected);
-        if (adv.value().requirements().requirements().size() != 1) problems.add("i criteri non sono in OR: " + adv.value().requirements());
+        var reqs = adv.value().requirements().requirements();
+        if (reqs.size() != 2 || reqs.get(0).size() != 84 || reqs.get(1).size() != 2)
+            problems.add("requirements attesi: 84 criteri in OR + Enchanter (2 in OR): " + reqs);
+        var enchanterAdv = level.getServer().getAdvancements().get(ResourceLocation.parse("spectrum:midgame/build_enchanting_structure"));
+        helper.assertTrue(enchanterAdv != null, "advancement dell'Enchanter mancante");
 
         for (ResourceLocation id : SAEnchantCap.tableIds()) {
             Holder<Enchantment> ench = registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, id));
             int vanillaMax = ench.value().getMaxLevel(); // nel dev = max del JSON vanilla
             ServerPlayer player = mockPlayer(helper);
+            grantEnchanter(player, enchanterAdv);
             ItemStack atMax = book(ench, vanillaMax);
             player.getInventory().add(atMax.copy());
             CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), atMax);
@@ -919,6 +928,7 @@ public final class SAEdgeCaseTests {
             if (!player.getAdvancements().getOrStartProgress(adv).isDone()) problems.add(id + ": il libro di livello " + (vanillaMax + 1) + " non dà l'overenchanting");
             // oggetto incantato (non nostro, un bastone qualsiasi): stesso confine
             ServerPlayer holder = mockPlayer(helper);
+            grantEnchanter(holder, enchanterAdv);
             for (int lvl : new int[]{vanillaMax, vanillaMax + 1}) {
                 ItemStack stick = new ItemStack(Items.STICK);
                 stick.enchant(ench, lvl);
@@ -933,6 +943,23 @@ public final class SAEdgeCaseTests {
                 if (!has) problems.add("AdvancementHelper non vede l'overenchanting dopo Sharpness VI");
             }
         }
+
+        // l'Enchanter è richiesto, in entrambi gli ordini
+        ItemStack sharp6 = book(registry.getOrThrow(Enchantments.SHARPNESS), 6);
+        ServerPlayer bookFirst = mockPlayer(helper);
+        bookFirst.getInventory().add(sharp6.copy());
+        CriteriaTriggers.INVENTORY_CHANGED.trigger(bookFirst, bookFirst.getInventory(), sharp6);
+        CriteriaTriggers.TICK.trigger(bookFirst);
+        if (bookFirst.getAdvancements().getOrStartProgress(adv).isDone()) problems.add("libro Sharpness VI senza Enchanter: sblocca");
+        grantEnchanter(bookFirst, enchanterAdv);
+        if (!bookFirst.getAdvancements().getOrStartProgress(adv).isDone()) problems.add("prima il libro, poi l'Enchanter: non sblocca");
+        ServerPlayer enchanterFirst = mockPlayer(helper);
+        awardAll(enchanterFirst, enchanterAdv); // senza tick: advancement_gotten già scattato a vuoto
+        enchanterFirst.getInventory().add(sharp6.copy());
+        CriteriaTriggers.INVENTORY_CHANGED.trigger(enchanterFirst, enchanterFirst.getInventory(), sharp6);
+        CriteriaTriggers.TICK.trigger(enchanterFirst);
+        if (!enchanterFirst.getAdvancements().getOrStartProgress(adv).isDone()) problems.add("prima l'Enchanter, poi il libro: non sblocca");
+        report.add("Sharpness VI: senza Enchanter niente, Enchanter dopo il libro sì, Enchanter prima del libro sì");
 
         // tetto delle ricette di upgrade
         int checked = 0;
@@ -982,6 +1009,17 @@ public final class SAEdgeCaseTests {
         finish(helper, "overenchanting: advancement e tetto delle ricette", problems, report);
     }
 
+    /** L'advancement dell'Enchanter ha due criteri in AND (struttura e advancement precedente): li assegna entrambi. */
+    static void awardAll(ServerPlayer player, net.minecraft.advancements.AdvancementHolder adv) {
+        for (String c : adv.value().criteria().keySet()) player.getAdvancements().award(adv, c);
+    }
+
+    /** Dà l'advancement dell'Enchanter e fa girare il tick, come in gioco. */
+    static void grantEnchanter(ServerPlayer player, net.minecraft.advancements.AdvancementHolder enchanterAdv) {
+        awardAll(player, enchanterAdv);
+        CriteriaTriggers.TICK.trigger(player);
+    }
+
     /**
      * Overenchanting con un OGGETTO incantato oltre il massimo vanilla (decisione utente 2026-11-24, criteri item_* con
      * spectral_ascension:not_ours): conta qualunque oggetto non nostro (vanilla, Spectrum, altre mod), non i nostri pezzi
@@ -996,6 +1034,8 @@ public final class SAEdgeCaseTests {
         var registry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         var adv = level.getServer().getAdvancements().get(SpectrumAdvancements.OVERENCHANTING);
         helper.assertTrue(adv != null, "advancement mancante: " + SpectrumAdvancements.OVERENCHANTING);
+        var enchanterAdv = level.getServer().getAdvancements().get(ResourceLocation.parse("spectrum:midgame/build_enchanting_structure"));
+        helper.assertTrue(enchanterAdv != null, "advancement dell'Enchanter mancante");
         Holder<Enchantment> sharpness = registry.getOrThrow(Enchantments.SHARPNESS);
         Holder<Enchantment> fortune = registry.getOrThrow(Enchantments.FORTUNE);
         Holder<Enchantment> sweeping = registry.getOrThrow(Enchantments.SWEEPING_EDGE);
@@ -1022,11 +1062,13 @@ public final class SAEdgeCaseTests {
                 new Case("spadone di malachite dalla ricetta (Sweeping Edge IV)", malachite, true),
                 new Case("spada di diamante Sharpness V (massimo vanilla)", swordV, false))) {
             ServerPlayer atLogin = mockPlayer(helper);
+            grantEnchanter(atLogin, enchanterAdv);
             atLogin.getInventory().add(c.stack().copy());
             atLogin.initInventoryMenu();
             boolean login = atLogin.getAdvancements().getOrStartProgress(adv).isDone();
 
             ServerPlayer pickup = mockPlayer(helper);
+            grantEnchanter(pickup, enchanterAdv);
             pickup.initInventoryMenu();
             boolean before = pickup.getAdvancements().getOrStartProgress(adv).isDone();
             pickup.getInventory().add(c.stack().copy());
