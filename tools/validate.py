@@ -278,9 +278,11 @@ if _over is None:
 else:
     if "__wip" in json.dumps(_over):
         err("unlock_overenchanting_with_enchanter: dipende ancora da spectrum:__wip")
-    if _over.get("requirements") != [list(_over.get("criteria", {}))]:
-        err("unlock_overenchanting_with_enchanter: i criteri non sono un'unica riga in OR")
-    _crit = _over.get("criteria", {})
+    # seconda riga: aver costruito l'Enchanter (advancement_gotten + tick, in OR tra loro)
+    _gate = ["built_enchanter", "tick_built_enchanter"]
+    _crit = {k: v for k, v in _over.get("criteria", {}).items() if k not in _gate}
+    if _over.get("requirements") != [list(_crit), _gate] or set(_gate) - set(_over.get("criteria", {})):
+        err("unlock_overenchanting_with_enchanter: servono una riga in OR con i criteri degli incantesimi e una con l'Enchanter")
     for _cn, _c in _crit.items():
         _items = _c.get("conditions", {}).get("items", [])
         _book = _cn.startswith("book_")

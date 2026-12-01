@@ -1637,6 +1637,31 @@
           }
         ]
       }
+    },
+    "built_enchanter": {
+      "trigger": "revelationary:advancement_gotten",
+      "conditions": {
+        "advancement_identifier": "spectrum:midgame/build_enchanting_structure"
+      }
+    },
+    "tick_built_enchanter": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "spectrum:midgame/build_enchanting_structure": true
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -1725,6 +1750,10 @@
       "item_lure_above_vanilla",
       "item_binding_curse_above_vanilla",
       "item_vanishing_curse_above_vanilla"
+    ],
+    [
+      "built_enchanter",
+      "tick_built_enchanter"
     ]
   ]
 }

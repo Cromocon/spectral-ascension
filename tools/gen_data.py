@@ -1579,8 +1579,13 @@ def gen_overenchanting_unlock():
     - oppure un oggetto incantato (minecraft:enchantments) che NON è nostro (predicato spectral_ascension:not_ours,
       SAPredicates): criteri item_*. Contano il bottino di Apotheosis e gli oggetti vanilla, di Spectrum (es. lo
       spadone glass crest, Sweeping Edge IV: decisione utente 2026-11-24) e delle altre mod; non i nostri pezzi T6-T9.
-    Criteri in OR (una sola riga di requirements), tutti minecraft:inventory_changed: si valutano a ogni cambio
-    dell'inventario e al login come prima. Il tetto delle ricette di upgrade è nel mixin EnchantmentUpgradeRecipeMixin."""
+    Criteri in OR (una prima riga di requirements), tutti minecraft:inventory_changed: si valutano a ogni cambio
+    dell'inventario e al login come prima. Seconda riga di requirements (AND con la prima): aver costruito l'Enchanter,
+    cioè l'advancement spectrum:midgame/build_enchanting_structure (scatta su spectrum:completed_multiblock). Senza,
+    un libro Sharpness VI trovato prima dell'Enchanter sbloccava subito la voce «Overchanting». Si usa
+    gotten_with_tick (advancement_gotten + tick col predicato sull'advancement), che va bene in entrambi gli ordini:
+    advancement_gotten scatta solo all'assegnazione, il tick vede anche l'advancement già ottenuto prima del libro.
+    Il tetto delle ricette di upgrade è nel mixin EnchantmentUpgradeRecipeMixin."""
     criteria = {}
     for name, vmax in VANILLA_MAX.items():
         criteria[f"book_{name}_above_vanilla"] = {
@@ -1595,8 +1600,11 @@ def gen_overenchanting_unlock():
                 "minecraft:enchantments": [{"enchantments": f"minecraft:{name}", "levels": {"min": vmax + 1}}],
                 f"{MOD}:not_ours": {}}}]},
         }
+    enchanting = list(criteria)
+    gate, gate_names = gotten_with_tick("built_enchanter", "spectrum:midgame/build_enchanting_structure")
+    criteria.update(gate)
     write_json("data/spectrum/advancement/milestones/unlock_overenchanting_with_enchanter.json",
-               {"criteria": criteria, "requirements": [list(criteria)]})
+               {"criteria": criteria, "requirements": [enchanting, gate_names]})
 
 
 # Pagina «Overchanting» del guidebook di Spectrum (entries/enchanting/overchanting.json): l'elenco «vanilla → massimo»
