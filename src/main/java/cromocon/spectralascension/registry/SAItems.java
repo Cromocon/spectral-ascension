@@ -3,6 +3,13 @@ package cromocon.spectralascension.registry;
 import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.item.BidentMode;
 import cromocon.spectralascension.item.SAArmorItem;
+import cromocon.spectralascension.item.SAArmorSet;
+import net.minecraft.world.entity.EquipmentSlot;
+import cromocon.spectralascension.item.SAInkBootsItem;
+import de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem;
+import de.dafuqs.spectrum.registries.SpectrumItems;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import cromocon.spectralascension.item.SABident;
 import cromocon.spectralascension.item.SATier;
 import cromocon.spectralascension.item.SATools;
@@ -35,6 +42,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -164,7 +172,8 @@ public final class SAItems {
     public static final DeferredItem<SAArmorItem> TRICHROMATIC_HELMET = armorPiece(SATier.T6, SAArmorMaterials.TRICHROMATIC, ArmorItem.Type.HELMET, 9);
     public static final DeferredItem<SAArmorItem> TRICHROMATIC_CHESTPLATE = armorPiece(SATier.T6, SAArmorMaterials.TRICHROMATIC, ArmorItem.Type.CHESTPLATE, 6);
     public static final DeferredItem<SAArmorItem> TRICHROMATIC_LEGGINGS = armorPiece(SATier.T6, SAArmorMaterials.TRICHROMATIC, ArmorItem.Type.LEGGINGS, 7);
-    public static final DeferredItem<SAArmorItem> TRICHROMATIC_BOOTS = armorPiece(SATier.T6, SAArmorMaterials.TRICHROMATIC, ArmorItem.Type.BOOTS, 7);
+    public static final DeferredItem<SAArmorItem> TRICHROMATIC_BOOTS = armorPiece(SATier.T6, SAArmorMaterials.TRICHROMATIC, ArmorItem.Type.BOOTS, 7, Map.of(),
+            () -> (InkDrainCurioItem) SpectrumItems.SHIELDGRASP_AMULET.get()); // si carica con l'Ink blu dell'amuleto (SAInkBootsItem)
 
     // ---------- T7 · Umbrale (Umbral) ----------
     // Un tier sopra il T6: ogni pezzo si fa dal pezzo T6 (tools/gen_data.py). Gli attrezzi hanno gli stessi parametri
@@ -312,7 +321,9 @@ public final class SAItems {
                     -2.2, 21, 0.75, 0.42F, 0.42F, Map.of(Enchantments.IMPALING, 10))));
 
     public static final DeferredItem<SAArmorItem> ARGENT_HELMET = armorPiece(SATier.T8, SAArmorMaterials.ARGENT, ArmorItem.Type.HELMET, 11);
-    public static final DeferredItem<SAArmorItem> ARGENT_CHESTPLATE = armorPiece(SATier.T8, SAArmorMaterials.ARGENT, ArmorItem.Type.CHESTPLATE, 8);
+    // + Inexorable I di Spectrum: il libro è un ingrediente della ricetta (2026-12-02); passa al T9 con copy_components.
+    public static final DeferredItem<SAArmorItem> ARGENT_CHESTPLATE = armorPiece(SATier.T8, SAArmorMaterials.ARGENT, ArmorItem.Type.CHESTPLATE, 8,
+            Map.of(SpectrumEnchantmentKeys.INEXORABLE, 1));
     public static final DeferredItem<SAArmorItem> ARGENT_LEGGINGS = armorPiece(SATier.T8, SAArmorMaterials.ARGENT, ArmorItem.Type.LEGGINGS, 9);
     public static final DeferredItem<SAArmorItem> ARGENT_BOOTS = armorPiece(SATier.T8, SAArmorMaterials.ARGENT, ArmorItem.Type.BOOTS, 9);
 
@@ -396,7 +407,8 @@ public final class SAItems {
     public static final DeferredItem<SAArmorItem> PRISMATIC_HELMET = armorPiece(SATier.ALLOY, SAArmorMaterials.PRISMATIC, ArmorItem.Type.HELMET, 13);
     public static final DeferredItem<SAArmorItem> PRISMATIC_CHESTPLATE = armorPiece(SATier.ALLOY, SAArmorMaterials.PRISMATIC, ArmorItem.Type.CHESTPLATE, 10);
     public static final DeferredItem<SAArmorItem> PRISMATIC_LEGGINGS = armorPiece(SATier.ALLOY, SAArmorMaterials.PRISMATIC, ArmorItem.Type.LEGGINGS, 11);
-    public static final DeferredItem<SAArmorItem> PRISMATIC_BOOTS = armorPiece(SATier.ALLOY, SAArmorMaterials.PRISMATIC, ArmorItem.Type.BOOTS, 11);
+    public static final DeferredItem<SAArmorItem> PRISMATIC_BOOTS = armorPiece(SATier.ALLOY, SAArmorMaterials.PRISMATIC, ArmorItem.Type.BOOTS, 11, Map.of(),
+            () -> (InkDrainCurioItem) SpectrumItems.RING_OF_AERIAL_GRACE.get()); // si carica con l'Ink bianco del ring (SAInkBootsItem)
 
     private SAItems() {
     }
@@ -412,6 +424,19 @@ public final class SAItems {
      * corazza Protection, gambali Blast Protection, stivali Fire Protection.
      */
     private static DeferredItem<SAArmorItem> armorPiece(SATier tier, Holder<ArmorMaterial> material, ArmorItem.Type type, int level) {
+        return armorPiece(tier, material, type, level, Map.of());
+    }
+
+    /** Come sopra, con incantesimi in più (es. Inexorable sulla corazza T8). */
+    private static DeferredItem<SAArmorItem> armorPiece(SATier tier, Holder<ArmorMaterial> material, ArmorItem.Type type, int level,
+                                                        Map<ResourceKey<Enchantment>, Integer> extra) {
+        return armorPiece(tier, material, type, level, extra, null);
+    }
+
+    /** Come sopra; con {@code inkAccessory} il pezzo è un {@link SAInkBootsItem} caricabile con l'Ink di quell'accessorio. */
+    private static DeferredItem<SAArmorItem> armorPiece(SATier tier, Holder<ArmorMaterial> material, ArmorItem.Type type, int level,
+                                                        Map<ResourceKey<Enchantment>, Integer> extra,
+                                                        @Nullable Supplier<? extends InkDrainCurioItem> inkAccessory) {
         ResourceKey<Enchantment> enchantment = switch (type) {
             case HELMET -> Enchantments.PROJECTILE_PROTECTION;
             case CHESTPLATE -> Enchantments.PROTECTION;
@@ -419,8 +444,12 @@ public final class SAItems {
             case BOOTS -> Enchantments.FIRE_PROTECTION;
             case BODY -> throw new IllegalArgumentException("armatura per cavalli/lupi: non è dei tier");
         };
+        Map<ResourceKey<Enchantment>, Integer> enchantments = new HashMap<>(extra);
+        enchantments.put(enchantment, level);
         DeferredItem<SAArmorItem> item = tab(ITEMS.register(tier.idPrefix() + "_" + type.getName(),
-                () -> new SAArmorItem(tier, material, type, tool(tier), Map.of(enchantment, level))));
+                () -> inkAccessory != null
+                        ? new SAInkBootsItem(tier, material, tool(tier), enchantments, inkAccessory)
+                        : new SAArmorItem(tier, material, type, tool(tier), enchantments)));
         ARMOR.computeIfAbsent(tier, t -> new ArrayList<>()).add(item);
         return item;
     }
@@ -500,6 +529,31 @@ public final class SAItems {
                 stack.set(DataComponents.ENCHANTMENTS, Preenchanted.buildDefaultEnchantments(lookup, preenchanted));
             }
             event.getItemDisplayBuilder().accept(stack);
+            ItemStack maxed = maxedBoots(stack);
+            if (!maxed.isEmpty()) event.getItemDisplayBuilder().accept(maxed);
         }
+    }
+
+    /**
+     * Seconda voce degli stivali nel creativo, come Spectrum con i suoi accessori: T6 a riserva piena; T7/T8 con il Dike
+     * congelato al massimo (quello degli stivali T6 pieni, che salendo di tier si congela, FusionShrineRecipeMixin); T9
+     * a riserva piena e con il Dike al massimo. Non stivali → vuoto.
+     */
+    public static ItemStack maxedBoots(ItemStack stack) {
+        if (!(stack.getItem() instanceof SAArmorItem armor) || armor.getEquipmentSlot() != EquipmentSlot.FEET) return ItemStack.EMPTY;
+        if (stack.getItem() instanceof SAInkBootsItem boots && boots.dike()) return fullInk(stack, boots);
+        ItemStack maxed = stack.getItem() instanceof SAInkBootsItem boots ? fullInk(stack, boots) : stack.copy();
+        var t6 = (SAInkBootsItem) TRICHROMATIC_BOOTS.get();
+        maxed.set(SAComponents.DIKE_BONUS.get(), SAArmorSet.bonus(fullInk(new ItemStack(t6), t6)));
+        return maxed;
+    }
+
+    /** Copia dello stack con la riserva di Ink al massimo (stessi incantesimi). */
+    public static ItemStack fullInk(ItemStack stack, SAInkBootsItem boots) {
+        ItemStack full = stack.copy();
+        var storage = boots.getEnergyStorage(full);
+        storage.fillCompletely();
+        boots.setEnergyStorage(full, storage);
+        return full;
     }
 }

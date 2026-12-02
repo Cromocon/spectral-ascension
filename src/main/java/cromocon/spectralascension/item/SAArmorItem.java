@@ -24,7 +24,7 @@ import java.util.Map;
  * <p>
  * Il Dike del set completo e la disattivazione degli accessori sono in {@link SAArmorSet}.
  */
-public final class SAArmorItem extends BedrockArmorItem {
+public class SAArmorItem extends BedrockArmorItem {
     private final Map<ResourceKey<Enchantment>, Integer> enchantments;
     /**
      * Numero di fotogrammi dell'armatura indossata per tier (textures/armor/<prefisso>_armor_0..N-1.png): solo l'Alloy
@@ -91,6 +91,17 @@ public final class SAArmorItem extends BedrockArmorItem {
         if (bonus > 0) {
             tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.dike_bonus",
                     Component.literal("+" + SAArmorSet.setIncrease(bonus)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
+        }
+        // Effetti degli accessori fusi dopo il T6 (SAArmorPowers): set T7+ immune al fuoco, set T9 vola con Ink bianco.
+        if (tier.compareTo(SATier.T7) >= 0) {
+            tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.fire_immune").withStyle(ChatFormatting.BLUE));
+        }
+        if (tier == SATier.ALLOY) {
+            long cost = SAArmorSet.tooltipFlightCost(stack);
+            tooltip.add(cost == 0
+                    ? Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.flight_free").withStyle(ChatFormatting.BLUE)
+                    : Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.flight",
+                    Component.literal(String.valueOf(cost)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
         }
         tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.trinkets_disabled").withStyle(ChatFormatting.GRAY));
     }

@@ -2,6 +2,7 @@ package cromocon.spectralascension.compat;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
+import cromocon.spectralascension.SAConfig;
 import cromocon.spectralascension.SpectralAscension;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
@@ -28,6 +29,7 @@ import java.util.stream.Stream;
  * ATM10 le fa con KubeJS (Powah, Ars, Industrial Foregoing), Allthemodium con Tinkers. Alla fine di
  * RecipeManager.apply (RecipeManagerMixin: KubeJS ha già scritto le sue ricette nella mappa JSON all'inizio di apply)
  * si toglie la nostra ricetta di ogni lega che ha una ricetta "produttrice" di un'altra mod. Si rivaluta a ogni /reload.
+ * SAConfig.ALLOY_RECIPES = ALWAYS / NEVER le tiene / toglie sempre.
  * L'advancement nascosto {@link #ADVANCEMENT} (sblocca la voce del libro) si dà se almeno una delle nostre è rimasta.
  */
 public final class AlloyRecipeGate {
@@ -79,7 +81,13 @@ public final class AlloyRecipeGate {
             ResourceLocation ours = ourRecipe(alloy);
             if (!present.contains(ours)) continue;
             ResourceLocation other = producers.get(alloy);
-            if (other == null) {
+            SAConfig.AlloyRecipes mode = SAConfig.ALLOY_RECIPES.get();
+            if (mode == SAConfig.AlloyRecipes.NEVER) {
+                remove.add(ours);
+                SpectralAscension.LOGGER.info("Alloy recipe {} removed: alloy_recipes = NEVER", ours);
+            } else if (mode == SAConfig.AlloyRecipes.ALWAYS) {
+                SpectralAscension.LOGGER.info("Alloy recipe {} kept: alloy_recipes = ALWAYS", ours);
+            } else if (other == null) {
                 SpectralAscension.LOGGER.info("Alloy recipe {} kept: no other recipe makes {}", ours, alloy);
             } else {
                 remove.add(ours);

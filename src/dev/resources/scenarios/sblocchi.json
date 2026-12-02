@@ -516,6 +516,15 @@
     },
     {
       "action": "log",
+      "text": "concedo spectrum:unlocks/trinkets/ashen_circlet (until): ingrediente di umbral_helmet"
+    },
+    {
+      "action": "command",
+      "expect": "any",
+      "command": "advancement grant @s until spectrum:unlocks/trinkets/ashen_circlet"
+    },
+    {
+      "action": "log",
       "text": "concedo spectral_ascension:unlocks/equipment/t7/umbral_helmet (only): ricetta e pagina di umbral_helmet"
     },
     {
@@ -691,6 +700,15 @@
     },
     {
       "action": "log",
+      "text": "concedo spectrum:unlocks/enchantments/inexorable (until): ingrediente di argent_chestplate"
+    },
+    {
+      "action": "command",
+      "expect": "any",
+      "command": "advancement grant @s until spectrum:unlocks/enchantments/inexorable"
+    },
+    {
+      "action": "log",
       "text": "concedo spectral_ascension:unlocks/equipment/t8/argent_chestplate (only): ricetta e pagina di argent_chestplate"
     },
     {
@@ -863,6 +881,15 @@
       "action": "command",
       "expect": "any",
       "command": "advancement grant @s only spectral_ascension:unlocks/equipment/t9/prismatic_leggings"
+    },
+    {
+      "action": "log",
+      "text": "concedo spectrum:unlocks/trinkets/ring_of_aerial_grace (until): ingrediente di prismatic_boots"
+    },
+    {
+      "action": "command",
+      "expect": "any",
+      "command": "advancement grant @s until spectrum:unlocks/trinkets/ring_of_aerial_grace"
     },
     {
       "action": "log",
@@ -1211,6 +1238,10 @@
     },
     {
       "action": "assert_advancement",
+      "id": "spectrum:unlocks/enchantments/inexorable"
+    },
+    {
+      "action": "assert_advancement",
       "id": "spectrum:unlocks/equipment/bedrock_tools"
     },
     {
@@ -1239,6 +1270,10 @@
     },
     {
       "action": "assert_advancement",
+      "id": "spectrum:unlocks/trinkets/ashen_circlet"
+    },
+    {
+      "action": "assert_advancement",
       "id": "spectrum:unlocks/trinkets/azure_dike_belt"
     },
     {
@@ -1252,6 +1287,10 @@
     {
       "action": "assert_advancement",
       "id": "spectrum:unlocks/trinkets/puff_circlet"
+    },
+    {
+      "action": "assert_advancement",
+      "id": "spectrum:unlocks/trinkets/ring_of_aerial_grace"
     },
     {
       "action": "assert_advancement",
@@ -2071,7 +2110,7 @@
     },
     {
       "action": "log",
-      "text": "Fatto: 94 advancement concessi in ordine"
+      "text": "Fatto: 97 advancement concessi in ordine"
     }
   ]
 }

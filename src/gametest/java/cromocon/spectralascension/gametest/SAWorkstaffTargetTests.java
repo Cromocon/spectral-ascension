@@ -243,6 +243,51 @@ public final class SAWorkstaffTargetTests {
     }
 
     /**
+     * Config workstaff_ultimine = false: nessuna sessione, l'area non conta nel limite e Ultimine sceglie le sue 64 pietre
+     * senza boost. 7×7 con 15 terra dentro l'area: l'area si scava tutta e in più Ultimine rompe le sue 64 pietre
+     * (quelle dell'area sono già aria), quindi più di 64 blocchi (81 in questo muro) invece dei 64 dell'integrazione.
+     */
+    @GameTest(template = EMPTY)
+    public static void workstaff_area_ultimine_config_off(GameTestHelper helper) {
+        if (!fakeUltimineRegistered) {
+            NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, SAWorkstaffTargetTests::onBreak);
+            fakeUltimineRegistered = true;
+        }
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        BlockPos feet = helper.absolutePos(new BlockPos(0, WALL_Y + 30, 12));
+        BlockPos center = feet.offset(0, 1, 2);
+        List<BlockPos> wall = new ArrayList<>();
+        for (int dx = -10; dx <= 9; dx++)
+            for (int dy = -2; dy <= 7; dy++) wall.add(center.offset(dx, dy, 0));
+        wall.forEach(p -> helper.getLevel().setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dy = 2; dy <= 4; dy++) helper.getLevel().setBlockAndUpdate(center.offset(dx, dy, 0), Blocks.DIRT.defaultBlockState());
+        ServerPlayer player = mockPlayer(helper);
+        aim(player, feet, 0.0F, 0.0F);
+        player.setItemInHand(InteractionHand.MAIN_HAND, staff(helper, SAItems.PRISMATIC_WORKSTAFF.get(), 3));
+        var oldMax = WorkstaffUltimine.ultimineMaxBlocks;
+        WorkstaffUltimine.ultimineMaxBlocks = p -> 64;
+        cromocon.spectralascension.SAConfig.WORKSTAFF_ULTIMINE.set(false);
+        fakeUltimineWall = wall;
+        try {
+            player.gameMode.destroyBlock(center);
+        } finally {
+            fakeUltimineWall = null;
+            WorkstaffUltimine.ultimineMaxBlocks = oldMax;
+            cromocon.spectralascension.SAConfig.WORKSTAFF_ULTIMINE.set(true);
+        }
+        List<BlockPos> area = new ArrayList<>(WorkstaffArea.positions(center, net.minecraft.core.Direction.NORTH, 3));
+        long broken = wall.size() - left(helper, wall), areaLeft = left(helper, area);
+        report.add("7×7 con terra, integrazione spenta: rotti " + broken + ", area rimasta " + areaLeft);
+        expect(problems, broken > 64, "rotti " + broken + ": l'area conta ancora nel limite di Ultimine");
+        expect(problems, areaLeft == 0, "area non scavata tutta, rimasti " + areaLeft);
+        expect(problems, !WorkstaffUltimine.sessionOpen(player), "sessione aperta con l'integrazione spenta");
+        wall.forEach(p -> helper.getLevel().removeBlock(p, false));
+        clearAround(helper, center, 16);
+        finish(helper, "workstaff_area_ultimine_config_off", problems, report);
+    }
+
+    /**
      * Alloy 9×9 (gratis): l'area rompe 80 blocchi + il mirato, ma gli eventi 2001 (particelle + suono) che passano da
      * ServerLevel.levelEvent sono al più 8 per l'area (WorkstaffArea.sendBreakEffects) + 1 del blocco mirato, non 81.
      */

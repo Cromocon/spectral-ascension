@@ -1,0 +1,299 @@
+{
+ "description": "diagnosi JEI ricette gated compattazione",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "advancement revoke @s everything"
+   ]
+  },
+  {
+   "action": "reset_book",
+   "book": "spectrum:guidebook"
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectral_ascension:stratine_gem_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectral_ascension:paltaeria_gem_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectral_ascension:midnight_chip_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:stratine_floatblock"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:paltaeria_floatblock"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:pure_malachite_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:pure_bloodstone_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:pure_azurite_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:bismuth_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "minecraft:iron_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:yellow_pigment"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectral_ascension:midnight_chip_block",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "locked_0_midnight_chip_block"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectrum:bismuth_block",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "locked_1_bismuth_block"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectrum:yellow_pigment",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "locked_2_yellow_pigment"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_bident",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "ref_spectrumjei_fusion_locked"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectrum:yellow_pigment",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "locked_scale2_yellow_pigment"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectral_ascension:midnight_chip_block",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "locked_scale2_midnight_chip_block"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectrum:yellow_pigment",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "locked_scale3_yellow_pigment"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectral_ascension:midnight_chip_block",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "locked_scale3_midnight_chip_block"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 0
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement grant @s only spectrum:hidden/collect_stratine_gem",
+    "advancement grant @s only spectrum:hidden/collect_paltaeria_gem",
+    "advancement grant @s only spectrum:midgame/collect_midnight_chip",
+    "advancement grant @s only spectrum:midgame/carry_too_many_heavy_gravity_blocks",
+    "advancement grant @s only spectrum:lategame/carry_too_many_low_gravity_blocks",
+    "advancement grant @s only spectrum:lategame/grow_malachite_in_crystallarieum",
+    "advancement grant @s only spectrum:grow_bloodstone_in_crystallarieum",
+    "advancement grant @s only spectrum:midgame/collect_azurite",
+    "advancement grant @s only spectrum:lategame/collect_bismuth_crystal",
+    "advancement grant @s only spectrum:hidden/collect_pigment/yellow"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 60
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectral_ascension:stratine_gem_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectral_ascension:paltaeria_gem_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectral_ascension:midnight_chip_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:stratine_floatblock"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:paltaeria_floatblock"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:pure_malachite_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:pure_bloodstone_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:pure_azurite_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:bismuth_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "minecraft:iron_block"
+  },
+  {
+   "action": "jei_recipes",
+   "item": "spectrum:yellow_pigment"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectral_ascension:midnight_chip_block",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "unlocked_0_midnight_chip_block"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectrum:bismuth_block",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "unlocked_1_bismuth_block"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectrum:pure_malachite_block",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "unlocked_2_pure_malachite_block"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei_r",
+   "item": "spectrum:yellow_pigment",
+   "wait": 20
+  },
+  {
+   "action": "screenshot",
+   "name": "unlocked_3_yellow_pigment"
+  },
+  {
+   "action": "close_screen"
+  }
+ ]
+}

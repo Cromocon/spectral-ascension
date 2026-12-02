@@ -1,6 +1,7 @@
 package cromocon.spectralascension.item;
 
 import com.mojang.logging.LogUtils;
+import cromocon.spectralascension.SAConfig;
 import cromocon.spectralascension.SpectralAscension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -90,7 +91,8 @@ public final class WorkstaffUltimine {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onBreakStart(BlockEvent.BreakEvent event) {
         ToIntFunction<ServerPlayer> max = ultimineMaxBlocks;
-        if (max == null || !(event.getPlayer() instanceof ServerPlayer sp)) {
+        // config spenta: nessuna sessione, breakBlock dà PASS e Ultimine e area lavorano ognuno per conto suo
+        if (max == null || !SAConfig.WORKSTAFF_ULTIMINE.get() || !(event.getPlayer() instanceof ServerPlayer sp)) {
             return;
         }
         int now = sp.server.getTickCount();

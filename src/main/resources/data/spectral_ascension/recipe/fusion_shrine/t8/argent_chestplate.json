@@ -17,6 +17,26 @@
   "ingredients": [
     "spectral_ascension:umbral_chestplate",
     {
+      "item": "minecraft:enchanted_book",
+      "predicates": {
+        "minecraft:stored_enchantments": [
+          {
+            "enchantments": "spectrum:inexorable",
+            "levels": {
+              "min": 1
+            }
+          }
+        ]
+      },
+      "preview_components": {
+        "minecraft:stored_enchantments": {
+          "levels": {
+            "spectrum:inexorable": 1
+          }
+        }
+      }
+    },
+    {
       "tag": "c:ingots/unobtainium",
       "count": 8
     },
@@ -31,7 +51,8 @@
     "components": {
       "minecraft:enchantments": {
         "levels": {
-          "minecraft:protection": 8
+          "minecraft:protection": 8,
+          "spectrum:inexorable": 1
         }
       }
     }

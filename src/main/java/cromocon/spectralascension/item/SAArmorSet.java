@@ -16,14 +16,15 @@ import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 
 /**
  * Il bonus del set completo: con i 4 pezzi Spectral Ascension indossati il giocatore ha l'Azure Dike di tutti
  * gli accessori Dike fusi nei pezzi, e quegli stessi accessori negli slot Curios si disattivano (niente doppio conteggio).
  * Gli altri accessori Dike negli slot Curios (es. Aether-Graced Nectar Gloves, 10) restano attivi e si sommano al set
  * prima del × 2 del Core (decisione 2026-11-27). Lo Shieldgrasp Amulet conta al
- * minimo (2) più il potenziamento a Ink che aveva quando è stato fuso negli stivali T6 (componente
- * spectral_ascension:dike_bonus, 2026-11-27): set da 40 a 60, letto dagli stivali indossati da ogni giocatore.
+ * minimo (2) più il potenziamento a Ink: l'Ink degli stivali T6, caricabili (SAInkBootsItem), congelata nel
+ * componente spectral_ascension:dike_bonus dal T7 in su (2026-11-27, 2026-12-02): set da 40 a 60, letto dagli stivali indossati da ogni giocatore.
  * <p>
  * Spectrum calcola il Dike solo dagli slot Curios ({@link AzureDikeAttachmentType#recalculate}). Il nostro mixin
  * (mixin/AzureDikeAttachmentTypeMixin) intercetta quel calcolo: se il set è indossato usa {@link #applySetDike}
@@ -73,6 +74,20 @@ public final class SAArmorSet {
             }
         }
         return true;
+    }
+
+    /**
+     * Tier del set completo indossato: il più basso dei 4 pezzi (stessa regola di {@link #isFullSetWorn}, tier misti
+     * ammessi: es. 3 pezzi T9 + 1 T7 = set T7). null se un pezzo manca o non è nostro.
+     */
+    @Nullable
+    public static SATier wornSetTier(LivingEntity entity) {
+        SATier min = null;
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            if (!(entity.getItemBySlot(slot).getItem() instanceof SAArmorItem armor)) return null;
+            if (min == null || armor.tier().compareTo(min) < 0) min = armor.tier();
+        }
+        return min;
     }
 
     /**
@@ -158,8 +173,32 @@ public final class SAArmorSet {
         return boots.getItem() instanceof SAArmorItem ? bonus(boots) : 0;
     }
 
-    /** Potenziamento salvato su un pezzo (componente spectral_ascension:dike_bonus; assente = 0). */
+    /** Livello del Ring of Aerial Grace degli stivali indossati (0 se non sono nostri o non ne hanno). */
+    public static int wornAerialLevel(LivingEntity entity) {
+        ItemStack boots = entity.getItemBySlot(EquipmentSlot.FEET);
+        return aerialLevel(boots);
+    }
+
+    /** Livello del ring di un paio di stivali T9: dall'Ink che contengono (SAInkBootsItem); 0 per tutto il resto. */
+    public static int aerialLevel(ItemStack boots) {
+        return boots.getItem() instanceof SAInkBootsItem ink && !ink.dike() ? ink.level(boots) : 0;
+    }
+
+    /** Costo del volo da mostrare nel tooltip: livello degli stivali stessi, o di quelli indossati da chi guarda. */
+    public static long tooltipFlightCost(ItemStack piece) {
+        Player viewer = tooltipViewer.get();
+        int level = piece.getItem() instanceof SAArmorItem armor && armor.getEquipmentSlot() == EquipmentSlot.FEET
+                ? aerialLevel(piece)
+                : viewer == null ? 0 : wornAerialLevel(viewer);
+        return SAArmorPowers.flightCost(level);
+    }
+
+    /**
+     * Potenziamento di un pezzo: stivali T6 = dall'Ink che contengono (SAInkBootsItem, caricabili); dal T7 in su è
+     * congelato nel componente spectral_ascension:dike_bonus (assente = 0).
+     */
     public static int bonus(ItemStack stack) {
+        if (stack.getItem() instanceof SAInkBootsItem ink && ink.dike()) return ink.level(stack);
         return Math.max(0, stack.getOrDefault(SAComponents.DIKE_BONUS.get(), 0));
     }
 

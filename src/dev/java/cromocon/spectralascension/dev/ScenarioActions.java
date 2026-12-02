@@ -109,6 +109,20 @@ public final class ScenarioActions {
                     return StepResult.fail(String.valueOf(e));
                 }
             });
+            case "jei_recipes" -> client(() -> {
+                try {
+                    return StepResult.ok(JeiDev.recipesFor(Scenario.str(s, "item", ""), false));
+                } catch (RuntimeException | LinkageError e) {
+                    return StepResult.fail(String.valueOf(e));
+                }
+            });
+            case "jei_filter" -> client(() -> {
+                try {
+                    return StepResult.ok(JeiDev.filter(Scenario.str(s, "text", "@spectral @ascension")));
+                } catch (RuntimeException | LinkageError e) {
+                    return StepResult.fail(String.valueOf(e));
+                }
+            });
             case "close_screen" -> client(() -> {
                 Minecraft.getInstance().setScreen(null);
                 return StepResult.ok("schermata chiusa");
@@ -135,7 +149,8 @@ public final class ScenarioActions {
                     @Override
                     public StepResult poll(ScenarioRunner r) {
                         LocalPlayer p = Minecraft.getInstance().player;
-                        if (on && !p.getAbilities().mayfly) return StepResult.fail("il volo richiede la modalità creativa");
+                        // mayFly() di NeoForge: creativo o attributo neoforge:creative_flight (set T9, SAArmorPowers)
+                        if (on && !p.mayFly()) return StepResult.fail("il volo richiede la modalità creativa o il set T9 con Ink");
                         if (p.getAbilities().flying != on) {
                             p.getAbilities().flying = on;
                             p.onUpdateAbilities(); // manda lo stato al server
@@ -186,6 +201,7 @@ public final class ScenarioActions {
             case "buy_hint" -> buyHint(s);
             case "track_projectile" -> trackProjectile(s);
             case "fov" -> client(() -> setFov(s));
+            case "gui_scale" -> client(() -> setGuiScale(s));
             case "mine" -> MineActions.mine(s);
             case "count_blocks" -> MineActions.countBlocks(s);
             case "ultimine" -> ultimine(s);
@@ -240,8 +256,24 @@ public final class ScenarioActions {
         return StepResult.ok("fov=" + fov + " effetti=" + mc.options.fovEffectScale().get() + " (originale " + savedFov + ")");
     }
 
+    private static Integer savedGuiScale;
+
+    /** Scala GUI (1-4) solo per lo scenario; non si salva su options.txt: resetFov() la rimette com'era. */
+    private static StepResult setGuiScale(JsonObject s) {
+        Minecraft mc = Minecraft.getInstance();
+        if (savedGuiScale == null) savedGuiScale = mc.options.guiScale().get();
+        mc.options.guiScale().set(Scenario.integer(s, "value", 2));
+        mc.resizeDisplay();
+        return StepResult.ok("guiScale=" + mc.getWindow().getGuiScale() + " (originale " + savedGuiScale + ")");
+    }
+
     /** Rimette il FOV di prima della prima azione fov (chiamato da ScenarioRunner.resetClientState). */
     static void resetFov() {
+        if (savedGuiScale != null) {
+            Minecraft.getInstance().options.guiScale().set(savedGuiScale);
+            Minecraft.getInstance().resizeDisplay();
+            savedGuiScale = null;
+        }
         if (savedFov == null) return;
         Minecraft mc = Minecraft.getInstance();
         mc.options.fov().set(savedFov);
@@ -684,6 +716,9 @@ public final class ScenarioActions {
             };
             case "recipes", "emi" -> () -> EmiBridge.show(Scenario.str(s, "recipe", null), Scenario.str(s, "item", null));
             case "jei" -> () -> JeiDev.showOutput(Scenario.str(s, "item", ""));
+            case "jei_r" -> () -> JeiDev.recipesFor(Scenario.str(s, "item", ""), true);
+            case "creative" -> () -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(
+                    mc.player, mc.player.connection.enabledFeatures(), true));
             case "none" -> () -> mc.setScreen(null);
             default -> throw new IllegalArgumentException("schermata sconosciuta: " + screen + " (inventory, guidebook, recipes, none)");
         };

@@ -1,0 +1,209 @@
+{
+ "description": "HUD Azure Dike compatto (2026-12-02)",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "curios clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "item replace entity @s armor.head with spectral_ascension:trichromatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:trichromatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:trichromatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 1200
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "look",
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "dike40_s2"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "dike40_s3"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "curios clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "item replace entity @s armor.head with spectral_ascension:trichromatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:trichromatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:trichromatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:blue\":3276800L}}]",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 1200
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "look",
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "dike60_s2"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "dike60_s3"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "curios clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "item replace entity @s armor.head with spectral_ascension:trichromatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:trichromatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:trichromatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:blue\":3276800L}}]",
+    "curios replace hands 0 @s with spectrum:aether_graced_nectar_gloves",
+    "advancement grant @s everything",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 1200
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "look",
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "dike80_s2"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "dike80_s3"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "command",
+   "command": "damage @s 25 minecraft:generic"
+  },
+  {
+   "action": "screenshot_series",
+   "name": "colpo_s2",
+   "count": 6,
+   "every": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 60
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "command",
+   "command": "damage @s 25 minecraft:generic"
+  },
+  {
+   "action": "screenshot_series",
+   "name": "colpo_s3",
+   "count": 6,
+   "every": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 60
+  }
+ ]
+}

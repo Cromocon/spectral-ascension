@@ -1,6 +1,14 @@
 package cromocon.spectralascension.item;
 
+import cromocon.spectralascension.SpectralAscension;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +36,30 @@ import net.neoforged.neoforge.event.GrindstoneEvent;
  */
 public final class MaceWindBurst {
     private MaceWindBurst() {
+    }
+
+    private static final ResourceLocation OWN_BURST = ResourceLocation.fromNamespaceAndPath(SpectralAscension.MOD_ID, "own_wind_burst");
+    private static final AttributeModifier IGNORE_RESISTANCE =
+            new AttributeModifier(OWN_BURST, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+    /**
+     * La propria folata (Wind Burst della mazza, Wind Charge lanciata) sbalza chi la causa come se non avesse resistenza
+     * allo sbalzo da esplosione (decisione utente 2026-12-02): i nostri gambali hanno Blast Protection VII-XI = 105%+,
+     * che azzerava il salto. Esplosioni degli altri (creeper, TNT) invariate. Il modificatore vive solo durante
+     * l'esplosione, che calcola lo sbalzo in modo sincrono.
+     */
+    public static void ignoringOwnResistance(@Nullable Entity owner, Runnable explosion) {
+        AttributeInstance res = owner instanceof LivingEntity living ? living.getAttribute(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE) : null;
+        if (res == null || res.hasModifier(OWN_BURST)) {
+            explosion.run();
+            return;
+        }
+        res.addTransientModifier(IGNORE_RESISTANCE);
+        try {
+            explosion.run();
+        } finally {
+            res.removeModifier(OWN_BURST);
+        }
     }
 
     private static int intrinsic(ItemStack stack) {

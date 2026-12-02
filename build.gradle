@@ -113,6 +113,8 @@ dependencies {
 
     // Solo sviluppo: API di JEI per il plugin/azione dev (src/dev, JeiDev.java). Non finisce nel jar di rilascio.
     devCompileOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    // API di JEI per client/SAJeiPlugin (ricette gated in JEI). Opzionale: non è nel mods.toml e senza JEI il plugin non si carica.
+    compileOnly    "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
 
     // Librerie che Spectrum include al suo interno (jar-in-jar): servono per compilare se usiamo le loro classi.
     compileOnly "de.dafuqs:Fractal:${fractal_version}"     // CreativeSubTabEvent (sotto-tab del creativo di Spectrum)
@@ -134,7 +136,7 @@ dependencies {
         if (project.hasProperty('jeiOnly')) runtimeOnly "maven.modrinth:spectrumjei:21.1.11.1+neoforge"
     }
 
-    // -Papothic: Apothic Enchanting VERO (+ Placebo e Apothic Attributes, sue dipendenze obbligatorie), scaricati
+    // -Papothic: Apothic Enchanting VERO (+ Placebo e Apothic Attributes, sue dipendenze obbligatorie) e Apotheosis, scaricati
     // da Modrinth (stessi jar dell'istanza ATM10). Solo sviluppo/test (runClient, runClientAuto, runGameTestServer): i GameTest
     // SAApothicTests girano solo con Apothic caricato. La config di Apothic dell'istanza (src/gametest-config/apotheosis) viene
     // copiata nella cartella della run da copyApothicConfig.
@@ -152,6 +154,8 @@ dependencies {
         runtimeOnly "maven.modrinth:apothic-enchanting:1.21.1-1.6.4"
         runtimeOnly "maven.modrinth:apothic-attributes:1.21.1-2.11.0"
         runtimeOnly "maven.modrinth:placebo:1.21.1-9.9.4"
+        // Apotheosis 8.9.0 (come ATM10): slot delle gemme (SAApotheosis, test in SAApothicTests).
+        runtimeOnly "maven.modrinth:apotheosis:1.21.1-8.9.0"
     }
 }
 

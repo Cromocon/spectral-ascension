@@ -1,0 +1,37 @@
+// Tooltip degli stivali caricabili con l'Ink (T6 Dike con Ink blu, T9 Ring of Aerial Grace con Ink bianco), 2026-12-02.
+// Hotbar 0-3: T6 vuoti, T6 pieni, T9 vuoti, T9 pieni. Slot hotbar n nell'inventario: offset x = -72 + 18n, y = 67.
+{
+  "description": "Tooltip stivali T6/T9 con Ink a 0 e pieno",
+  "stop_on_fail": false,
+  "steps": [
+    {"action": "command", "expect": "any", "commands": [
+      "gamemode survival", "difficulty peaceful", "clear @s", "time set 6000", "weather clear",
+      "tp @s 700.5 -60 700.5 0 0",
+      "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots",
+      "item replace entity @s hotbar.1 with spectral_ascension:trichromatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:blue\":3276800L}}]",
+      "item replace entity @s hotbar.2 with spectral_ascension:prismatic_boots",
+      "item replace entity @s hotbar.3 with spectral_ascension:prismatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:white\":3276800L}}]",
+      "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:blue\":3276800L}}]"
+    ]},
+    {"action": "first_person"},
+    {"action": "wait", "ticks": 30},
+    {"action": "open_screen", "screen": "inventory"},
+    {"action": "wait", "ticks": 10},
+    {"action": "gui_click", "offset": [-72, 67], "click": false, "screen": "InventoryScreen"},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "t6_dike_0"},
+    {"action": "gui_click", "offset": [-54, 67], "click": false, "screen": "InventoryScreen"},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "t6_dike_max"},
+    {"action": "gui_click", "offset": [-36, 67], "click": false, "screen": "InventoryScreen"},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "t9_aerial_0"},
+    {"action": "gui_click", "offset": [-18, 67], "click": false, "screen": "InventoryScreen"},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "t9_aerial_max"},
+    {"action": "gui_click", "offset": [-72, -13], "click": false, "screen": "InventoryScreen"},
+    {"action": "wait", "ticks": 5},
+    {"action": "screenshot", "name": "t6_indossati_max"},
+    {"action": "close_screen"}
+  ]
+}

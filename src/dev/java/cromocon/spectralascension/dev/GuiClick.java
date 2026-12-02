@@ -58,6 +58,10 @@ final class GuiClick {
                     return StepResult.fail("riflessione su MouseHandler fallita: " + e);
                 }
                 String where = String.format(Locale.ROOT, "(%.0f,%.0f) in %s", p[0], p[1], screen.getClass().getSimpleName());
+                if (s.has("scroll")) { // rotella: posizione del mouse + mouseScrolled (es. liste del creativo)
+                    screen.mouseScrolled(p[0], p[1], 0, Scenario.num(s, "scroll", 0));
+                    return StepResult.ok("rotella " + Scenario.num(s, "scroll", 0) + " su " + where);
+                }
                 if (!click) return StepResult.ok("mouse su " + where);
                 boolean handled = screen.mouseClicked(p[0], p[1], button);
                 screen.mouseReleased(p[0], p[1], button);

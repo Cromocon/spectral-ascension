@@ -1,6 +1,14 @@
 package cromocon.spectralascension.gametest;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import cromocon.spectralascension.SpectralAscension;
+import cromocon.spectralascension.compat.SAApotheosis;
+import cromocon.spectralascension.registry.SAItems;
+import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.resources.RegistryOps;
+import java.util.Objects;
 import cromocon.spectralascension.item.SAEnchantCap;
 import cromocon.spectralascension.item.SATier;
 import de.dafuqs.spectrum.recipe.enchanter.EnchantmentUpgradeRecipe;
@@ -53,14 +61,20 @@ public final class SAApothicTests {
     @GameTestGenerator
     public static Collection<TestFunction> apothicTests() {
         if (!ModList.get().isLoaded(APOTHIC)) return List.of();
-        return List.of(
+        List<TestFunction> tests = new ArrayList<>(List.of(
                 test("apothic_max_levels_match_table", SAApothicTests::maxLevelsMatchTable),
                 test("apothic_extraction_tome", SAApothicTests::extractionTome),
                 test("apothic_prismatic_web", SAApothicTests::prismaticWeb),
                 test("apothic_vanilla_anvil", SAApothicTests::vanillaAnvil),
                 test("apothic_enchanter_extracted_book", SAApothicTests::enchanterExtractedBook),
                 test("apothic_overenchanting", SAApothicTests::overenchanting),
-                test("apothic_mace_wind_burst_extraction", SAApothicTests::maceWindBurstExtraction));
+                test("apothic_mace_wind_burst_extraction", SAApothicTests::maceWindBurstExtraction)));
+        // Apotheosis (slot delle gemme, SAApotheosis): con -Papothic c'è anche lui.
+        if (ModList.get().isLoaded("apotheosis")) {
+            tests.add(test("apotheosis_tier_sockets", SAApothicTests::tierSockets));
+            tests.add(test("apotheosis_sockets_upgrade", SAApothicTests::socketsUpgrade));
+        }
+        return tests;
     }
 
     private static TestFunction test(String name, Consumer<GameTestHelper> body) {
@@ -265,6 +279,100 @@ public final class SAApothicTests {
             if (done != b.unlocks()) problems.add("libro " + b.name() + ": overenchanting " + (done ? "sbloccato" : "non sbloccato"));
         }
         finish(helper, "Apothic: overenchanting", problems, report);
+    }
+
+    /** SocketHelper.getSockets di Apotheosis (componente apotheosis:sockets + GetItemSocketsEvent). */
+    private static int sockets(ItemStack stack) {
+        try {
+            return (int) Class.forName("dev.shadowsoffire.apotheosis.socket.SocketHelper").getMethod("getSockets", ItemStack.class).invoke(null, stack);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("SocketHelper.getSockets non raggiungibile", e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static DataComponentType<Integer> socketsType() {
+        return (DataComponentType<Integer>) BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.fromNamespaceAndPath("apotheosis", "sockets"));
+    }
+
+    private static DataComponentType<?> gemsType() {
+        return BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.fromNamespaceAndPath("apotheosis", "socketed_gems"));
+    }
+
+    /** Slot per tier (decisione utente 2026-12-02): T6 1, T7 1, T8 2, T9 2 su tutti i 16 oggetti; la mazza di bedrock 0. */
+    private static void tierSockets(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        for (SATier tier : SATier.values()) {
+            int want = SAApotheosis.tierSockets(tier);
+            List<String> wrong = new ArrayList<>();
+            for (var holder : SAItems.equipment()) {
+                if (!holder.getId().getPath().startsWith(tier.idPrefix() + "_")) continue;
+                int got = sockets(new ItemStack(holder.get()));
+                if (got != want) wrong.add(holder.getId().getPath() + " " + got);
+            }
+            if (!wrong.isEmpty()) problems.add(tier + ": slot diversi da " + want + ": " + wrong);
+            report.add(tier + ": " + want + " slot");
+        }
+        int mace = sockets(new ItemStack(SAItems.BEDROCK_MACE.get()));
+        if (mace != 0) problems.add("mazza di bedrock: " + mace + " slot invece di 0");
+        finish(helper, "Apotheosis: slot per tier", problems, report);
+    }
+
+    /** Gemma vera di Apotheosis (Guardian, buona per corazze e gambali), letta come JSON. */
+    private static ItemStack gem(GameTestHelper helper) {
+        var ops = RegistryOps.create(JsonOps.INSTANCE, helper.getLevel().registryAccess());
+        var json = JsonParser.parseString(
+                "{\"id\":\"apotheosis:gem\",\"count\":1,\"components\":{\"apotheosis:gem\":\"apotheosis:core/guardian\",\"apotheosis:purity\":\"normal\"}}");
+        return ItemStack.CODEC.parse(ops, json).getOrThrow();
+    }
+
+    private static ItemStack socket(ItemStack item, ItemStack gem) {
+        try {
+            return (ItemStack) Class.forName("dev.shadowsoffire.apotheosis.socket.SocketHelper")
+                    .getMethod("socketGemInItem", ItemStack.class, ItemStack.class).invoke(null, item, gem);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("SocketHelper.socketGemInItem non raggiungibile", e);
+        }
+    }
+
+    /**
+     * Upgrade di tier alla Fusion Shrine: gemme inserite e slot aggiunti col Sigil passano al pezzo nuovo; slot finali =
+     * max(nuovo tier, vecchio pezzo). Corazza T6 con gemma → T7 (1 slot, gemma resta); corazza T6 con Sigil (2 slot) e
+     * gemma → T7 (2 slot); corazza T7 con 0 slot salvati → T8 (2 slot del tier).
+     */
+    private static void socketsUpgrade(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var manager = helper.getLevel().getServer().getRecipeManager();
+        var t7 = (FusionShrineRecipe) manager.byKey(SpectralAscension.id("fusion_shrine/t7/umbral_chestplate")).orElseThrow().value();
+        var t8 = (FusionShrineRecipe) manager.byKey(SpectralAscension.id("fusion_shrine/t8/argent_chestplate")).orElseThrow().value();
+        ItemStack gem = gem(helper);
+        ItemStack t6 = socket(enchanted(helper, SAItems.TRICHROMATIC_CHESTPLATE.get()), gem);
+        if (t6.isEmpty()) {
+            problems.add("la gemma Guardian non entra nella corazza T6");
+        } else {
+            ItemStack up = SACraftTests.fusionCraft(helper, t7, t6, SAFunctionTests.slot(helper, 0), problems, "umbral_chestplate (gemma)");
+            if (sockets(up) != 1) problems.add("T6 con gemma → T7: " + sockets(up) + " slot invece di 1");
+            if (!Objects.equals(up.get(gemsType()), t6.get(gemsType()))) problems.add("T6 → T7: la gemma non è passata (" + up.get(gemsType()) + ")");
+            report.add("T6 (1 slot, gemma) → T7: " + sockets(up) + " slot, gemme " + up.get(gemsType()));
+        }
+        ItemStack sigil = enchanted(helper, SAItems.TRICHROMATIC_CHESTPLATE.get());
+        sigil.set(socketsType(), 2); // come il Sigil of Socketing
+        sigil = socket(sigil, gem);
+        if (sigil.isEmpty()) {
+            problems.add("la gemma non entra nella corazza T6 con 2 slot");
+        } else {
+            ItemStack up2 = SACraftTests.fusionCraft(helper, t7, sigil, SAFunctionTests.slot(helper, 1), problems, "umbral_chestplate (sigil)");
+            if (sockets(up2) != 2) problems.add("T6 con Sigil (2 slot) → T7: " + sockets(up2) + " slot invece di 2");
+            if (!Objects.equals(up2.get(gemsType()), sigil.get(gemsType()))) problems.add("T6 con Sigil → T7: la gemma non è passata");
+            report.add("T6 (Sigil, 2 slot, gemma) → T7: " + sockets(up2) + " slot");
+        }
+        ItemStack zero = enchanted(helper, SAItems.UMBRAL_CHESTPLATE.get());
+        zero.set(socketsType(), 0);
+        ItemStack up3 = SACraftTests.fusionCraft(helper, t8, zero, SAFunctionTests.slot(helper, 2), problems, "argent_chestplate (0 slot)",
+                s -> s.is(Items.ENCHANTED_BOOK) ? SACraftTests.inexorableBook(helper) : s);
+        if (sockets(up3) != 2) problems.add("T7 con 0 slot → T8: " + sockets(up3) + " slot invece di 2");
+        report.add("T7 (0 slot salvati) → T8: " + sockets(up3) + " slot");
+        finish(helper, "Apotheosis: slot e gemme nell'upgrade di tier", problems, report);
     }
 
     /**

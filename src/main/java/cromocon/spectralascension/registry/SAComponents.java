@@ -40,8 +40,9 @@ public final class SAComponents {
 
     /**
      * Potenziamento a Ink dello Shieldgrasp Amulet ereditato dagli stivali (2026-11-27, vedi SAArmorSet): Dike
-     * dell'amuleto SOPRA il suo minimo (2), quindi 0-10. Lo mette FusionShrineRecipeMixin sugli stivali T6; i T7+ lo
-     * ricevono dal copy_components. Assente = 0 (amuleto vuoto o svuotato).
+     * dell'amuleto SOPRA il suo minimo (2), quindi 0-10. Dal 2026-12-02 gli stivali T6 tengono l'Ink (SAInkBootsItem) e
+     * FusionShrineRecipeMixin congela qui il livello salendo a T7; i T8/T9 lo ricevono dal copy_components. Sui T6 è solo
+     * il formato vecchio, convertito in Ink al primo salvataggio. Assente = 0.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> DIKE_BONUS =
             COMPONENTS.registerComponentType("dike_bonus",

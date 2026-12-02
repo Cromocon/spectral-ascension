@@ -41,6 +41,9 @@
       "advancement grant @s until spectrum:unlocks/trinkets/azure_dike_belt",
       "advancement grant @s until spectrum:unlocks/trinkets/shieldgrasp_amulet",
       "advancement grant @s until spectrum:unlocks/trinkets/azuresque_dike_core",
+      "advancement grant @s until spectrum:unlocks/trinkets/ashen_circlet",
+      "advancement grant @s until spectrum:unlocks/trinkets/ring_of_aerial_grace",
+      "advancement grant @s until spectrum:unlocks/enchantments/inexorable",
       "advancement grant @s until spectrum:unlocks/malachite/glass_crest_tools"
     ]},
     {"action": "command", "command": "give @s allthemodium:allthemodium_ingot"},

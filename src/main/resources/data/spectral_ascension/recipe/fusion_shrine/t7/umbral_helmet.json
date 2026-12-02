@@ -16,6 +16,7 @@
   "disable_yield_upgrades": true,
   "ingredients": [
     "spectral_ascension:trichromatic_helmet",
+    "spectrum:ashen_circlet",
     {
       "tag": "c:ingots/vibranium",
       "count": 5

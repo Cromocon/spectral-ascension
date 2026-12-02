@@ -49,6 +49,31 @@
           }
         ]
       }
+    },
+    "unlocked_inexorable": {
+      "trigger": "revelationary:advancement_gotten",
+      "conditions": {
+        "advancement_identifier": "spectrum:unlocks/enchantments/inexorable"
+      }
+    },
+    "tick_unlocked_inexorable": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "spectrum:unlocks/enchantments/inexorable": true
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -59,6 +84,10 @@
     [
       "unlocked_umbral_chestplate",
       "tick_unlocked_umbral_chestplate"
+    ],
+    [
+      "unlocked_inexorable",
+      "tick_unlocked_inexorable"
     ]
   ]
 }

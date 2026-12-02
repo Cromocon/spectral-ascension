@@ -1,0 +1,385 @@
+package cromocon.spectralascension.gametest;
+
+import cromocon.spectralascension.item.SAArmorSet;
+import cromocon.spectralascension.SpectralAscension;
+import cromocon.spectralascension.item.SAArmorPowers;
+import cromocon.spectralascension.item.SATier;
+import cromocon.spectralascension.registry.SAItems;
+import de.dafuqs.spectrum.api.ink.InkPowered;
+import de.dafuqs.spectrum.api.ink.color.InkColors;
+import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
+import de.dafuqs.spectrum.registries.SpectrumEnchantmentKeys;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static cromocon.spectralascension.gametest.SATestUtil.*;
+
+/**
+ * Effetti degli accessori fusi dopo il T6 (SAArmorPowers, 2026-12-02): fuoco e lava col set T7+, Inexorable sulla
+ * corazza T8 (e poi T9), volo del set T9 che consuma Ink bianco.
+ */
+@GameTestHolder(SpectralAscension.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class SAArmorPowerTests {
+    private static final String EMPTY = "empty";
+
+    private SAArmorPowerTests() {
+    }
+
+    private static void wear(ServerPlayer player, SATier tier) {
+        for (var piece : SAItems.armor(tier)) equip(player, piece.get().getEquipmentSlot(), new ItemStack(piece.get()));
+    }
+
+    private static double attribute(ServerPlayer player, String path) {
+        var holder = BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.fromNamespaceAndPath("additionalentityattributes", path)).orElseThrow();
+        return player.getAttributeValue(holder);
+    }
+
+    /** Danni del fuoco: lava, fiamme, essere in fiamme, magma. Vero se NESSUNO ha tolto vita. */
+    private static boolean fireProof(ServerPlayer player) {
+        var src = player.level().damageSources();
+        float before = player.getHealth();
+        boolean hurt = false;
+        for (DamageSource s : List.of(src.lava(), src.inFire(), src.onFire(), src.hotFloor())) {
+            player.invulnerableTime = 0;
+            hurt |= player.hurt(s, 4);
+        }
+        boolean proof = !hurt && player.getHealth() == before;
+        player.setHealth(player.getMaxHealth());
+        return proof;
+    }
+
+    @GameTest(template = EMPTY)
+    public static void armor_fire_immunity(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        double speed0 = attribute(player, "generic.lava_speed"), sight0 = attribute(player, "player.lava_visibility");
+
+        wear(player, SATier.T6);
+        if (player.fireImmune() || fireProof(player)) problems.add("set T6: immune al fuoco (non deve)");
+        for (SATier tier : List.of(SATier.T7, SATier.T8, SATier.ALLOY)) {
+            wear(player, tier);
+            player.igniteForSeconds(10);
+            if (!player.fireImmune()) problems.add("set " + tier + ": fireImmune falso");
+            if (player.isOnFire()) problems.add("set " + tier + ": in fiamme");
+            if (!fireProof(player)) problems.add("set " + tier + ": il fuoco o la lava fanno danno");
+            double speed = attribute(player, "generic.lava_speed") - speed0, sight = attribute(player, "player.lava_visibility") - sight0;
+            if (Math.abs(speed - 0.4) > 1e-6 || Math.abs(sight - 24) > 1e-6) problems.add("set " + tier + ": lava_speed +" + speed + ", lava_visibility +" + sight);
+            report.add("set " + tier + ": immune, lava_speed +" + speed + ", lava_visibility +" + sight);
+        }
+        // Tier misti: conta il più basso (T6 + T9 = niente).
+        equip(player, EquipmentSlot.HEAD, new ItemStack(SAItems.TRICHROMATIC_HELMET.get()));
+        if (player.fireImmune()) problems.add("elmo T6 + resto T9: immune (non deve)");
+        equip(player, EquipmentSlot.HEAD, new ItemStack(SAItems.UMBRAL_HELMET.get()));
+        if (!player.fireImmune()) problems.add("elmo T7 + resto T9: non immune");
+        // Set incompleto: niente immunità, niente attributi.
+        equip(player, EquipmentSlot.HEAD, ItemStack.EMPTY);
+        player.setRemainingFireTicks(0);
+        if (player.fireImmune()) problems.add("senza elmo: ancora immune");
+        if (fireProof(player)) problems.add("senza elmo: il fuoco non fa danno");
+        if (attribute(player, "generic.lava_speed") != speed0 || attribute(player, "player.lava_visibility") != sight0) problems.add("senza elmo: restano gli attributi in lava");
+        report.add("set incompleto: il fuoco fa danno, attributi tolti");
+        finish(helper, "fuoco e lava col set T7+", problems, report);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void chestplate_inexorable(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var manager = helper.getLevel().getServer().getRecipeManager();
+        var inexorable = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(SpectrumEnchantmentKeys.INEXORABLE);
+        var t8 = (FusionShrineRecipe) manager.byKey(SpectralAscension.id("fusion_shrine/t8/argent_chestplate")).orElseThrow().value();
+        var t9 = (FusionShrineRecipe) manager.byKey(SpectralAscension.id("fusion_shrine/t9/prismatic_chestplate")).orElseThrow().value();
+        ItemStack t7 = enchanted(helper, SAItems.UMBRAL_CHESTPLATE.get());
+        ItemStack argent = SACraftTests.fusionCraft(helper, t8, t7, SAFunctionTests.slot(helper, 0), problems, "argent_chestplate",
+                s -> s.is(net.minecraft.world.item.Items.ENCHANTED_BOOK) ? SACraftTests.inexorableBook(helper) : s);
+        int a = argent.getEnchantments().getLevel(inexorable);
+        if (a != 1) problems.add("corazza T8 craftata: Inexorable " + a);
+        ItemStack prismatic = argent.isEmpty() ? ItemStack.EMPTY : SACraftTests.fusionCraft(helper, t9, argent, SAFunctionTests.slot(helper, 1), problems, "prismatic_chestplate");
+        int p = prismatic.getEnchantments().getLevel(inexorable);
+        if (p != 1) problems.add("corazza T9 dalla T8: Inexorable " + p);
+        report.add("T8 Inexorable " + a + " → T9 Inexorable " + p);
+        finish(helper, "Inexorable sulla corazza T8 e T9", problems, report);
+    }
+
+    private static void tick(ServerPlayer player, int tickCount) {
+        player.tickCount = tickCount;
+        SAArmorPowers.onPlayerTick(new PlayerTickEvent.Post(player));
+    }
+
+    @GameTest(template = EMPTY)
+    public static void prismatic_flight(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 10, 1.5)));
+        player.setOnGround(false);
+        wear(player, SATier.ALLOY);
+        player.getInventory().setItem(9, fullPalette()); // fuori dalla hotbar: in mano verrebbe contata due volte da getAvailableInk
+
+        tick(player, 20);
+        if (player.mayFly()) problems.add("senza unlock_ink_use può volare");
+        unlockInk(helper, player);
+        tick(player, 40);
+        if (!player.mayFly()) problems.add("set T9 con Ink bianco: non può volare");
+
+        player.getAbilities().flying = true;
+        long before = InkPowered.getAvailableInk(player, InkColors.WHITE);
+        for (int s = 3; s <= 7; s++) tick(player, s * 20);  // 5 secondi in volo
+        long used = before - InkPowered.getAvailableInk(player, InkColors.WHITE);
+        if (used != 5 * SAArmorPowers.flightCost(0)) problems.add("5 s di volo: " + used + " Ink bianco invece di " + 5 * SAArmorPowers.flightCost(0));
+        report.add("5 s di volo: " + used + " Ink bianco");
+        player.getAbilities().flying = false;
+        tick(player, 180);
+        if (InkPowered.getAvailableInk(player, InkColors.WHITE) != before - used) problems.add("a terra consuma Ink");
+
+        // Senza Ink: il volo si spegne in aria, Slow Falling fino a terra.
+        player.getAbilities().flying = true;
+        player.getInventory().items.clear(); // non clearContent: toglierebbe anche l'armatura
+        tick(player, 200);
+        if (player.mayFly() || player.getAbilities().flying) problems.add("senza Ink: vola ancora");
+        if (!player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("senza Ink in aria: niente Slow Falling");
+        player.removeEffect(MobEffects.SLOW_FALLING);
+        tick(player, 205);
+        if (!player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("ancora in aria: Slow Falling non rinnovato");
+        player.setOnGround(true);
+        player.removeEffect(MobEffects.SLOW_FALLING);
+        tick(player, 210);
+        if (player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("a terra: Slow Falling ancora dato");
+        report.add("senza Ink: volo spento, Slow Falling fino a terra");
+
+        // Togliendo un pezzo il volo si spegne subito (anche fuori dal secondo).
+        player.getInventory().setItem(9, fullPalette()); // fuori dalla hotbar: in mano verrebbe contata due volte da getAvailableInk
+        tick(player, 220);
+        if (!player.mayFly()) problems.add("di nuovo con Ink: non può volare");
+        equip(player, EquipmentSlot.FEET, new ItemStack(SAItems.ARGENT_BOOTS.get()));
+        tick(player, 221);
+        if (player.mayFly()) problems.add("stivali T8 al posto dei T9: può ancora volare");
+        report.add("tolto un pezzo: volo spento");
+
+        // Un'altra fonte di volo (altra mod, stesso attributo): togliendo un pezzo non la spegniamo noi.
+        var foreign = cromocon.spectralascension.SpectralAscension.id("test_other_flight");
+        var flight = player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+        flight.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(foreign, 1,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        wear(player, SATier.ALLOY);
+        tick(player, 222);
+        player.getAbilities().flying = true;
+        equip(player, EquipmentSlot.FEET, new ItemStack(SAItems.ARGENT_BOOTS.get()));
+        tick(player, 223);
+        if (!player.getAbilities().flying || player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("con un'altra fonte di volo: tolto un pezzo, il volo è stato spento");
+        flight.removeModifier(foreign);
+        player.getAbilities().flying = false;
+        report.add("con un'altra fonte di volo: resta acceso");
+
+        // Creativo: non si tocca niente (né Ink né volo).
+        wear(player, SATier.ALLOY);
+        player.setGameMode(GameType.CREATIVE);
+        player.getAbilities().flying = true;
+        long creative = InkPowered.getAvailableInk(player, InkColors.WHITE);
+        tick(player, 240);
+        if (InkPowered.getAvailableInk(player, InkColors.WHITE) != creative) problems.add("in creativo consuma Ink");
+        if (!player.getAbilities().flying) problems.add("in creativo il volo è stato spento");
+        finish(helper, "volo del set T9", problems, report);
+    }
+
+    /** Ring of Aerial Grace con questa quantità di Ink bianco. */
+    private static ItemStack ring(long ink) {
+        ItemStack stack = new ItemStack(de.dafuqs.spectrum.registries.SpectrumItems.RING_OF_AERIAL_GRACE.get());
+        var item = (de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem) stack.getItem();
+        item.setEnergyStorage(stack, new de.dafuqs.spectrum.api.ink.storage.FixedSingleInkStorage(
+                de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK, InkColors.WHITE, ink));
+        return stack;
+    }
+
+    /** Ink bianco consumato da 5 secondi di volo con questi stivali (set T9 completo, palette piena in inventario). */
+    private static long fiveSecondsCost(GameTestHelper helper, ItemStack boots, boolean withInk) {
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 10, 1.5)));
+        player.setOnGround(false);
+        wear(player, SATier.ALLOY);
+        equip(player, EquipmentSlot.FEET, boots.copy());
+        if (withInk) {
+            unlockInk(helper, player);
+            player.getInventory().setItem(9, fullPalette());
+        }
+        tick(player, 20);
+        if (!player.mayFly()) return -1;
+        player.getAbilities().flying = true;
+        long before = InkPowered.getAvailableInk(player, InkColors.WHITE);
+        for (int t = 2; t <= 6; t++) tick(player, t * 20);
+        if (!player.mayFly() || !player.getAbilities().flying) return -2;
+        return before - InkPowered.getAvailableInk(player, InkColors.WHITE);
+    }
+
+    /**
+     * Costo del volo dal livello del Ring of Aerial Grace (2026-12-02): craft vero degli stivali T9 dai T8 con un ring
+     * vuoto (livello 0, 228/s), con 6 400 Ink (bonus 3, 150/s), con 409 600 (5, 90/s) e pieno (6, gratis); gli stivali
+     * partono con l'Ink del ring e a livello 6 si vola senza Ink e senza unlock_ink_use.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void flight_cost_by_ring_level(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var t9 = (FusionShrineRecipe) helper.getLevel().getServer().getRecipeManager()
+                .byKey(SpectralAscension.id("fusion_shrine/t9/prismatic_boots")).orElseThrow().value();
+        record Case(String name, long ink, int level, long cost) {
+        }
+        int row = 0;
+        for (Case c : List.of(new Case("ring vuoto", 0, 0, 228), new Case("ring con 6 400 Ink", 6400, 3, 150),
+                new Case("ring con 409 600 Ink", 409600, 5, 90),
+                new Case("ring pieno", de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK, 6, 0))) {
+            ItemStack ring = ring(c.ink());
+            if (SAArmorPowers.ringLevel(ring) != c.level()) problems.add(c.name() + ": ringLevel " + SAArmorPowers.ringLevel(ring) + " invece di " + c.level());
+            ItemStack boots = SACraftTests.fusionCraft(helper, t9, new ItemStack(SAItems.ARGENT_BOOTS.get()), SAFunctionTests.slot(helper, row++), problems,
+                    "prismatic_boots (" + c.name() + ")", s -> s.is(ring.getItem()) ? ring.copy() : s);
+            if (boots.isEmpty()) continue;
+            // Dal 2026-12-02 gli stivali T9 tengono l'Ink del ring (SAInkBootsItem): il livello si calcola da quella.
+            int got = cromocon.spectralascension.item.SAArmorSet.aerialLevel(boots);
+            long ink = ((cromocon.spectralascension.item.SAInkBootsItem) boots.getItem()).ink(boots);
+            if (got != c.level()) problems.add(c.name() + ": stivali di livello " + got + " invece di " + c.level());
+            if (ink != c.ink()) problems.add(c.name() + ": stivali con " + ink + " Ink invece di " + c.ink());
+            long used = fiveSecondsCost(helper, boots, c.level() < 6);
+            if (used != 5 * c.cost()) problems.add(c.name() + ": 5 s di volo costano " + used + " invece di " + 5 * c.cost());
+            if (SAArmorPowers.flightCost(c.level()) != c.cost()) problems.add(c.name() + ": flightCost " + SAArmorPowers.flightCost(c.level()));
+            report.add(c.name() + ": livello " + got + ", 5 s di volo = " + used + " Ink bianco (senza Ink " + (c.level() == 6 ? "vola" : "n/a") + ")");
+        }
+        finish(helper, "costo del volo dal livello del ring", problems, report);
+    }
+    /** Creativo: la versione piena degli stivali Ink (come getFullStack di Spectrum) ha riserva massima, livello massimo e sfondo che pulsa. */
+    @GameTest(template = EMPTY)
+    public static void fullInkBootsStacks(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (var holder : List.of(SAItems.TRICHROMATIC_BOOTS, SAItems.PRISMATIC_BOOTS)) {
+            var boots = (cromocon.spectralascension.item.SAInkBootsItem) holder.get();
+            ItemStack empty = new ItemStack(boots);
+            ItemStack full = SAItems.fullInk(empty, boots);
+            int max = holder == SAItems.TRICHROMATIC_BOOTS ? 10 : 6;
+            if (boots.ink(full) != de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK) problems.add(holder.getId() + ": riserva " + boots.ink(full));
+            if (boots.level(full) != max) problems.add(holder.getId() + ": livello " + boots.level(full) + " invece di " + max);
+            if (boots.backgroundType(null, full) != de.dafuqs.spectrum.api.render.SlotBackgroundEffectProvider.SlotEffect.PULSE) problems.add(holder.getId() + ": pieno senza pulsazione");
+            if (boots.backgroundType(null, empty) != de.dafuqs.spectrum.api.render.SlotBackgroundEffectProvider.SlotEffect.NONE) problems.add(holder.getId() + ": vuoto con sfondo");
+            if (boots.level(empty) != 0) problems.add(holder.getId() + ": vuoto con livello " + boots.level(empty));
+        }
+        // Seconda voce degli stivali (SAItems.maxedBoots): T7/T8/T9 col Dike del set uguale a quello degli stivali T6 pieni.
+        List<String> report = new ArrayList<>();
+        int t6Full = SAArmorSet.tooltipSetDike(SAItems.maxedBoots(new ItemStack(SAItems.TRICHROMATIC_BOOTS.get())));
+        report.add("T6 pieni: Dike del set " + t6Full);
+        for (var holder : List.of(SAItems.UMBRAL_BOOTS, SAItems.ARGENT_BOOTS, SAItems.PRISMATIC_BOOTS)) {
+            ItemStack plain = new ItemStack(holder.get()), maxed = SAItems.maxedBoots(plain);
+            int dike = SAArmorSet.tooltipSetDike(maxed), base = SAArmorSet.tooltipSetDike(plain);
+            report.add(holder.getId().getPath() + ": " + base + " → " + dike);
+            if (dike != t6Full || dike <= base) problems.add(holder.getId() + ": al massimo dà " + dike + " (normale " + base + ", T6 pieni " + t6Full + ")");
+        }
+        var prismatic = (cromocon.spectralascension.item.SAInkBootsItem) SAItems.PRISMATIC_BOOTS.get();
+        if (prismatic.level(SAItems.maxedBoots(new ItemStack(prismatic))) != 6) problems.add("T9 al massimo senza riserva piena");
+        if (!SAItems.maxedBoots(new ItemStack(SAItems.UMBRAL_HELMET.get())).isEmpty()) problems.add("seconda voce anche per un elmo");
+        finish(helper, "stivali Ink pieni nel creativo", problems, report);
+    }
+
+    /** Mette questa Ink negli stivali come fa il Color Picker: capability dell'Ink di Spectrum, addEnergy, markDirty. */
+    private static long charge(ItemStack boots, de.dafuqs.spectrum.api.ink.color.InkColor color, long amount) {
+        var cap = boots.getCapability(de.dafuqs.spectrum.api.ink.capability.InkCapabilities.ITEM);
+        long left = cap.getStorage().addEnergy(color, amount);
+        cap.markDirty();
+        return left;
+    }
+
+    /**
+     * Stivali caricabili con l'Ink (decisione utente 2026-12-02). T6: capability dell'Ink presente, solo Ink blu, il bonus
+     * del Dike sale con l'Ink (409 600 → 8, pieno → 10) e niente svuotamento per altri usi. T7/T8: niente capability. T9:
+     * solo Ink bianco, il costo del volo scende (409 600 → 90/s, pieno → gratis). Color Picker vero: accetta gli stivali
+     * T6/T9 nello slot dell'Ink e non i T7, e riempie gli stivali T6 con l'Ink blu che ha. T6 vecchi: dike_bonus senza Ink
+     * vale come la minima Ink di quel livello, e al primo caricamento il componente sparisce. T9: caricarli non tocca il
+     * Dike congelato (dike_bonus).
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void boots_ink_charging(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var capType = de.dafuqs.spectrum.api.ink.capability.InkCapabilities.ITEM;
+        long max = de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK;
+        var dikeType = cromocon.spectralascension.registry.SAComponents.DIKE_BONUS.get();
+
+        ItemStack t6 = new ItemStack(SAItems.TRICHROMATIC_BOOTS.get());
+        if (t6.getCapability(capType) == null) problems.add("stivali T6 senza capability dell'Ink");
+        else {
+            if (charge(t6, InkColors.WHITE, 1000) != 1000) problems.add("stivali T6 accettano Ink bianco");
+            if (t6.getCapability(capType).canDrain(false)) problems.add("stivali T6 svuotabili");
+            charge(t6, InkColors.BLUE, 409600);
+            int b = cromocon.spectralascension.item.SAArmorSet.bonus(t6);
+            if (b != 8) problems.add("stivali T6 con 409 600 Ink blu: bonus " + b + " invece di 8");
+            charge(t6, InkColors.BLUE, max);
+            b = cromocon.spectralascension.item.SAArmorSet.bonus(t6);
+            if (b != 10) problems.add("stivali T6 pieni: bonus " + b + " invece di 10");
+            report.add("T6: 409 600 Ink → bonus 8, pieni → " + b);
+        }
+        for (var item : List.of(SAItems.UMBRAL_BOOTS.get(), SAItems.ARGENT_BOOTS.get())) {
+            ItemStack st = new ItemStack(item);
+            if (st.getCapability(capType) != null || item instanceof de.dafuqs.spectrum.api.ink.storage.InkStorageItem<?>)
+                problems.add(item + " caricabile con l'Ink");
+        }
+        ItemStack t9 = new ItemStack(SAItems.PRISMATIC_BOOTS.get());
+        if (t9.getCapability(capType) == null) problems.add("stivali T9 senza capability dell'Ink");
+        else {
+            if (charge(t9, InkColors.BLUE, 1000) != 1000) problems.add("stivali T9 accettano Ink blu");
+            charge(t9, InkColors.WHITE, 409600);
+            long cost = SAArmorPowers.flightCost(cromocon.spectralascension.item.SAArmorSet.aerialLevel(t9));
+            if (cost != 90) problems.add("stivali T9 con 409 600 Ink bianco: volo " + cost + "/s invece di 90");
+            charge(t9, InkColors.WHITE, max);
+            long full = SAArmorPowers.flightCost(cromocon.spectralascension.item.SAArmorSet.aerialLevel(t9));
+            if (full != 0) problems.add("stivali T9 pieni: volo " + full + "/s invece di gratis");
+            report.add("T9: 409 600 Ink → " + cost + "/s, pieni → " + full + "/s");
+        }
+
+        // Color Picker vero: slot dell'Ink (0) e trasferimento a ogni tick del blocco.
+        net.minecraft.core.BlockPos pos = helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(pos, de.dafuqs.spectrum.registries.SpectrumBlocks.COLOR_PICKER.get().defaultBlockState());
+        if (!(helper.getLevel().getBlockEntity(pos) instanceof de.dafuqs.spectrum.blocks.ink.gen.ColorPickerBlockEntity picker)) {
+            problems.add("Color Picker non piazzato");
+        } else {
+            if (!picker.canPlaceItem(0, new ItemStack(SAItems.TRICHROMATIC_BOOTS.get()))) problems.add("il Color Picker rifiuta gli stivali T6");
+            if (!picker.canPlaceItem(0, new ItemStack(SAItems.PRISMATIC_BOOTS.get()))) problems.add("il Color Picker rifiuta gli stivali T9");
+            if (picker.canPlaceItem(0, new ItemStack(SAItems.UMBRAL_BOOTS.get()))) problems.add("il Color Picker accetta gli stivali T7");
+            picker.getInkStorage().addEnergy(InkColors.BLUE, 51200);
+            picker.setItem(0, new ItemStack(SAItems.TRICHROMATIC_BOOTS.get()));
+            for (int t = 0; t < 100; t++) de.dafuqs.spectrum.blocks.ink.BaseInkBlockEntity.serverTick(helper.getLevel(), pos, picker.getBlockState(), picker);
+            ItemStack charged = picker.getItem(0);
+            long ink = ((cromocon.spectralascension.item.SAInkBootsItem) charged.getItem()).ink(charged);
+            int b = cromocon.spectralascension.item.SAArmorSet.bonus(charged);
+            if (ink <= 0 || b <= 0) problems.add("Color Picker: stivali T6 con " + ink + " Ink, bonus " + b);
+            report.add("Color Picker (51 200 Ink blu): stivali T6 con " + ink + " Ink, bonus " + b);
+        }
+
+        // Pezzi vecchi: nessuno perde il livello.
+        for (int lvl = 0; lvl <= 10; lvl += 2) {
+            ItemStack old = new ItemStack(SAItems.TRICHROMATIC_BOOTS.get());
+            if (lvl > 0) old.set(dikeType, lvl);
+            if (cromocon.spectralascension.item.SAArmorSet.bonus(old) != lvl) problems.add("T6 vecchi dike_bonus " + lvl + ": bonus " + cromocon.spectralascension.item.SAArmorSet.bonus(old));
+            charge(old, InkColors.BLUE, 1);
+            if (old.has(dikeType)) problems.add("T6 vecchi dike_bonus " + lvl + ": componente rimasto dopo il caricamento");
+            if (cromocon.spectralascension.item.SAArmorSet.bonus(old) != lvl) problems.add("T6 vecchi dike_bonus " + lvl + " caricati: bonus " + cromocon.spectralascension.item.SAArmorSet.bonus(old));
+        }
+        ItemStack t9Dike = new ItemStack(SAItems.PRISMATIC_BOOTS.get());
+        t9Dike.set(dikeType, 10);
+        if (cromocon.spectralascension.item.SAArmorSet.aerialLevel(t9Dike) != 0) problems.add("T9 con solo dike_bonus: livello del ring " + cromocon.spectralascension.item.SAArmorSet.aerialLevel(t9Dike));
+        charge(t9Dike, InkColors.WHITE, 1);
+        if (cromocon.spectralascension.item.SAArmorSet.bonus(t9Dike) != 10) problems.add("T9 caricati: Dike congelato perso");
+        report.add("pezzi vecchi T6 (0-10) convertiti senza perdere il livello; T9 caricati tengono il Dike congelato");
+        finish(helper, "stivali caricabili con l'Ink", problems, report);
+    }
+}

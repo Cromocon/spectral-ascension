@@ -184,6 +184,11 @@
         "advancement_id": "spectral_ascension:unlocks/equipment/t7/umbral_boots"
       },
       "text": "book.spectral_ascension.guidebook.t7_equipment.umbral_boots.text"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.spectral_ascension.guidebook.t7_equipment.armor_set.title",
+      "text": "book.spectral_ascension.guidebook.t7_equipment.armor_set.text"
     }
   ]
 }

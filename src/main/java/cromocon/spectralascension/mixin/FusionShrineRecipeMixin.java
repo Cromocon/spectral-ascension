@@ -1,11 +1,17 @@
 package cromocon.spectralascension.mixin;
 
+import cromocon.spectralascension.compat.SAApotheosis;
 import cromocon.spectralascension.item.BidentEnchantments;
 import cromocon.spectralascension.item.SAArmorItem;
 import cromocon.spectralascension.item.SAArmorSet;
 import cromocon.spectralascension.item.SABident;
+import cromocon.spectralascension.item.SAEnchantCap;
 import cromocon.spectralascension.registry.SAComponents;
+import cromocon.spectralascension.item.SAInkBootsItem;
+import de.dafuqs.spectrum.components.InkStorageComponent;
+import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
 import de.dafuqs.spectrum.items.trinkets.AzureDikeAmuletItem;
+import de.dafuqs.spectrum.items.trinkets.RingOfAerialGraceItem;
 import de.dafuqs.spectrum.api.recipe.IngredientStack;
 import de.dafuqs.spectrum.blocks.fusion_shrine.FusionShrineBlockEntity;
 import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
@@ -40,8 +46,8 @@ import javax.annotation.Nullable;
  * bident di partenza, e il secondo ingrediente è un blocco di metallo, non un Fractal. Il campo vive solo durante una chiamata a craft
  * (sul thread del server) e viene azzerato subito dopo l'uso.
  * <p>
- * Stesso schema per gli stivali T6 (2026-11-27): a HEAD si legge l'Ink dello Shieldgrasp Amulet fra gli ingredienti,
- * sul risultato si scrive il componente spectral_ascension:dike_bonus (vedi SAArmorSet).
+ * Stesso schema per l'armatura: gli stivali T6/T9 ricevono l'Ink dell'accessorio fuso (SAInkBootsItem); negli upgrade
+ * di tier il potenziamento del pezzo di partenza si congela in spectral_ascension:dike_bonus (vedi SAArmorSet).
  */
 @Mixin(value = FusionShrineRecipe.class, remap = false)
 public abstract class FusionShrineRecipeMixin {
@@ -83,17 +89,22 @@ public abstract class FusionShrineRecipeMixin {
     }
 
     /**
-     * Potenziamento a Ink dello Shieldgrasp Amulet (2026-11-27): letto all'inizio del craft se il risultato è un nostro
-     * pezzo d'armatura, il primo ingrediente NON è già un nostro pezzo (T7+: il componente arriva da copy_components) e
-     * fra gli ingredienti c'è un amuleto. null = ricetta non interessata.
+     * Armatura (2026-11-27, rifatto il 2026-12-02 con gli stivali caricabili): letto all'inizio del craft se il risultato è
+     * un nostro pezzo. {@code frozenDike} = potenziamento del pezzo di partenza (upgrade di tier: per gli stivali T6 è
+     * quello dato dall'Ink, che qui si congela in dike_bonus); {@code accessoryInk} = Ink dello Shieldgrasp Amulet o del
+     * Ring of Aerial Grace fra gli ingredienti (null se manca o è vuoto).
      */
     @Unique
     @Nullable
-    private Integer spectral_ascension$dikeBonus;
+    private Integer spectral_ascension$frozenDike;
+    @Unique
+    @Nullable
+    private InkStorageComponent spectral_ascension$accessoryInk;
 
     @Inject(method = "craft", at = @At("HEAD"))
-    private void spectral_ascension$readAmuletInk(Level world, FusionShrineBlockEntity shrine, CallbackInfo ci) {
-        spectral_ascension$dikeBonus = null;
+    private void spectral_ascension$readArmorInputs(Level world, FusionShrineBlockEntity shrine, CallbackInfo ci) {
+        spectral_ascension$frozenDike = null;
+        spectral_ascension$accessoryInk = null;
         if (!(output.getItem() instanceof SAArmorItem)) {
             return;
         }
@@ -102,12 +113,9 @@ public abstract class FusionShrineRecipeMixin {
             for (int slot = 0; slot < shrine.getContainerSize(); slot++) {
                 ItemStack stack = shrine.getItem(slot);
                 if (!ingredients.get(ingredient).test(stack)) continue;
-                if (ingredient == 0 && stack.getItem() instanceof SAArmorItem) {
-                    return; // upgrade di tier: il pezzo di partenza porta già il suo dike_bonus
-                }
-                if (stack.getItem() instanceof AzureDikeAmuletItem) {
-                    spectral_ascension$dikeBonus = SAArmorSet.amuletBonus(stack);
-                    return;
+                if (ingredient == 0 && stack.getItem() instanceof SAArmorItem) spectral_ascension$frozenDike = SAArmorSet.bonus(stack);
+                if (stack.getItem() instanceof AzureDikeAmuletItem || stack.getItem() instanceof RingOfAerialGraceItem) {
+                    spectral_ascension$accessoryInk = stack.get(SpectrumDataComponentTypes.INK_STORAGE);
                 }
                 break;
             }
@@ -117,12 +125,24 @@ public abstract class FusionShrineRecipeMixin {
     @ModifyArg(method = "craft", index = 2, at = @At(value = "INVOKE",
             target = "Lde/dafuqs/spectrum/recipe/fusion_shrine/FusionShrineRecipe;spawnCraftingResultAndXP(Lnet/minecraft/world/level/Level;Lde/dafuqs/spectrum/blocks/fusion_shrine/FusionShrineBlockEntity;Lnet/minecraft/world/item/ItemStack;I)V"))
     private ItemStack spectral_ascension$fuseBidentSets(Level world, FusionShrineBlockEntity shrine, ItemStack result, int count) {
-        Integer dikeBonus = spectral_ascension$dikeBonus;
-        spectral_ascension$dikeBonus = null;
-        if (dikeBonus != null && result.getItem() instanceof SAArmorItem) {
-            // Amuleto vuoto = minimo già contato: nessun componente (lo stack resta uguale a quello di /give).
-            if (dikeBonus > 0) result.set(SAComponents.DIKE_BONUS.get(), dikeBonus);
-            else result.remove(SAComponents.DIKE_BONUS.get());
+        // Slot di Apotheosis: almeno quelli del tier nuovo (gemme e slot extra arrivano già da copy_components).
+        if (SAEnchantCap.isOurs(result)) SAApotheosis.keepTierSockets(result);
+        if (result.getItem() instanceof SAArmorItem) {
+            Integer frozenDike = spectral_ascension$frozenDike;
+            InkStorageComponent accessoryInk = spectral_ascension$accessoryInk;
+            spectral_ascension$frozenDike = null;
+            spectral_ascension$accessoryInk = null;
+            // La riserva di Ink non passa da un tier all'altro (copy_components la copierebbe): ogni tier ha la sua.
+            result.remove(SpectrumDataComponentTypes.INK_STORAGE);
+            if (frozenDike != null) {
+                // Pezzo vuoto = minimo già contato: nessun componente (lo stack resta uguale a quello di /give).
+                if (frozenDike > 0) result.set(SAComponents.DIKE_BONUS.get(), frozenDike);
+                else result.remove(SAComponents.DIKE_BONUS.get());
+            }
+            // Stivali T6 e T9: partono dall'Ink che aveva l'accessorio fuso.
+            if (accessoryInk != null && result.getItem() instanceof SAInkBootsItem) {
+                result.set(SpectrumDataComponentTypes.INK_STORAGE, accessoryInk);
+            }
             return result;
         }
         ItemEnchantments[] inputs = spectral_ascension$bidentInputs;

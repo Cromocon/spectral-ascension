@@ -325,6 +325,88 @@ public final class SAMaceTests {
     }
 
     /**
+     * Wind Burst sbalza in aria chi colpisce anche con i gambali T9 (Blast Protection XI = resistenza allo sbalzo da
+     * esplosione 100%), come senza gambali: la propria folata ignora la resistenza (MaceWindBurst.ignoringOwnResistance,
+     * ExplodeEffectMixin). Colpisce uno zombie, perché il giocatore finto non è nel mondo e l'esplosione non lo vede.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void mace_wind_burst_lifts_wielder(GameTestHelper helper) {
+        BlockPos bareAt = SAFunctionTests.slot(helper, 0), legsAt = SAFunctionTests.slot(helper, 1);
+        Zombie bare = smasher(helper, bareAt, ItemStack.EMPTY);
+        Zombie legs = smasher(helper, legsAt, enchanted(helper, SAItems.PRISMATIC_LEGGINGS.get()));
+        // un paio di tick: gli attributi degli incantesimi dei gambali si applicano al cambio di equipaggiamento nel tick
+        helper.runAfterDelay(3, () -> {
+            List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+            double resistance = legs.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
+            if (resistance < 1.0) problems.add("i gambali T9 danno resistenza allo sbalzo " + resistance + ", il test non prova niente");
+            double liftBare = smash(helper, bare, bareAt), liftLegs = smash(helper, legs, legsAt);
+            report.add(String.format(java.util.Locale.ROOT, "spinta verso l'alto: senza gambali %.3f, con i gambali T9 %.3f (resistenza %.2f)",
+                    liftBare, liftLegs, resistance));
+            if (!(liftBare > 0.5)) problems.add("senza gambali Wind Burst non sbalza (" + liftBare + ")");
+            if (!(Math.abs(liftLegs - liftBare) < 0.05)) problems.add("con i gambali T9 lo sbalzo è " + liftLegs + " invece di " + liftBare);
+            if (legs.getAttribute(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE).getValue() != resistance)
+                problems.add("la resistenza non è tornata com'era dopo la folata");
+            finish(helper, "Wind Burst sbalza chi colpisce", problems, report);
+        });
+    }
+
+    /**
+     * Wind Charge: chi la lancia viene sbalzato come senza gambali T9 (WindChargeMixin); una Wind Charge di un altro
+     * resta frenata dal Blast Protection. explode è protetto: lo si chiama per riflessione (nomi Mojang a runtime).
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void wind_charge_lifts_owner(GameTestHelper helper) {
+        Zombie bare = smasher(helper, SAFunctionTests.slot(helper, 0), ItemStack.EMPTY);
+        Zombie legs = smasher(helper, SAFunctionTests.slot(helper, 1), enchanted(helper, SAItems.PRISMATIC_LEGGINGS.get()));
+        Zombie other = smasher(helper, SAFunctionTests.slot(helper, 2), enchanted(helper, SAItems.PRISMATIC_LEGGINGS.get()));
+        helper.runAfterDelay(3, () -> {
+            List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+            double liftBare = chargeLift(helper, bare, bare), liftLegs = chargeLift(helper, legs, legs), liftOther = chargeLift(helper, other, bare);
+            report.add(String.format(java.util.Locale.ROOT, "sbalzo: senza gambali %.3f, con i gambali T9 %.3f, carica di un altro con i gambali %.3f",
+                    liftBare, liftLegs, liftOther));
+            if (!(liftBare > 0.1)) problems.add("la Wind Charge non sbalza chi l'ha lanciata (" + liftBare + ")");
+            if (!(Math.abs(liftLegs - liftBare) < 0.01)) problems.add("con i gambali T9 lo sbalzo è " + liftLegs + " invece di " + liftBare);
+            if (!(liftOther < 0.01)) problems.add("la carica di un altro sbalza chi ha i gambali T9 (" + liftOther + ")");
+            finish(helper, "Wind Charge sbalza chi la lancia", problems, report);
+        });
+    }
+
+    /** Wind Charge di {@code owner} che esplode ai piedi di {@code target}: velocità guadagnata dal bersaglio (modulo). */
+    private static double chargeLift(GameTestHelper helper, Zombie target, Zombie owner) {
+        target.setDeltaMovement(Vec3.ZERO);
+        var charge = new net.minecraft.world.entity.projectile.windcharge.WindCharge(helper.getLevel(), target.getX(), target.getY(), target.getZ(), Vec3.ZERO);
+        charge.setOwner(owner);
+        try {
+            var explode = net.minecraft.world.entity.projectile.windcharge.WindCharge.class.getDeclaredMethod("explode", Vec3.class);
+            explode.setAccessible(true);
+            explode.invoke(charge, target.position());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return target.getDeltaMovement().length();
+    }
+
+    private static Zombie smasher(GameTestHelper helper, BlockPos base, ItemStack legs) {
+        Zombie z = dummy(helper, Vec3.atBottomCenterOf(base.above(2)));
+        z.setItemSlot(EquipmentSlot.MAINHAND, enchanted(helper, SAItems.PRISMATIC_MACE.get()));
+        z.setItemSlot(EquipmentSlot.LEGS, legs);
+        z.setNoGravity(true);
+        return z;
+    }
+
+    /** Colpo cadendo (5 blocchi) a uno zombie davanti: velocità verticale guadagnata da chi colpisce. */
+    private static double smash(GameTestHelper helper, Zombie attacker, BlockPos base) {
+        Vec3 at = Vec3.atBottomCenterOf(base.above(2));
+        attacker.moveTo(at.x, at.y, at.z, 0, 0);
+        attacker.setOnGround(false);
+        attacker.fallDistance = 5.0F;
+        attacker.setDeltaMovement(0, -1.0, 0);
+        Zombie target = dummy(helper, Vec3.atBottomCenterOf(base.offset(0, 0, 1)));
+        attacker.doHurtTarget(target);
+        return attacker.getDeltaMovement().y + 1.0;
+    }
+
+    /**
      * Smash attack: la stessa mazza fa più danno colpendo mentre cade (5 blocchi: +16 nella vanilla, più il critico) che
      * da terra; dopo il colpo la caduta è azzerata (niente danno da caduta) e la mazza non si è consumata.
      */

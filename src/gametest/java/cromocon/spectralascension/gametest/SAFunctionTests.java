@@ -149,6 +149,33 @@ public final class SAFunctionTests {
         helper.succeed();
     }
 
+    /** Config colorful_shooting_stars = false: pesi di Spectrum su 8 (12,5 / 12,5 / 12,5 / 25 / 37,5 %), ±1 punto. */
+    @GameTest(template = EMPTY)
+    public static void shooting_star_weights_config_off(GameTestHelper helper) {
+        final int n = 200000;
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(12345L);
+        var V = de.dafuqs.spectrum.blocks.shooting_star.ShootingStar.Variant.class;
+        java.util.EnumMap<de.dafuqs.spectrum.blocks.shooting_star.ShootingStar.Variant, Integer> counts = new java.util.EnumMap<>(V);
+        cromocon.spectralascension.SAConfig.COLORFUL_SHOOTING_STARS.set(false);
+        try {
+            for (int i = 0; i < n; i++) counts.merge(de.dafuqs.spectrum.blocks.shooting_star.ShootingStar.Variant.getWeightedRandomType(random), 1, Integer::sum);
+        } finally {
+            cromocon.spectralascension.SAConfig.COLORFUL_SHOOTING_STARS.set(true);
+        }
+        double[] target = {12.5, 12.5, 12.5, 25.0, 37.5}; // FIERY, PRISTINE, GLISTERING, COLORFUL, GEMSTONE
+        var order = List.of(de.dafuqs.spectrum.blocks.shooting_star.ShootingStar.Variant.FIERY, de.dafuqs.spectrum.blocks.shooting_star.ShootingStar.Variant.PRISTINE,
+                de.dafuqs.spectrum.blocks.shooting_star.ShootingStar.Variant.GLISTERING, de.dafuqs.spectrum.blocks.shooting_star.ShootingStar.Variant.COLORFUL,
+                de.dafuqs.spectrum.blocks.shooting_star.ShootingStar.Variant.GEMSTONE);
+        List<String> problems = new ArrayList<>();
+        for (int i = 0; i < order.size(); i++) {
+            double pct = counts.getOrDefault(order.get(i), 0) * 100.0 / n;
+            SpectralAscension.LOGGER.info("[shooting_star_weights_config_off] {} = {}% (atteso {}%)", order.get(i), pct, target[i]);
+            if (Math.abs(pct - target[i]) > 1.0) problems.add(order.get(i) + " " + pct + "% invece di " + target[i] + "%");
+        }
+        if (!problems.isEmpty()) helper.fail("pesi di Spectrum fuori dal ±1%: " + problems);
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY)
     public static void stats_table(GameTestHelper helper) {
         List<String> problems = new ArrayList<>(), report = new ArrayList<>();

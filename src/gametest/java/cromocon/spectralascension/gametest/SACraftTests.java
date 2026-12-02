@@ -156,7 +156,7 @@ public final class SACraftTests {
             Map.entry("crossbow", new T8Spec(6, 48, 2400, 64f, Map.of("piercing", 8, "quick_charge", 4, "sniping", 1))),
             Map.entry("bident", new T8Spec(8, 64, 2400, 64f, Map.of("impaling", 10))),
             Map.entry("helmet", new T8Spec(5, 32, 2000, 48f, Map.of("projectile_protection", 11))),
-            Map.entry("chestplate", new T8Spec(8, 64, 2000, 48f, Map.of("protection", 8))),
+            Map.entry("chestplate", new T8Spec(8, 64, 2000, 48f, Map.of("protection", 8, "inexorable", 1))),
             Map.entry("leggings", new T8Spec(7, 64, 2000, 48f, Map.of("blast_protection", 9))),
             Map.entry("boots", new T8Spec(4, 32, 2000, 48f, Map.of("fire_protection", 9))));
 
@@ -189,6 +189,41 @@ public final class SACraftTests {
             "workstaff", Map.of("fortune", 6, "efficiency", 7), "hoe", Map.of("fortune", 6),
             "crossbow", Map.of("quick_charge", 3, "piercing", 6), "bident", Map.of("impaling", 8));
 
+    /** Libro incantato con Inexorable I (l'ingrediente della corazza T8). */
+    static ItemStack inexorableBook(GameTestHelper helper) {
+        var reg = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var stored = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        stored.set(reg.getOrThrow(de.dafuqs.spectrum.registries.SpectrumEnchantmentKeys.INEXORABLE), 1);
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+        return book;
+    }
+
+    /**
+     * Ingredienti fusi dopo il T6 (2026-12-02), subito dopo la base: Ashen Circlet nell'elmo T7, libro di Inexorable nella
+     * corazza T8, Ring of Aerial Grace negli stivali T9. Controlla l'ingrediente e lo toglie, così il resto dei controlli
+     * resta quello di prima (base, metalli, polveri).
+     */
+    private static List<de.dafuqs.spectrum.api.recipe.IngredientStack> withoutExtra(GameTestHelper helper, String tierKind,
+            List<de.dafuqs.spectrum.api.recipe.IngredientStack> ing, List<String> problems) {
+        ItemStack want = switch (tierKind) {
+            case "t7/helmet" -> new ItemStack(SpectrumItems.ASHEN_CIRCLET.get());
+            case "t8/chestplate" -> inexorableBook(helper);
+            case "t9/boots" -> new ItemStack(SpectrumItems.RING_OF_AERIAL_GRACE.get());
+            default -> ItemStack.EMPTY;
+        };
+        if (want.isEmpty()) return ing;
+        if (ing.size() < 2 || !ing.get(1).test(want) || ing.get(1).getCount() != 1) {
+            problems.add(tierKind + ": il secondo ingrediente non è 1 " + want);
+            return ing;
+        }
+        if (want.is(Items.ENCHANTED_BOOK) && ing.get(1).test(new ItemStack(Items.ENCHANTED_BOOK)))
+            problems.add(tierKind + ": la ricetta accetta un libro senza Inexorable");
+        List<de.dafuqs.spectrum.api.recipe.IngredientStack> out = new ArrayList<>(ing);
+        out.remove(1);
+        return out;
+    }
+
     private static Map<String, Integer> enchMap(ItemStack stack) {
         Map<String, Integer> out = new HashMap<>();
         stack.getEnchantments().entrySet().forEach(e -> out.put(e.getKey().unwrapKey().orElseThrow().location().getPath(), e.getIntValue()));
@@ -212,7 +247,7 @@ public final class SACraftTests {
                 continue;
             }
             T7Spec spec = T7_SPEC.get(kind);
-            var ing = r.getIngredientStacks();
+            var ing = withoutExtra(helper, "t7/" + kind, r.getIngredientStacks(), problems);
             if (ing.size() != 3) {
                 problems.add(id + ": " + ing.size() + " ingredienti invece di 3");
                 continue;
@@ -265,7 +300,7 @@ public final class SACraftTests {
                 continue;
             }
             T8Spec spec = T8_SPEC.get(kind);
-            var ing = r.getIngredientStacks();
+            var ing = withoutExtra(helper, "t8/" + kind, r.getIngredientStacks(), problems);
             if (ing.size() != 3) {
                 problems.add(id + ": " + ing.size() + " ingredienti invece di 3");
                 continue;
@@ -314,7 +349,7 @@ public final class SACraftTests {
                 continue;
             }
             T9Spec spec = T9_SPEC.get(kind);
-            var ing = r.getIngredientStacks();
+            var ing = withoutExtra(helper, "t9/" + kind, r.getIngredientStacks(), problems);
             // La Colorful Shooting Star si impila a 1: ogni stella ha il suo slot (count 1), poi la Stardust.
             int expectedSize = 5 + spec.stars();
             if (ing.size() != expectedSize) {
@@ -522,7 +557,6 @@ public final class SACraftTests {
                 new Gem(SABlocks.MIDNIGHT_CHIP_BLOCK.get(), SpectrumItems.MIDNIGHT_CHIP.get(), "spectrum:midgame/collect_midnight_chip", de.dafuqs.spectrum.api.ink.color.InkColors.GRAY),
                 new Gem(SABlocks.STRATINE_GEM_BLOCK.get(), SpectrumItems.STRATINE_GEM.get(), "spectrum:hidden/collect_stratine_gem", de.dafuqs.spectrum.api.ink.color.InkColors.RED),
                 new Gem(SABlocks.PALTAERIA_GEM_BLOCK.get(), SpectrumItems.PALTAERIA_GEM.get(), "spectrum:hidden/collect_paltaeria_gem", de.dafuqs.spectrum.api.ink.color.InkColors.LIGHT_BLUE));
-        var bismuth = SpectrumBlocks.BISMUTH_BLOCK.get().defaultBlockState();
         var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         int row = 0;
         for (Gem g : gems) {
@@ -530,9 +564,14 @@ public final class SACraftTests {
             String name = id(item);
             var state = g.block().defaultBlockState();
             if (!(item instanceof net.minecraft.world.item.BlockItem)) problems.add(name + ": nessun BlockItem");
-            if (state.getDestroySpeed(level, BlockPos.ZERO) != bismuth.getDestroySpeed(level, BlockPos.ZERO)
-                    || !state.requiresCorrectToolForDrops() || state.getSoundType() != bismuth.getSoundType())
-                problems.add(name + ": proprietà diverse dal bismuth_block");
+            // Midnight Chip come il bismuth_block; Stratine/Paltaeria come i floatblock di Spectrum (utente 2026-12-02)
+            var model = g.block() == SABlocks.STRATINE_GEM_BLOCK.get() ? SpectrumBlocks.STRATINE_FLOATBLOCK.get()
+                    : g.block() == SABlocks.PALTAERIA_GEM_BLOCK.get() ? SpectrumBlocks.PALTAERIA_FLOATBLOCK.get() : SpectrumBlocks.BISMUTH_BLOCK.get();
+            var ref = model.defaultBlockState();
+            if (state.getDestroySpeed(level, BlockPos.ZERO) != ref.getDestroySpeed(level, BlockPos.ZERO)
+                    || g.block().getExplosionResistance() != model.getExplosionResistance()
+                    || !state.requiresCorrectToolForDrops() || state.getSoundType() != ref.getSoundType())
+                problems.add(name + ": proprietà diverse da " + id(model.asItem()));
             if (!state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE)) problems.add(name + ": non è in mineable/pickaxe");
             if (!new ItemStack(net.minecraft.world.item.Items.WOODEN_PICKAXE).isCorrectToolForDrops(state)) problems.add(name + ": il piccone di legno non basta");
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -585,10 +624,10 @@ public final class SACraftTests {
     }
 
     /**
-     * Potenziamento a Ink dello Shieldgrasp Amulet ereditato dagli stivali (2026-11-27). Craft veri alla Fusion Shrine
-     * degli stivali T6 con un amuleto pieno (12 Dike → bonus 10), con 800 Ink (4 → bonus 2) e vuoto (bonus 0, nessun
-     * componente): la Shrine accetta l'amuleto con Ink. Gli stivali T6 col bonus 10 → T7 (copy_components): il bonus
-     * resta. Dike del set = (4 + 6 + 8 + 2 + bonus) × 2, letto dagli stivali indossati; cambiare stivali lo aggiorna.
+     * Potenziamento a Ink dello Shieldgrasp Amulet ereditato dagli stivali (2026-11-27, 2026-12-02). Craft veri alla Fusion
+     * Shrine degli stivali T6 con un amuleto pieno (12 Dike → bonus 10), con 800 Ink (4 → bonus 2) e vuoto (bonus 0): gli
+     * stivali partono con l'Ink dell'amuleto. Gli stivali T6 col bonus 10 → T7: il bonus si congela in dike_bonus e l'Ink
+     * non passa. Dike del set = (4 + 6 + 8 + 2 + bonus) × 2, letto dagli stivali indossati; cambiare stivali lo aggiorna.
      * Tooltip: Dike reale del set e riga del potenziamento sugli stivali.
      */
     @GameTest(template = EMPTY, timeoutTicks = 200)
@@ -609,17 +648,21 @@ public final class SACraftTests {
             ItemStack out = fusionCraft(helper, t6, ItemStack.EMPTY, SAFunctionTests.slot(helper, row++), problems, "trichromatic_boots (" + c.name() + ")",
                     s -> s.is(SpectrumItems.SHIELDGRASP_AMULET.get()) ? amulet.copy() : s);
             if (out.isEmpty()) continue;
-            Integer got = out.get(bonusType);
-            if (c.bonus() == 0 ? got != null : (got == null || got != c.bonus()))
-                problems.add(c.name() + " (" + amuletDike + " Dike): stivali con dike_bonus " + got + " invece di " + (c.bonus() == 0 ? "assente" : c.bonus()));
+            // Dal 2026-12-02 gli stivali T6 tengono l'Ink dell'amuleto (SAInkBootsItem): il bonus si calcola da quella.
+            int got = cromocon.spectralascension.item.SAArmorSet.bonus(out);
+            long ink = ((cromocon.spectralascension.item.SAInkBootsItem) out.getItem()).ink(out);
+            if (got != c.bonus()) problems.add(c.name() + " (" + amuletDike + " Dike): stivali con bonus " + got + " invece di " + c.bonus());
+            if (ink != c.ink()) problems.add(c.name() + ": stivali con " + ink + " Ink invece di " + c.ink());
+            if (out.has(bonusType)) problems.add(c.name() + ": stivali T6 con dike_bonus (deve contare solo l'Ink)");
             boots.put(c.bonus(), out);
-            report.add(c.name() + ": amuleto " + amuletDike + " Dike → stivali T6 dike_bonus " + got);
+            report.add(c.name() + ": amuleto " + amuletDike + " Dike → stivali T6 con " + ink + " Ink, bonus " + got);
         }
-        // T6 → T7: il bonus passa con copy_components.
+        // T6 → T7: il bonus si congela in dike_bonus, la riserva di Ink non passa.
         ItemStack t7Boots = boots.containsKey(10) ? fusionCraft(helper, t7, boots.get(10), SAFunctionTests.slot(helper, row++), problems, "umbral_boots (bonus 10)") : ItemStack.EMPTY;
         int t7Bonus = t7Boots.getOrDefault(bonusType, 0);
         if (t7Bonus != 10) problems.add("stivali T7 da T6 con bonus 10: dike_bonus " + t7Bonus);
-        report.add("stivali T6 bonus 10 → T7 dike_bonus " + t7Bonus);
+        if (t7Boots.has(de.dafuqs.spectrum.registries.SpectrumDataComponentTypes.INK_STORAGE)) problems.add("stivali T7 con la riserva di Ink dei T6");
+        report.add("stivali T6 bonus 10 → T7 dike_bonus " + t7Bonus + ", senza Ink");
 
         // Dike del set per giocatore, dagli stivali indossati.
         ServerPlayer player = mockPlayer(helper);

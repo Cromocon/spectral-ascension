@@ -1,5 +1,6 @@
 package cromocon.spectralascension.mixin;
 
+import cromocon.spectralascension.SAConfig;
 import de.dafuqs.spectrum.blocks.shooting_star.ShootingStar;
 import net.minecraft.util.RandomSource;
 import org.spongepowered.asm.mixin.Mixin;
@@ -9,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Tipi di shooting star di Spectrum: con i pesi vanilla (su 8) Colorful uscirebbe il 25%. Qui i pesi sono su 20:
- * Fiery 10%, Pristine 10%, Glistering 10%, Colorful 35%, Gemstone 35%.
+ * Fiery 10%, Pristine 10%, Glistering 10%, Colorful 35%, Gemstone 35%. Spento da SAConfig.COLORFUL_SHOOTING_STARS.
  */
 @Mixin(ShootingStar.Variant.class)
 public abstract class ShootingStarVariantMixin {
@@ -19,6 +20,7 @@ public abstract class ShootingStarVariantMixin {
 
     @Inject(method = "getWeightedRandomType", at = @At("HEAD"), cancellable = true)
     private static void spectral_ascension$weightedType(RandomSource random, CallbackInfoReturnable<ShootingStar.Variant> cir) {
+        if (!SAConfig.COLORFUL_SHOOTING_STARS.get()) return; // pesi di Spectrum
         int r = random.nextInt(WEIGHT_TOTAL);
         ShootingStar.Variant result;
         if ((r -= WEIGHT_FIERY) < 0) result = ShootingStar.Variant.FIERY;

@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.0
+
+### Changes
+- **Configuration:** a new file, `config/spectral_ascension-common.toml`, lets pack makers turn off the ores in the Mining Dimension, the higher odds of Colorful shooting stars and the workstaff integration with FTB Ultimine, and choose when the alloy recipes are added (`AUTO`, `ALWAYS` or `NEVER`). The defaults keep the behavior of 1.0.0.
+- **Trichromatic boots:** they keep the Blue Ink of the Shieldgrasp Amulet fused into them, and you can top them up in a Color Picker like the amulet itself: the more Ink, the stronger the Azure Dike of the set. When you upgrade them to Umbral, the Dike they reached stays as it is and they can no longer be charged. Boots crafted before this version keep their Dike.
+- **Umbral helmet:** its recipe now also takes an Ashen Circlet. A full set of Umbral armor or better makes you immune to fire and lava (you never catch fire), and gives the Ashen Circlet's lava speed and lava vision, with no cooldown.
+- **Argent chestplate:** its recipe now also takes an enchanted book of Inexorable, and the chestplate comes with Inexorable I, which it keeps when upgraded to Prismatic.
+- **Prismatic boots:** their recipe now also takes a Ring of Aerial Grace. A full Prismatic set lets you fly like in creative mode, using White Ink while flying (from an Ink container in your hands, trinket slots or inventory). The boots keep the White Ink of the ring you fuse into them, and you can top them up in a Color Picker like the ring itself. The more Ink they hold, the less flying costs (levels 0 to 6, like the ring): 228 per second when empty (a full Pigment Palette lasts about 30 minutes), then 205, 185, 150, 125 and 90 for levels 1 to 5 (about 75 minutes with a full Palette at level 5), and no Ink at all when full. Without Ink, or when you take off a piece, the flight stops and you float down slowly instead of falling.
+- **Azure Dike bar:** above the first row of the Azure Dike bar, extra Dike is now shown as half-size drops, two rows in the height of one, instead of Spectrum's small counters. It flashes when hit like the first row. Turn it off with `compact_azure_dike_hud` in `config/spectral_ascension-client.toml` to get Spectrum's original bar back.
+- **Apotheosis:** when Apotheosis is installed, our gear has gem sockets: 1 on Trichromatic and Umbral, 2 on Argent and Prismatic. Upgrading to the next tier keeps the socketed gems and any sockets added with a Sigil of Socketing.
+
+### Fixes
+- **Wind Burst:** our leggings (Blast Protection VII and up) no longer stop Wind Burst from launching you into the air. Your own Wind Burst and your own Wind Charges now ignore your resistance to explosion knockback; explosions from others (creepers, TNT) are unchanged.
+- **JEI:** crafting table recipes that need an advancement (from Spectrum and from this mod, like the compact blocks of Stratine, Paltaeria and Midnight Chips) now show up in JEI. Until you have the advancement, the recipe page says you have not discovered it yet, like Spectrum's other recipes. The Hoverblock, which has no recipe, gets an information page.
+- **Names:** the Block of Stratine and the Block of Paltaeria are now called Block of Stratine Gems and Block of Paltaeria Gems, so they don't look like blocks of fragments.
+- **Blocks of Stratine and Paltaeria Gems:** they now behave like Spectrum's floatblocks: the Stratine one falls and the Paltaeria one floats up, carrying them makes you heavier or lighter, and when the two collide they make a Hoverblock.
+
+### Requirements
+Minecraft 1.21.1, NeoForge 21.1.265 or newer, Spectrum 1.13.0 and Revelationary 1.5.2 (not part of ATM10), Allthemodium 3.2.1 or newer, Curios 9.5.1 or newer (already required by Spectrum and part of ATM10). Install on both client and server. Optional: Overloaded Armor Bar (part of ATM10) shows the armor points past a full bar, and SpectrumJEI shows Spectrum's recipes in JEI.
+
 ## 1.0.0
 
 Port to Spectrum 1.13.

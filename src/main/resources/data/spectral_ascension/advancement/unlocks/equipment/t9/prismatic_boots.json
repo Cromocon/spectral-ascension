@@ -49,6 +49,31 @@
           }
         ]
       }
+    },
+    "unlocked_ring_of_aerial_grace": {
+      "trigger": "revelationary:advancement_gotten",
+      "conditions": {
+        "advancement_identifier": "spectrum:unlocks/trinkets/ring_of_aerial_grace"
+      }
+    },
+    "tick_unlocked_ring_of_aerial_grace": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "spectrum:unlocks/trinkets/ring_of_aerial_grace": true
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -59,6 +84,10 @@
     [
       "unlocked_argent_boots",
       "tick_unlocked_argent_boots"
+    ],
+    [
+      "unlocked_ring_of_aerial_grace",
+      "tick_unlocked_ring_of_aerial_grace"
     ]
   ]
 }

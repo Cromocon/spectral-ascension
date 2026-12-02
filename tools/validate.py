@@ -620,6 +620,8 @@ for _name in sorted(os.listdir(os.path.join(RES, f"data/{MOD}/worldgen/placed_fe
         err(f"mining_dim/{_ore}: features non punta alla placed feature omonima")
     if {"type": "neoforge:mod_loaded", "modid": "allthemodium"} not in _bm.get("neoforge:conditions", []):
         err(f"mining_dim/{_ore}: manca la condizione mod_loaded allthemodium")
+    if {"type": f"{MOD}:mining_dimension_ores"} not in _bm.get("neoforge:conditions", []):
+        err(f"mining_dim/{_ore}: manca la condizione {MOD}:mining_dimension_ores (config)")
 
 # ---------- Lingue allineate ----------
 

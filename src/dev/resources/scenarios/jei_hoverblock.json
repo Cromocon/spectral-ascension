@@ -1,0 +1,12 @@
+{
+ "description": "JEI: pagina informativa dell'Hoverblock e nomi dei blocchi di gemme",
+ "stop_on_fail": false,
+ "steps": [
+  {"action": "command", "expect": "any", "commands": ["gamemode creative", "clear @s", "give @s spectral_ascension:stratine_gem_block", "give @s spectral_ascension:paltaeria_gem_block"]},
+  {"action": "wait", "ticks": 40},
+  {"action": "jei_recipes", "item": "spectrum:hover_block"},
+  {"action": "open_screen", "screen": "jei_r", "item": "spectrum:hover_block", "wait": 20},
+  {"action": "screenshot", "name": "hoverblock_info"},
+  {"action": "close_screen"}
+ ]
+}

@@ -32,7 +32,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 
@@ -49,6 +51,12 @@ import java.util.Map;
 @EventBusSubscriber(modid = SpectralAscension.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class SAClient {
     private SAClient() {
+    }
+
+    /** LOWEST: dopo la registrazione dello strato di Spectrum, che dobbiamo trovare per sostituirlo. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.wrapLayer(de.dafuqs.spectrum.render.HudRenderers.AZURE_DIKE_OVERLAY_ID, AzureDikeHud::new);
     }
 
     /**

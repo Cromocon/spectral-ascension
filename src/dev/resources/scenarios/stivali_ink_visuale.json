@@ -1,0 +1,190 @@
+// Visuale in prima persona con HUD, set completo T6/T9 e stivali con Ink 0 o pieno (2026-12-02)
+{
+ "description": "Visuale stivali Ink T6/T9",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=armor_stand]",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "item replace entity @s armor.head with spectral_ascension:trichromatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:trichromatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:trichromatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 1200
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "look",
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "t6_dike_0_visuale"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=armor_stand]",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "item replace entity @s armor.head with spectral_ascension:trichromatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:trichromatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:trichromatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:blue\":3276800L}}]",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 1200
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "look",
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "t6_dike_max_visuale"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=armor_stand]",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "item replace entity @s armor.head with spectral_ascension:prismatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots",
+    "item replace entity @s inventory.10 with spectrum:pigment_palette[spectrum:ink_storage={max_energy_total:0L,max_per_color:100000L,stored_energy:{\"spectrum:white\":20000L}}]",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 1200
+  },
+  {
+   "action": "command",
+   "command": "tp @s 420.5 -52 300.5 0 0"
+  },
+  {
+   "action": "fly"
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "look",
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "t9_aerial_0_visuale"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=armor_stand]",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "item replace entity @s armor.head with spectral_ascension:prismatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:white\":3276800L}}]",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 1200
+  },
+  {
+   "action": "command",
+   "command": "tp @s 420.5 -52 300.5 0 0"
+  },
+  {
+   "action": "fly"
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "look",
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "t9_aerial_max_visuale"
+  },
+  {
+   "action": "command",
+   "command": "gamemode creative"
+  }
+ ]
+}

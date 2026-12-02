@@ -265,12 +265,10 @@ OBJECTS = [
      "en": "Boots", "it": "Stivali",
      "guide_en": "A Shieldgrasp Amulet and an Azuresque Dike Core went into these. Fire and lava hardly frighten "
                  "me anymore.\\\nTogether with the rest of the armor, the trinkets inside seem to work again.\\\n"
-                 "The improvements I had made to the Shieldgrasp Amulet seem to be kept, but after this I can no "
-                 "longer improve them.",
+                 "The Shieldgrasp Amulet's Ink stayed in the boots, and for now I can keep filling them up.",
      "guide_it": "Qui dentro sono finiti uno Shieldgrasp Amulet e un Azuresque Dike Core. Fuoco e lava non mi fanno "
                  "quasi più paura.\\\nSembra che insieme al resto dell'armatura riprendano a funzionare.\\\n"
-                 "Sembra che i miglioramenti che avevo fatto allo Shieldgrasp Amulet siano mantenuti, ma dopo perdo "
-                 "la possibilità di potenziarli."},
+                 "L'Ink dello Shieldgrasp Amulet è rimasto negli stivali, e posso continuare a riempirli per ora."},
 ]
 
 # Incantesimo principale di ogni oggetto (2026-11-27, regola utente): T6 tetto ATM10 - 2, T7 tetto - 1, T8 tetto, T9 tetto + 2
@@ -317,7 +315,8 @@ T8_SPEC = {
     "crossbow": (6, 48, {"minecraft:piercing": 8, "minecraft:quick_charge": 4, "spectrum:sniping": 1}),
     "bident": (8, 64, {"minecraft:impaling": 10}),
     "helmet": (5, 32, {"minecraft:projectile_protection": 11}),
-    "chestplate": (8, 64, {"minecraft:protection": 8}),
+    # Corazza: + Inexorable I di Spectrum, dal libro fuso nella ricetta (T8_EXTRAS, 2026-12-02).
+    "chestplate": (8, 64, {"minecraft:protection": 8, "spectrum:inexorable": 1}),
     "leggings": (7, 64, {"minecraft:blast_protection": 9}),
     "boots": (4, 32, {"minecraft:fire_protection": 9}),
 }
@@ -401,8 +400,10 @@ T7_GUIDE = {
                "Si chiudono senza un suono, e il taglio è già fatto."),
     "mace": ("It falls from the sky like a shadow, and the gust that follows carries me even higher.",
              "Cade dal cielo come un'ombra, e la folata che segue mi porta ancora più in alto."),
-    "helmet": ("Arrows and projectiles slide off it like rain off onyx.",
-               "Frecce e proiettili ci scivolano sopra come pioggia sull'onice."),
+    "helmet": ("Arrows and projectiles slide off it like rain off onyx. I also set an Ashen Circlet into it: together "
+               "with the rest of the armor, the flames seem to leave me alone.",
+               "Frecce e proiettili ci scivolano sopra come pioggia sull'onice. Ci ho incastonato anche un Ashen Circlet: "
+               "insieme al resto dell'armatura, le fiamme sembrano lasciarmi in pace."),
     "chestplate": ("Heavier than it looks, sturdier than before, and the cape still flows from its shoulders.",
                    "Più pesante di quanto sembri, più robusta di prima, e dalle spalle scende ancora il mantello."),
     "leggings": ("The blast of an explosion barely reaches me now.",
@@ -412,13 +413,32 @@ T7_GUIDE = {
 }
 
 
+# Accessori/libri fusi dopo il T6 (decisioni utente 2026-12-02), subito dopo la base; "locks" = sblocchi di Spectrum in più.
+# Effetti nel codice (SAArmorPowers): Ashen Circlet → set T7+ immune a fuoco e lava; Ring of Aerial Grace → volo del set T9.
+# Il libro di Inexorable è un ingrediente con predicato, come il libro di Resonance in
+# jar:data/spectrum/recipe/fusion_shrine/malachite/glass_crest_workstaff.json.
+INEXORABLE_BOOK = {"item": "minecraft:enchanted_book",
+                   "predicates": {"minecraft:stored_enchantments": [{"enchantments": "spectrum:inexorable", "levels": {"min": 1}}]},
+                   "preview_components": {"minecraft:stored_enchantments": {"levels": {"spectrum:inexorable": 1}}}}
+T7_EXTRAS = {"helmet": (["spectrum:ashen_circlet"], [])}
+T8_EXTRAS = {"chestplate": ([INEXORABLE_BOOK], [("unlocked_inexorable", "spectrum:unlocks/enchantments/inexorable")])}
+# T9: negli stivali, gli unici pezzi con uno slot libero (elmo e stivali hanno 6 ingredienti, corazza e gambali 7).
+T9_EXTRAS = {"boots": (["spectrum:ring_of_aerial_grace"], [])}
+
+
+def _with_extras(row, extras):
+    if row["kind"] in extras:
+        row["fusion_extras"], row["extra_locks"] = extras[row["kind"]]
+    return row
+
+
 def _t7_row(t6):
     row = {"tier": "t7", "kind": t6["kind"], "base": f"spectral_ascension:{TIERS['t6']['prefix']}_{t6['kind']}",
            "enchantments": dict(T7_SPEC[t6["kind"]][2]), "en": t6["en"], "it": t6["it"],
            "guide_en": T7_GUIDE[t6["kind"]][0], "guide_it": T7_GUIDE[t6["kind"]][1],
            "machine": "fusion", "copy_components": True, "vibranium": T7_SPEC[t6["kind"]][0],
            "onyx": T7_SPEC[t6["kind"]][1]}
-    return row
+    return _with_extras(row, T7_EXTRAS)
 
 
 OBJECTS += [_t7_row(o) for o in list(OBJECTS) if o["tier"] == "t6"]
@@ -455,8 +475,10 @@ T8_GUIDE = {
              "Un lampo pallido dall'alto, e il vento mi rilancia su verso la luna."),
     "helmet": ("Arrows and projectiles glance off it like light off Moonstone.",
                "Frecce e proiettili ci rimbalzano sopra come la luce sulla moonstone."),
-    "chestplate": ("Lighter than it looks and tougher than before; the cape still flows from its shoulders.",
-                   "Più leggera di quanto sembri e più resistente di prima; dalle spalle scende ancora il mantello."),
+    "chestplate": ("Lighter than it looks and tougher than before; the cape still flows from its shoulders. With a book "
+                   "of Inexorable melted into it, nothing manages to slow my steps anymore.",
+                   "Più leggera di quanto sembri e più resistente di prima; dalle spalle scende ancora il mantello. Con un "
+                   "libro di Inexorable fuso dentro, niente riesce più a rallentare i miei passi."),
     "leggings": ("An explosion right beside me now sounds like distant thunder.",
                  "Un'esplosione accanto a me ora sembra un tuono lontano."),
     "boots": ("I walk through fire as if it were moonlight.",
@@ -470,7 +492,7 @@ def _t8_row(t7):
            "guide_en": T8_GUIDE[t7["kind"]][0], "guide_it": T8_GUIDE[t7["kind"]][1],
            "machine": "fusion", "copy_components": True, "unobtainium": T8_SPEC[t7["kind"]][0],
            "moonstone": T8_SPEC[t7["kind"]][1]}
-    return row
+    return _with_extras(row, T8_EXTRAS)
 
 
 OBJECTS += [_t8_row(o) for o in list(OBJECTS) if o["tier"] == "t7"]
@@ -520,8 +542,12 @@ T9_GUIDE = {
                    "Più leggera di quanto sembri e più resistente di prima, questi materiali fanno miracoli."),
     "leggings": ("My leggings now keep me from even realizing the danger of an explosion.",
                  "I miei gambali ora non mi fanno neanche realizzare il pericolo di un'esplosione."),
-    "boots": ("Fire and lava? You mean rain and water — this improvement makes me ignore them as if they were nothing.",
-              "Fuoco e lava? Volevi dire pioggia e acqua, questo miglioramento me li fa ignorare come fossero nulla."),
+    "boots": ("Fire and lava? You mean rain and water — this improvement makes me ignore them as if they were nothing. "
+              "A Ring of Aerial Grace went into them too: together with the rest of the armor, my feet no longer need "
+              "the ground.",
+              "Fuoco e lava? Volevi dire pioggia e acqua, questo miglioramento me li fa ignorare come fossero nulla. "
+              "Ci è finito dentro anche un Ring of Aerial Grace: insieme al resto dell'armatura, i miei piedi non hanno "
+              "più bisogno della terra."),
 }
 
 
@@ -532,7 +558,7 @@ def _t9_row(t8):
            "guide_en": T9_GUIDE[t8["kind"]][0], "guide_it": T9_GUIDE[t8["kind"]][1],
            "machine": "fusion", "copy_components": True, "stars": T9_SPEC[t8["kind"]][0],
            "stardust": T9_SPEC[t8["kind"]][1]}
-    return row
+    return _with_extras(row, T9_EXTRAS)
 
 
 OBJECTS += [_t9_row(o) for o in list(OBJECTS) if o["tier"] == "t8"]
@@ -551,6 +577,8 @@ EXTRA_UNLOCKS = {
     "spectrum:shieldgrasp_amulet": "spectrum:unlocks/trinkets/shieldgrasp_amulet",
     "spectrum:azure_dike_belt": "spectrum:unlocks/trinkets/azure_dike_belt",
     "spectrum:azuresque_dike_core": "spectrum:unlocks/trinkets/azuresque_dike_core",
+    "spectrum:ashen_circlet": "spectrum:unlocks/trinkets/ashen_circlet",
+    "spectrum:ring_of_aerial_grace": "spectrum:unlocks/trinkets/ring_of_aerial_grace",
     # Tutte le ricette Fusion Shrine bedrock di Spectrum (attrezzi e armatura) richiedono questo advancement
     # (verificato in jar:data/spectrum/recipe/fusion_shrine/bedrock/*.json).
     **{f"spectrum:bedrock_{kind}": "spectrum:unlocks/equipment/bedrock_tools"
@@ -573,7 +601,7 @@ EXTRA_UNLOCKS = {
 IT_GENDER = {"workstaff": "f", "ultra_greatsword": "m", "crossbow": "f", "bident": "m", "axe": "f", "shovel": "f", "hoe": "f", "sword": "f", "bow": "m", "fishing_rod": "f",
              "shears": "fp", "mace": "f", "helmet": "m", "chestplate": "f", "leggings": "mp", "boots": "mp"}
 ARMOR_KINDS = ("helmet", "chestplate", "leggings", "boots")
-# Pagina di testo dopo i pezzi d'armatura: solo per i tier che la possiedono (T6 e T9).
+# Pagina di testo dopo i pezzi d'armatura: solo per i tier che la possiedono (T6, T7 dal 2026-12-02, e T9).
 ARMOR_SET_PAGES = {
     "t6": {
         "title_en": "The Full Set", "title_it": "Il set completo",
@@ -587,15 +615,32 @@ ARMOR_SET_PAGES = {
                    "degli accessori: il loro potere vive già nell'armatura. Gli altri accessori Dike, come i miei guanti "
                    "di nettare, aggiungono ancora il loro.",
     },
+    "t7": {
+        "title_en": "The Full Set", "title_it": "Il set completo",
+        "text_en": "The **Azure Dike** of the trinkets I fused into the first armor is still with me.\\\n\\\n"
+                   "The Ashen Circlet in the helmet has woken up too: wearing all four pieces, fire and lava no longer "
+                   "hurt me, I never catch fire, and in lava I move and see better. It seems to stay with every armor "
+                   "I make from this one.",
+        "text_it": "L'**Azure Dike** degli accessori che ho fuso nella prima armatura è ancora con me.\\\n\\\n"
+                   "Si è risvegliato anche l'Ashen Circlet dell'elmo: con tutti e quattro i pezzi addosso fuoco e lava "
+                   "non mi fanno più male, non prendo mai fuoco, e nella lava mi muovo e vedo meglio. Sembra restare in "
+                   "ogni armatura che ne ricaverò.",
+    },
     "t9": {
         "title_en": "The Full Set", "title_it": "Il set completo",
         "text_en": "Wearing all four pieces seems to keep the **Azure Dike** properties I used in the original creation.\\\n\\\n"
                    "However, once the full set is on, the Dike trinkets I fused into it seem to stop working; the others "
-                   "still add their Dike.",
+                   "still add their Dike.\\\n\\\n"
+                   "The Ring of Aerial Grace in the boots lets me fly as I please, but flying drinks the White Ink I "
+                   "carry with me; the more Ink I poured into the boots, the less it drinks, and once they would take no "
+                   "more, it stopped drinking altogether. When the Ink runs dry, I drift slowly back to the ground.",
         "text_it": "Indossare tutti e quattro i pezzi sembra che continui a mantenere le proprietà dell'**Azure Dike** che ho "
                    "usato nella creazione iniziale.\\\n\\\n"
                    "Tuttavia sembra che una volta indossati gli accessori di Dike che ci ho fuso non facciano più il loro "
-                   "effetto; gli altri aggiungono ancora il loro Dike.",
+                   "effetto; gli altri aggiungono ancora il loro Dike.\\\n\\\n"
+                   "Il Ring of Aerial Grace negli stivali mi lascia volare come voglio, ma il volo beve l'Ink bianco "
+                   "che porto con me; più Ink ho riversato negli stivali, meno ne beve, e quando non ne hanno accettato "
+                   "più ha smesso di berne del tutto. Quando l'Ink finisce, scendo piano piano a terra.",
     },
 }
 
@@ -1005,9 +1050,9 @@ COMPACT_BLOCKS = [
     {"id": "midnight_chip_block", "gem": "spectrum:midnight_chip", "unlock": "spectrum:midgame/collect_midnight_chip",
      "ink": "spectrum:gray", "name_en": "Block of Midnight Chip", "name_it": "Blocco di Midnight Chip"},
     {"id": "stratine_gem_block", "gem": "spectrum:stratine_gem", "unlock": "spectrum:hidden/collect_stratine_gem",
-     "ink": "spectrum:red", "name_en": "Block of Stratine", "name_it": "Blocco di Stratine"},
+     "ink": "spectrum:red", "name_en": "Block of Stratine Gems", "name_it": "Blocco di gemme di Stratine"},
     {"id": "paltaeria_gem_block", "gem": "spectrum:paltaeria_gem", "unlock": "spectrum:hidden/collect_paltaeria_gem",
-     "ink": "spectrum:light_blue", "name_en": "Block of Paltaeria", "name_it": "Blocco di Paltaeria"},
+     "ink": "spectrum:light_blue", "name_en": "Block of Paltaeria Gems", "name_it": "Blocco di gemme di Paltaeria"},
 ]
 
 
@@ -1161,9 +1206,9 @@ def object_locks(obj):
     oggetto di Spectrum (o del tier precedente) usato come base o fusion_extra. Li usa anche lo scenario sblocchi."""
     locks = [(f"unlocked_{obj['tier']}", gate(obj['tier']))]
     for extra in [obj["base"]] + obj.get("fusion_extras", []):
-        if extra in EXTRA_UNLOCKS:
+        if isinstance(extra, str) and extra in EXTRA_UNLOCKS:
             locks.append(("unlocked_" + extra.partition(":")[2], EXTRA_UNLOCKS[extra]))
-    return locks
+    return locks + obj.get("extra_locks", [])
 
 
 def gen_rest(obj, lang):
@@ -1653,7 +1698,8 @@ def gen_mining_dim_ores():
         write_json(f"data/{MOD}/worldgen/placed_feature/mining_dim/{ore}.json",
                    {"feature": f"spectrum:{ore}", "placement": placement})
         write_json(f"data/{MOD}/neoforge/biome_modifier/mining_dim/{ore}.json", {
-            "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "allthemodium"}],
+            "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "allthemodium"},
+                                    {"type": f"{MOD}:mining_dimension_ores"}],  # SAConfig
             "type": "neoforge:add_features",
             "biomes": MINING_DIM_BIOME,
             "features": f"{MOD}:mining_dim/{ore}",
@@ -1815,12 +1861,19 @@ def main():
     # Stivali con lo Shieldgrasp Amulet potenziato a Ink (SAArmorSet, componente dike_bonus): %s = Dike in più del set.
     lang["en_us"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Infused Shieldgrasp Amulet: %s Azure Dike"
     lang["it_it"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Shieldgrasp Amulet infuso: %s Azure Dike"
+    # Effetti degli accessori fusi dopo il T6 (SAArmorPowers): Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
+    lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Full set (Umbral or better): immune to fire and lava"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set completo (umbrale o superiore): immune a fuoco e lava"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Full Prismatic set: flight, uses %s White Ink per second"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.flight"] = "Set prismatico completo: volo, consuma %s Ink bianco al secondo"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.flight_free"] = "Full Prismatic set: flight, no Ink needed"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.flight_free"] = "Set prismatico completo: volo senza Ink"
     for code in ("en_us", "it_it"):  # tooltip rimosso (protezione a Ink dell'armatura eliminata)
         lang[code].pop(f"item.{MOD}.armor.tooltip.ink_protection", None)
     lang["en_us"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
-        "With the full set, trinkets fused into it stop working; other Dike trinkets still add"
+        "With the full set, Dike trinkets fused into it stop working; other Dike trinkets still add"
     lang["it_it"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
-        "Con il set completo, gli accessori fusi nell'armatura non funzionano; gli altri accessori Dike si sommano"
+        "Con il set completo, gli accessori Dike fusi nell'armatura non funzionano; gli altri accessori Dike si sommano"
     # Bident (SABident): modalità nel tooltip e nel messaggio sopra la hotbar; "stored" = set dell'altra modalità,
     # "inactive" = incantesimi del set attivo che non si sono potuti applicare (BidentEnchantments). Le righe descrittive delle modalità
     # sono quelle dei bident glass crest di Spectrum (item.spectrum.*_glass_crest_bident.tooltip*).

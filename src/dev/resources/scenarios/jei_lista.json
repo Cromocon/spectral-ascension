@@ -1,0 +1,14 @@
+// Solo sviluppo. Lista ingredienti di JEI filtrata con @spectral @ascension (tools/run_auto.sh --jei --scenario jei_lista).
+// Con «give @s spectrum:artists_palette» nell'inventario la lista si rompe (bug di Spectrum 1.13.0: NPE in TotalCappedElementalMixingInkStorage.getEnergy, JEI disegna ERR/OR e lascia buchi).
+{
+  "description": "JEI: lista ingredienti filtrata sulla mod, schermata dell'inventario",
+  "steps": [
+    {"action": "command", "expect": "any", "commands": ["gamemode survival", "clear @s", "give @s spectrum:pigment_palette", "give @s spectral_ascension:trichromatic_boots"]},
+    {"action": "wait", "ticks": 40},
+    {"action": "open_screen", "screen": "inventory", "wait": 20},
+    {"action": "jei_filter", "text": "@spectral @ascension"},
+    {"action": "wait", "ticks": 30},
+    {"action": "screenshot", "name": "jei_lista"},
+    {"action": "close_screen"}
+  ]
+}

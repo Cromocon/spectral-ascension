@@ -38,6 +38,13 @@ The special weapons keep everything that makes their Spectrum counterparts uniqu
 
 Wearing a full set of four pieces, from any mix of tiers, grants the Azure Dike of Spectrum's whole line of Dike accessories at once. While the set is worn, the Dike accessories already fused into the armor stop counting, so those slots are free for something else; other Dike accessories, such as gloves, still add their Azure Dike on top.
 
+The higher tiers fuse more of Spectrum's trinkets into the armor:
+- **Umbral and up:** the Ashen Circlet in the Umbral helmet makes a full set (Umbral, Argent or Prismatic pieces, in any mix) immune to fire and lava, with faster movement and clearer sight in lava.
+- **Argent and up:** the Argent chestplate is made with a book of Inexorable and keeps Inexorable I.
+- **Prismatic:** the Ring of Aerial Grace in the Prismatic boots lets a full Prismatic set fly like in creative mode, using White Ink from the boots' own reserve, filled in Spectrum's Color Picker: the more Ink the boots hold, the cheaper the flight, and full boots fly for free. When the Ink runs out, you float down slowly.
+
+With Apotheosis installed, every item of the four tiers has gem sockets: 1 on Trichromatic and Umbral, 2 on Argent and Prismatic. Gems and extra sockets carry over when you upgrade to the next tier.
+
 ## Enchantments and the ATM10 caps
 
 Spectral Ascension aligns Spectrum's enchanting with the enchantment caps of ATM10:
@@ -52,6 +59,19 @@ Spectral Ascension aligns Spectrum's enchanting with the enchantment caps of ATM
 
 - **Shooting stars:** Colorful shooting stars fall more often. How many stars fall is unchanged.
 - **Mining Dimension:** shimmerstone, azurite, stratine and paltaeria ores generate in Allthemodium's Mining Dimension.
+
+## Configuration
+
+The file `config/spectral_ascension-common.toml` is created on the first start. It applies to the whole game (client or server), not to a single world:
+
+- `mining_dimension_ores` (default `true`): shimmerstone, azurite, stratine and paltaeria ores in Allthemodium's Mining Dimension. Only newly generated chunks change, after a restart.
+- `colorful_shooting_stars` (default `true`): Colorful and Gemstone shooting stars fall more often; `false` restores Spectrum's original odds.
+- `alloy_recipes` (default `AUTO`): the Fusion Shrine recipes for Allthemodium's alloys. `AUTO` adds them only for alloys that no other recipe makes, `ALWAYS` always, `NEVER` never. The guidebook entry follows. Applied on world load and `/reload`.
+- `workstaff_ultimine` (default `true`): with FTB Ultimine, a workstaff's mining area counts toward Ultimine's block limit; `false` lets the two work independently.
+
+The file `config/spectral_ascension-client.toml` holds the options of each player's game:
+
+- `compact_azure_dike_hud` (default `true`): above the first row, extra Azure Dike is shown as half-size drops, two rows in the height of one; `false` restores Spectrum's original bar.
 
 ## Learn in game
 
@@ -78,7 +98,7 @@ Tested setup:
 
 Spectrum and Allthemodium are required and must be installed separately, together with their own dependencies. **Spectrum is not part of ATM10**: add Spectrum and Revelationary to the pack yourself. Allthemodium, Modonomicon, Curios and GeckoLib are already included in ATM10.
 
-The addon also works with Apothic Enchanting, which is part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10).
+The addon also works with Apothic Enchanting and Apotheosis, which are part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10). Our higher tiers go past a full armor bar: Overloaded Armor Bar (optional, part of ATM10) shows the extra armor points on the bar.
 
 This release targets NeoForge, not Forge or Fabric.
 

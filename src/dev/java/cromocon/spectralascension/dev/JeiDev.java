@@ -103,6 +103,17 @@ public class JeiDev implements IModPlugin {
         return res;
     }
 
+    /** Imposta il filtro di ricerca di JEI e logga gli ingredienti che passano ([SA-JEI] filtro). */
+    static String filter(String text) {
+        IJeiRuntime r = runtime;
+        if (r == null) throw new IllegalStateException("runtime JEI non disponibile");
+        r.getIngredientFilter().setFilterText(text);
+        List<ItemStack> l = r.getIngredientFilter().getFilteredIngredients(VanillaTypes.ITEM_STACK);
+        LOG.info("[SA-JEI] filtro '{}': {} ingredienti: {}", text, l.size(),
+                l.stream().map(i -> BuiltInRegistries.ITEM.getKey(i.getItem()).getPath()).collect(Collectors.joining(",")));
+        return l.size() + " ingredienti";
+    }
+
     /** Apre JEI sulla ricetta della Fusion Shrine (SpectrumJEI) che produce l'oggetto. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void showOutput(String itemId) {
@@ -121,5 +132,27 @@ public class JeiDev implements IModPlugin {
         Object recipe = found.get(0);
         IFocusFactory ff = r.getJeiHelpers().getFocusFactory();
         r.getRecipesGui().showRecipes(cat, List.of(recipe), List.of(ff.createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack)));
+    }
+
+    /** Per ogni categoria con ricette che producono l'oggetto: conta visibili/totali (includeHidden) e logga. Se open, apre JEI come il tasto R. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static String recipesFor(String itemId, boolean open) {
+        IJeiRuntime r = runtime;
+        if (r == null) throw new IllegalStateException("runtime JEI non disponibile");
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemId)));
+        IFocusFactory ff = r.getJeiHelpers().getFocusFactory();
+        var focus = ff.createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack);
+        IRecipeManager rm = r.getRecipeManager();
+        StringBuilder sb = new StringBuilder(itemId + ":");
+        var cats = rm.createRecipeCategoryLookup().limitFocus(List.of(focus)).includeHidden().get().toList();
+        for (IRecipeCategory cat : cats) {
+            long all = rm.createRecipeLookup(cat.getRecipeType()).limitFocus(List.of(focus)).includeHidden().get().count();
+            long vis = rm.createRecipeLookup(cat.getRecipeType()).limitFocus(List.of(focus)).get().count();
+            sb.append(" [").append(cat.getRecipeType().getUid()).append(" vis=").append(vis).append("/").append(all).append("]");
+        }
+        if (cats.isEmpty()) sb.append(" nessuna categoria");
+        LOG.info("[SA-JEI] {}", sb);
+        if (open) r.getRecipesGui().show(focus);
+        return sb.toString();
     }
 }

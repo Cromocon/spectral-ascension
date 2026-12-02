@@ -49,6 +49,31 @@
           }
         ]
       }
+    },
+    "unlocked_ashen_circlet": {
+      "trigger": "revelationary:advancement_gotten",
+      "conditions": {
+        "advancement_identifier": "spectrum:unlocks/trinkets/ashen_circlet"
+      }
+    },
+    "tick_unlocked_ashen_circlet": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "spectrum:unlocks/trinkets/ashen_circlet": true
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -59,6 +84,10 @@
     [
       "unlocked_trichromatic_helmet",
       "tick_unlocked_trichromatic_helmet"
+    ],
+    [
+      "unlocked_ashen_circlet",
+      "tick_unlocked_ashen_circlet"
     ]
   ]
 }

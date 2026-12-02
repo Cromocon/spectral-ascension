@@ -16,6 +16,7 @@
   "disable_yield_upgrades": true,
   "ingredients": [
     "spectral_ascension:argent_boots",
+    "spectrum:ring_of_aerial_grace",
     {
       "tag": "c:ingots/vibranium_allthemodium_alloy",
       "count": 1
