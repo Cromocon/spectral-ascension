@@ -39,7 +39,13 @@ jobs:
             echo "::error::Tag $tag does not match mod_version $mod_version (expected tag v$version). Fix gradle.properties or re-tag."
             exit 1
           fi
+          # Spectrum major.minor (e.g. 1.13) in the release name: CurseForge cannot tell which Spectrum a file needs.
+          spectrum=$(sed -n 's/^spectrum_version=//p' gradle.properties | tr -d '\r' | head -n1 | cut -d. -f1,2)
+          if [ -z "$spectrum" ]; then
+            echo "::error::spectrum_version not found in gradle.properties"; exit 1
+          fi
           {
+            echo "RELEASE_NAME=Spectral Ascension $version (Spectrum $spectrum)"
             echo "MOD_VERSION=$mod_version"
             echo "VERSION=$version"
             echo "TAG=$tag"
@@ -78,7 +84,7 @@ jobs:
         run: |
           set -eu
           auth="Authorization: token $FORGEJO_TOKEN"
-          name="Spectral Ascension $VERSION"
+          name="$RELEASE_NAME"
           jar_name=$(basename "$JAR")
           code=$(curl -s -o rel.json -w '%{http_code}' -H "$auth" "$API/repos/$REPO/releases/tags/$TAG")
           if [ "$code" = 200 ]; then
@@ -111,7 +117,7 @@ jobs:
           api="https://api.github.com/repos/$GH_REPO"
           hdr_auth="Authorization: Bearer $GH_TOKEN"
           hdr_v="X-GitHub-Api-Version: 2022-11-28"
-          name="Spectral Ascension $VERSION"
+          name="$RELEASE_NAME"
           jar_name=$(basename "$JAR")
           # The push mirror may not have copied the commit to GitHub yet: wait for it (up to 15 minutes).
           for i in $(seq 1 30); do
@@ -182,7 +188,7 @@ jobs:
           projects=$(
             { for s in $CF_REQUIRED_SLUGS; do jq -n --arg s "$s" '{slug:$s, type:"requiredDependency"}'; done
               for s in $CF_OPTIONAL_SLUGS; do jq -n --arg s "$s" '{slug:$s, type:"optionalDependency"}'; done; } | jq -s -c .)
-          jq -n --rawfile log release_notes.md --arg name "Spectral Ascension $VERSION" \
+          jq -n --rawfile log release_notes.md --arg name "$RELEASE_NAME" \
             --argjson gv "$ids" --argjson projects "$projects" \
             '{changelog:$log, changelogType:"markdown", displayName:$name, releaseType:"release",
               gameVersions:$gv, relations:{projects:$projects}}' > cf_metadata.json
