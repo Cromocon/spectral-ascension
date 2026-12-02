@@ -17,7 +17,7 @@ jobs:
       GH_REPO: Cromocon/spectral-ascension
       # CurseForge relations: slugs of the required/optional projects (project IDs in comments).
       CF_REQUIRED_SLUGS: 'spectrum revelationary allthemodium' # 556967, 656526, 364466
-      CF_OPTIONAL_SLUGS: 'spectrumjei' # 1258607
+      CF_OPTIONAL_SLUGS: 'spectrumjei overloaded-armor-bar' # 1258607, 314002
     steps:
       - name: Install tools
         run: |

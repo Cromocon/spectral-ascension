@@ -78,7 +78,7 @@ Tested setup:
 
 Spectrum and Allthemodium are required and must be installed separately, together with their own dependencies. **Spectrum is not part of ATM10**: add Spectrum and Revelationary to the pack yourself. Allthemodium, Modonomicon, Curios and GeckoLib are already included in ATM10.
 
-The addon also works with Apothic Enchanting, which is part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10).
+The addon also works with Apothic Enchanting, which is part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10). Our higher tiers go past a full armor bar: Overloaded Armor Bar (optional, part of ATM10) shows the extra armor points on the bar.
 
 This release targets NeoForge, not Forge or Fabric.
 
