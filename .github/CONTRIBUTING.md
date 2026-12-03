@@ -27,13 +27,14 @@ python3 -I tools/gen_data.py
 - The `validate.py` tests in `tools/tests` skip when the Spectrum and Allthemodium jars are not in the Gradle cache (before the first build). `SA_REQUIRE_JARS=1` makes them fail instead, as in CI.
 - `validate.py` reads the Spectrum and ATM jars from the Gradle cache, so run it after a build.
 - `gen_data.py` must leave `git status -- src/` clean.
-- With the local profiles `-Papothic`, `-Patm`, `-Pultimine` or `-Pmeasure` there are more GameTests: pass `--expected N` (the exact number of that run) or `--no-count` to `check_log.py`.
+- The compatibility profiles `-Papothic`, `-Pultimine` and `-Patm` load real ATM10 mods and run on CI (job `compat`, not required). Locally: `./gradlew build compileDevJava runGameTestServer -P<profile>` then `python3 -I tools/check_log.py --expected N run/gametest/logs/latest.log`, with N from `tools/gametest_count_<profile>.txt`. The mods come from Modrinth (`apothic`) or curse.maven (`ultimine`, `atm`: ATM10 8.5 versions, listed in `build.gradle`, block `compatMods`); if `libs/<profile>/*.jar` exists (local copy from an ATM10 instance, gitignored) those jars are used instead. For `-Patm`, `build.gradle` also downloads two files of the public AllTheMods/ATM-10 repository (tag 8.5, SHA-256 checked) into `build/`; nothing of ATM10 is committed.
+- With `-Pmeasure` there are more GameTests: pass `--no-count` to `check_log.py`.
 
 ## Generated data
 
 The data under `src/` comes from `tools/gen_data.py`. Change the generator, not its output, and commit both.
 
-When you add or remove a GameTest, update `tools/gametest_count.txt`.
+When you add or remove a GameTest, update `tools/gametest_count.txt` (and `tools/gametest_count_<profile>.txt` for the compatibility profiles).
 
 ## Languages
 

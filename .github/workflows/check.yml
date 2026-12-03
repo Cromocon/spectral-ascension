@@ -2,7 +2,8 @@ name: Check
 
 # Runs on pull requests, on pushes to development and release/* (NOT on tags: v* tags are handled by release.yml,
 # which calls this workflow first through workflow_call, so a release can only come from a green check).
-# Two jobs in parallel: `check` (below) and `server` (smoke test on a dedicated server, tools/smoke_server.py).
+# Three jobs in parallel: `check` (below), `server` (smoke test on a dedicated server, tools/smoke_server.py) and `compat`
+# (GameTests with real ATM10 mods, one matrix entry per Gradle profile; not a required check, and skipped when release.yml calls this file).
 # Steps of `check`: build (with the JUnit tests) + compileDevJava + GameTest server (one Gradle run), tools/check_jar.py, tools/tests, tools/validate.py, tools/gen_data.py (committed data must be up to date).
 # Actions are pinned to a commit SHA (tag in the comment); Dependabot keeps them up to date.
 
@@ -153,6 +154,70 @@ jobs:
           path: |
             run/server/logs/
             run/server/crash-reports/
+            build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Compatibility GameTests with the real ATM10 8.5 mods (Gradle profiles -Papothic, -Pultimine, -Patm; build.gradle, block
+  # `compatMods`): Apothic from Modrinth, the others from curse.maven; -Patm also downloads two files of AllTheMods/ATM-10 at
+  # a fixed commit (SHA-256 checked, never committed). Same setup as `check`. Not a required status check (the maintainer
+  # decides after some green runs), and skipped on releases: an outage of curse.maven must not block a tag.
+  compat:
+    if: github.workflow != 'Release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [apothic, ultimine, atm]
+    concurrency:
+      group: compat-${{ matrix.profile }}-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      JAVA_TOOL_OPTIONS: -Xmx3g
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/development' && !startsWith(github.ref, 'refs/heads/release/') }}
+
+      # The expected number of GameTests of each profile is in tools/gametest_count_<profile>.txt (update it when a test is added or removed).
+      - name: Build and GameTest (-P${{ matrix.profile }})
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          rc=0
+          log=run/gametest/logs/latest.log
+          rm -f "$log"
+          ./gradlew build compileDevJava runGameTestServer "-P$PROFILE" --console=plain || rc=$?
+          if [ ! -f "$log" ]; then
+            echo "::error::GameTest log $log not found: build or GameTest did not run (gradle exit code $rc)"; exit 1
+          fi
+          expected=$(tr -d '[:space:]' < "tools/gametest_count_$PROFILE.txt")
+          python3 -I tools/check_log.py --expected "$expected" "$log" || { echo "::error::tools/check_log.py found problems"; exit 1; }
+          [ "$rc" = 0 ] || { echo "::error::runGameTestServer failed (exit code $rc)"; exit 1; }
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compat-logs-${{ matrix.profile }}
+          path: |
+            run/gametest/logs/
             build/reports/
           retention-days: 14
           if-no-files-found: ignore
