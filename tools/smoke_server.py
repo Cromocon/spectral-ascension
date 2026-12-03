@@ -1,8 +1,10 @@
 """Smoke test sul server dedicato: avvia `./gradlew runServer`, aspetta "Done (", manda `stop` e controlla il log.
 
 Uso (dalla radice del repo): python3 -I tools/smoke_server.py [--start-timeout SECONDI] [--stop-timeout SECONDI]
-Solo libreria standard. La cartella della run è run/server (build.gradle, run `server`): lo script ci scrive la EULA
-e ne cancella il mondo, così parte sempre da zero. Serve a prendere il nostro codice comune che carica classi client:
+Solo libreria standard. La cartella della run è run/server (build.gradle, run `server`): lo script ne cancella il
+mondo, così parte sempre da zero. La EULA non serve e lo script non la scrive: nelle run di sviluppo NeoForge la
+considera accettata (Eula: SharedConstants.IS_RUNNING_IN_IDE = !FMLLoader.isProduction()).
+Serve a prendere il nostro codice comune che carica classi client:
 sul server dedicato il gioco non crasha sempre, scrive soltanto una riga `RuntimeDistCleaner` (una sola riga, senza stack).
 Esce con codice 1 se:
   - il server non scrive "Done (" entro il timeout di avvio (default 900 s: dentro c'è anche la compilazione a freddo);
@@ -59,8 +61,6 @@ def main():
 
     shutil.rmtree(os.path.join(RUN_DIR, "world"), ignore_errors=True)
     os.makedirs(RUN_DIR, exist_ok=True)
-    with open(os.path.join(RUN_DIR, "eula.txt"), "w", encoding="utf-8") as f:
-        f.write("eula=true\n")
 
     proc = subprocess.Popen([os.path.join(ROOT, "gradlew"), "runServer", "--console=plain"], cwd=ROOT,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
