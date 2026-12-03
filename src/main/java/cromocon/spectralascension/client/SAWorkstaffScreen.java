@@ -6,7 +6,6 @@ import cromocon.spectralascension.item.SATools;
 import cromocon.spectralascension.item.WorkstaffDrops;
 import cromocon.spectralascension.item.WorkstaffOption;
 import cromocon.spectralascension.menu.WorkstaffMenu;
-import cromocon.spectralascension.network.WorkstaffOptionPayload;
 import de.dafuqs.spectrum.inventories.QuickNavigationGridScreen;
 import de.dafuqs.spectrum.items.tools.GlassCrestWorkstaffItem;
 import de.dafuqs.spectrum.registries.SpectrumBlocks;
@@ -24,7 +23,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -45,7 +43,7 @@ import java.util.List;
  *   Drop:        Foundry on/off, Inventory Insertion on/off (solo T8+; senza, Foundry da sola in alto)
  * </pre>
  * Le voci compaiono solo se il tier le permette (lo stesso controllo, {@link WorkstaffOption#allowedFor}, lo rifà il
- * server). Clic su una voce = come {@code WorkstaffScreen.select}: pacchetto al server ({@link WorkstaffOptionPayload}),
+ * server). Clic su una voce = come {@code WorkstaffScreen.select}: pulsante del menu al server ({@code clickMenuButton}),
  * suono, chiusura. Tasti di movimento: la voce nella direzione premuta ({@link WorkstaffMenuLayout#pick}); Drop/Inventario:
  * il centro; tasto destro: indietro (nella principale chiude). Le voci nuove hanno un tooltip.
  */
@@ -159,10 +157,10 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
                 .withStyle(ChatFormatting.GRAY);
     }
 
-    /** Come WorkstaffScreen.select: la scelta va al server, suono di selezione, il menu si chiude. */
+    /** Come WorkstaffScreen.select: la scelta va al server come pulsante del menu, suono di selezione, il menu si chiude. */
     private static void select(WorkstaffOption option) {
-        PacketDistributor.sendToServer(new WorkstaffOptionPayload(option.ordinal()));
         Minecraft client = Minecraft.getInstance();
+        client.gameMode.handleInventoryButtonClick(client.player.containerMenu.containerId, option.ordinal());
         client.level.playSound(null, client.player.blockPosition(), SpectrumSoundEvents.PAINTBRUSH_SELECT, SoundSource.NEUTRAL, 0.6F, 1.0F);
         client.player.closeContainer();
     }

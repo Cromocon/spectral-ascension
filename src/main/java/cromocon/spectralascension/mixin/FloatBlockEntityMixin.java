@@ -5,6 +5,7 @@ import de.dafuqs.spectrum.entity.entity.FloatBlockEntity;
 import de.dafuqs.spectrum.registries.SpectrumBlocks;
 import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -19,14 +20,17 @@ public abstract class FloatBlockEntityMixin {
     private void spectral_ascension$ourBlocks(FloatBlockEntity other, CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ()) return;
         Block a = ((FloatBlockEntity) (Object) this).getBlockState().getBlock(), b = other.getBlockState().getBlock();
-        cir.setReturnValue(paltaeria(a) && stratine(b) || stratine(a) && paltaeria(b));
+        cir.setReturnValue(spectral_ascension$paltaeria(a) && spectral_ascension$stratine(b)
+                || spectral_ascension$stratine(a) && spectral_ascension$paltaeria(b));
     }
 
-    private static boolean paltaeria(Block b) {
+    @Unique
+    private static boolean spectral_ascension$paltaeria(Block b) {
         return b == SpectrumBlocks.PALTAERIA_FLOATBLOCK.get() || b == SABlocks.PALTAERIA_GEM_BLOCK.get();
     }
 
-    private static boolean stratine(Block b) {
+    @Unique
+    private static boolean spectral_ascension$stratine(Block b) {
         return b == SpectrumBlocks.STRATINE_FLOATBLOCK.get() || b == SABlocks.STRATINE_GEM_BLOCK.get();
     }
 }

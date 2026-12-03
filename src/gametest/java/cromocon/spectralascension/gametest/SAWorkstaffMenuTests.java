@@ -89,8 +89,8 @@ public final class SAWorkstaffMenuTests {
     }
 
     /**
-     * Come in gioco: Shift + tasto destro con la workstaff in mano apre il menu, la voce passa da WorkstaffMenu.select
-     * (quello che fa il pacchetto WorkstaffOptionPayload), poi il menu si chiude. Ritorna se la voce è stata accettata.
+     * Come in gioco: Shift + tasto destro con la workstaff in mano apre il menu, la voce passa da WorkstaffMenu.clickMenuButton
+     * (quello che fa il server col pulsante del menu), poi il menu si chiude. Ritorna se la voce è stata accettata.
      */
     private static boolean choose(GameTestHelper helper, ServerPlayer player, WorkstaffOption option, List<String> problems) {
         ItemStack held = player.getMainHandItem();
@@ -102,7 +102,7 @@ public final class SAWorkstaffMenuTests {
             player.closeContainer();
             return false;
         }
-        boolean ok = menu.select(player, option.ordinal());
+        boolean ok = menu.clickMenuButton(player, option.ordinal());
         player.closeContainer();
         return ok;
     }
@@ -150,7 +150,7 @@ public final class SAWorkstaffMenuTests {
             // Stack sostituito da una copia identica: identità persa, la scelta va scartata.
             player.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
             expect(problems, !menu.stillValid(player), id(item) + ": menu ancora valido con un altro stack in mano");
-            expect(problems, !menu.select(player, WorkstaffOption.SELECT_7x7.ordinal()), id(item) + ": scelta accettata con un altro stack in mano");
+            expect(problems, !menu.clickMenuButton(player, WorkstaffOption.SELECT_7x7.ordinal()), id(item) + ": scelta accettata con un altro stack in mano");
             expect(problems, !player.getMainHandItem().has(SpectrumDataComponentTypes.AOE) && !stack.has(SpectrumDataComponentTypes.AOE),
                     id(item) + ": l'area è cambiata dopo una scelta rifiutata");
             player.closeContainer();
@@ -201,7 +201,7 @@ public final class SAWorkstaffMenuTests {
             player.setShiftKeyDown(false);
             if (player.containerMenu instanceof WorkstaffMenu menu) {
                 for (int bad : new int[]{-1, WorkstaffOption.values().length, 9999}) {
-                    expect(problems, !menu.select(player, bad), id + ": indice " + bad + " accettato");
+                    expect(problems, !menu.clickMenuButton(player, bad), id + ": indice " + bad + " accettato");
                 }
             } else {
                 problems.add(id + ": menu non aperto");

@@ -1,5 +1,5 @@
 // Menu della workstaff T7+ (SAWorkstaffScreen, aspetto della griglia "quick navigation" di Spectrum): Shift + destro
-// apre il menu; clic su una voce = scelta (pacchetto WorkstaffOptionPayload al server). Screenshot di ogni pagina.
+// apre il menu; clic su una voce = scelta (pulsante del menu al server). Screenshot di ogni pagina.
 // Voci sui vertici di un poligono (WorkstaffMenuLayout, primo in alto, senso orario; 2 voci sinistra/destra), raggio
 // scelto dalla schermata (a 1280×720 GUI 3 circa 60-80; caselle 38×38): clic a ±64 per 4 voci (su [0, -64], destra
 // [64, 0], giù [0, 64], sinistra [-64, 0]), ±72 in orizzontale per 2, [0, -62] per una voce sola; centro [0, 0].

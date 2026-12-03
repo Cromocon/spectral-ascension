@@ -4,7 +4,6 @@ import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.item.BidentMode;
 import cromocon.spectralascension.item.SABident;
 import cromocon.spectralascension.menu.BidentMenu;
-import cromocon.spectralascension.network.BidentModePayload;
 import de.dafuqs.spectrum.inventories.QuickNavigationGridScreen;
 import de.dafuqs.spectrum.registries.SpectrumSoundEvents;
 import net.minecraft.ChatFormatting;
@@ -18,7 +17,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -113,10 +111,10 @@ public class BidentScreen extends QuickNavigationGridScreen<BidentMenu> {
         return mode == active && mode != BidentMode.OFF ? name.copy().withStyle(mode.color()) : name;
     }
 
-    /** Come WorkstaffScreen.select: la scelta va al server, suono di selezione, il menu si chiude. */
+    /** Come WorkstaffScreen.select: la scelta va al server come pulsante del menu, suono di selezione, il menu si chiude. */
     private static void select(BidentMode mode) {
-        PacketDistributor.sendToServer(new BidentModePayload(mode.ordinal()));
         Minecraft client = Minecraft.getInstance();
+        client.gameMode.handleInventoryButtonClick(client.player.containerMenu.containerId, mode.ordinal());
         client.level.playSound(null, client.player.blockPosition(), SpectrumSoundEvents.PAINTBRUSH_SELECT, SoundSource.NEUTRAL, 0.6F, 1.0F);
         client.player.closeContainer();
     }

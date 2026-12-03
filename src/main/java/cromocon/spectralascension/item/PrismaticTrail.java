@@ -3,6 +3,7 @@ package cromocon.spectralascension.item;
 import com.mojang.serialization.Codec;
 import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.registry.SAItems;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -22,9 +23,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  *       Spectrum, una per ogni freccia del Multishot) entra nel mondo e l'arma che l'ha tirata
  *       ({@link AbstractArrow#getWeaponItem()}) è l'arco o la balestra Prismatic, riceve il data attachment
  *       {@link #MARKER} (salvato con l'entità, quindi resta dopo un riavvio).</li>
- *   <li><b>Al client</b>: l'arma non arriva al client, il marcatore sì. {@code ServerEntityMixin} aggiunge ai pacchetti di
- *       comparsa della freccia (stesso bundle, dopo AddEntity) un {@code PrismaticTrailPayload}, che sul client mette lo
- *       stesso attachment sull'entità. Vale per ogni giocatore che comincia a vedere la freccia, anche su server dedicato.</li>
+ *   <li><b>Al client</b>: l'arma non arriva al client, il marcatore sì: l'attachment è sincronizzato da NeoForge
+ *       ({@code AttachmentType.Builder#sync}), nello stesso bundle dei pacchetti di comparsa della freccia (dopo AddEntity)
+ *       per ogni giocatore che comincia a vedere la freccia, anche su server dedicato.</li>
  *   <li><b>Particelle</b>: {@code client.PrismaticTrailParticles} a ogni tick del client lascia scintille lungo il tratto
  *       percorso dalla freccia, solo finché si muove (piantata a terra non emette più).</li>
  * </ol>
@@ -36,7 +37,8 @@ public final class PrismaticTrail {
 
     /** true = la freccia lascia la scia. Salvato solo se vero. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> MARKER = ATTACHMENTS.register("prismatic_trail",
-            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL, marked -> marked).build());
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL, marked -> marked)
+                    .sync(ByteBufCodecs.BOOL).build());
 
     private PrismaticTrail() {
     }
