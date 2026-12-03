@@ -27,14 +27,7 @@
   ],
   "result": {
     "id": "spectral_ascension:argent_boots",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:fire_protection": 9
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t8/argent_boots"
 }

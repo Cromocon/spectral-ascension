@@ -69,14 +69,15 @@ public final class SAMaceTests {
     private SAMaceTests() {
     }
 
-    /** Mazza → Wind Burst atteso, dalla bedrock all'Alloy (tools/gen_data.py: BEDROCK_MACE, T6 → T9_ENCHANTMENTS). */
+    /** Mazza → Wind Burst atteso, dalla bedrock all'Alloy: bedrock IV, poi SAEnchantLevels (con Apothic 6, 7, 8, 10; senza 5, 6, 7, 9). */
     private static Map<Item, Integer> windBurstLevels() {
         Map<Item, Integer> out = new LinkedHashMap<>();
         out.put(SAItems.BEDROCK_MACE.get(), 4);
-        out.put(SAItems.TRICHROMATIC_MACE.get(), 6);
-        out.put(SAItems.UMBRAL_MACE.get(), 7);
-        out.put(SAItems.ARGENT_MACE.get(), 8);
-        out.put(SAItems.PRISMATIC_MACE.get(), 10);
+        var wind = Enchantments.WIND_BURST;
+        out.put(SAItems.TRICHROMATIC_MACE.get(), cromocon.spectralascension.item.SAEnchantLevels.main(SATier.T6, "mace", wind));
+        out.put(SAItems.UMBRAL_MACE.get(), cromocon.spectralascension.item.SAEnchantLevels.main(SATier.T7, "mace", wind));
+        out.put(SAItems.ARGENT_MACE.get(), cromocon.spectralascension.item.SAEnchantLevels.main(SATier.T8, "mace", wind));
+        out.put(SAItems.PRISMATIC_MACE.get(), cromocon.spectralascension.item.SAEnchantLevels.main(SATier.ALLOY, "mace", wind));
         return out;
     }
 

@@ -27,15 +27,7 @@
   ],
   "result": {
     "id": "spectral_ascension:umbral_crossbow",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:piercing": 7,
-          "minecraft:quick_charge": 4
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t7/umbral_crossbow"
 }

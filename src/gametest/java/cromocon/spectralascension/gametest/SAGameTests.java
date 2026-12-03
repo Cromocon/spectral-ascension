@@ -340,19 +340,21 @@ public final class SAGameTests {
         ItemStack out = recipe.getResultItem(helper.getLevel().registryAccess());
         if (!out.is(item)) problems.add("la ricetta produce " + out + " invece di " + itemId);
 
-        // Gli incantesimi della ricetta devono coincidere con quelli preimpostati dell'oggetto (SAItems).
+        // La ricetta non scrive i livelli (dipendono da Apothic Enchanting, SAEnchantLevels): li mette GatedSpectrumRecipeMixin dai
+        // preimpostati dell'oggetto, e il craft vero lo controlla SACraftTests.craft_chain_all. Qui: nessun incantesimo nel result,
+        // e l'oggetto accetta quelli preimpostati.
         Map<ResourceKey<Enchantment>, Integer> expected = SAItems.defaultEnchantments(item);
         if (expected.isEmpty()) problems.add("nessun incantesimo preimpostato");
         ItemEnchantments ench = out.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         for (var e : expected.entrySet()) {
             Holder<Enchantment> h = registry.getOrThrow(e.getKey());
-            if (ench.getLevel(h) != e.getValue()) {
-                problems.add(e.getKey().location() + " a livello " + ench.getLevel(h) + " invece di " + e.getValue());
-            }
             if (!stack.supportsEnchantment(h)) problems.add("non accetta " + e.getKey().location());
         }
-        if (ench.size() != expected.size()) problems.add("incantesimi del risultato diversi da quelli preimpostati: " + ench);
+        // La mazza ha sempre il Wind Burst intrinseco (SATools.Mace), al livello dei preimpostati.
+        boolean intrinsic = item instanceof cromocon.spectralascension.item.SATools.Mace;
+        if (intrinsic ? ench.size() != 1 : !ench.isEmpty())
+            problems.add("il result della ricetta ha incantesimi scritti a mano (" + ench + "): dipendono da Apothic, li mette il codice");
 
         var required = ((GatedRecipe<?>) recipe).getRequiredAdvancement();
         if (required.isEmpty() || !required.get().equals(unlock)) {
