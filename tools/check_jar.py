@@ -1,7 +1,8 @@
 """Controlla il contenuto del jar di rilascio (build/libs/*.jar) dopo la build.
 
 Uso: python3 -I tools/check_jar.py [percorso del jar]
-Senza argomento prende l'unico jar di build/libs (senza -sources/-javadoc). Solo libreria standard.
+Senza argomento prende build/libs/spectral_ascension-<mod_version>.jar (mod_version da gradle.properties); se manca,
+l'unico jar di build/libs (senza -sources/-javadoc). Solo libreria standard.
 Esce con codice 1 se il jar:
   - contiene classi di sviluppo (src/dev: .../dev/) o dei GameTest (.../gametest/): non devono mai entrare nel rilascio;
   - ha ancora segnaposto `${...}` in META-INF/neoforge.mods.toml (le proprietà non sono state sostituite);
@@ -41,15 +42,36 @@ def check(jar):
     return errors
 
 
+def mod_version():
+    """mod_version di gradle.properties, o None se il file o la riga mancano."""
+    try:
+        with open(os.path.join(ROOT, "gradle.properties"), encoding="utf-8") as f:
+            for riga in f:
+                if riga.startswith("mod_version="):
+                    return riga.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return None
+
+
+def default_jar():
+    """Il jar della mod_version corrente (spectral_ascension-<mod_version>.jar). In locale build/libs accumula i jar
+    delle versioni precedenti fino a ./gradlew clean: solo se quel file manca vale la regola "esattamente un jar"."""
+    libs = os.path.join(ROOT, "build", "libs")
+    version = mod_version()
+    if version:
+        jar = os.path.join(libs, f"spectral_ascension-{version}.jar")
+        if os.path.isfile(jar):
+            return jar
+    jars = [j for j in glob.glob(os.path.join(libs, "*.jar")) if not j.endswith(("-sources.jar", "-javadoc.jar"))]
+    if len(jars) != 1:
+        sys.exit(f"build/libs: manca spectral_ascension-{version}.jar e non c'è un jar solo ({len(jars)}): "
+                 "lancia ./gradlew build o passa il percorso")
+    return jars[0]
+
+
 def main():
-    if len(sys.argv) > 1:
-        jar = sys.argv[1]
-    else:
-        jars = [j for j in glob.glob(os.path.join(ROOT, "build", "libs", "*.jar"))
-                if not j.endswith(("-sources.jar", "-javadoc.jar"))]
-        if len(jars) != 1:
-            sys.exit(f"build/libs: serve esattamente un jar, ce ne sono {len(jars)} (lancia ./gradlew build o passa il percorso)")
-        jar = jars[0]
+    jar = sys.argv[1] if len(sys.argv) > 1 else default_jar()
     errors = check(jar)
     for e in errors:
         print(f"ERRORE: {e}")

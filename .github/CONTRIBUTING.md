@@ -16,11 +16,15 @@ From the repository root, with `JAVA_TOOL_OPTIONS=-Xmx3g`:
 ```
 ./gradlew build compileDevJava runGameTestServer
 python3 -I tools/check_log.py run/gametest/logs/latest.log
+python3 -I tools/check_jar.py
+python3 -I -m unittest discover -s tools/tests
 python3 -I tools/validate.py
 python3 -I tools/gen_data.py
 ```
 
 - `check_log.py` must report `All N required tests passed`, with N equal to the number in `tools/gametest_count.txt`.
+- `check_jar.py` checks the jar of the current `mod_version` in `build/libs`, so run it after the build.
+- The `validate.py` tests in `tools/tests` skip when the Spectrum and Allthemodium jars are not in the Gradle cache (before the first build). `SA_REQUIRE_JARS=1` makes them fail instead, as in CI.
 - `validate.py` reads the Spectrum and ATM jars from the Gradle cache, so run it after a build.
 - `gen_data.py` must leave `git status -- src/` clean.
 - With the local profiles `-Papothic`, `-Patm`, `-Pultimine` or `-Pmeasure` there are more GameTests: pass `--expected N` (the exact number of that run) or `--no-count` to `check_log.py`.
