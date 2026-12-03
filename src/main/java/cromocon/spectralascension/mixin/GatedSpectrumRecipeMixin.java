@@ -3,7 +3,6 @@ package cromocon.spectralascension.mixin;
 import cromocon.spectralascension.item.SAEnchantCap;
 import cromocon.spectralascension.item.SATools;
 import cromocon.spectralascension.item.WorkstaffOption;
-import de.dafuqs.spectrum.api.item.Preenchanted;
 import de.dafuqs.spectrum.recipe.GatedSpectrumRecipe;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
@@ -42,16 +41,9 @@ public abstract class GatedSpectrumRecipeMixin {
     @Inject(method = "copyComponents", at = @At("HEAD"))
     private static void spectral_ascension$applyDefaults(ItemStack output, ItemStack input, CallbackInfoReturnable<ItemStack> cir) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null || !SAEnchantCap.isOurs(output) || !(output.getItem() instanceof Preenchanted preenchanted)) {
-            return;
+        if (server != null) {
+            SAEnchantCap.mergeDefaultEnchantments(output, server.registryAccess());
         }
-        ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(output.getTagEnchantments());
-        for (Object2IntMap.Entry<Holder<Enchantment>> e : Preenchanted.buildDefaultEnchantments(server.registryAccess(), preenchanted).entrySet()) {
-            if (merged.getLevel(e.getKey()) < e.getIntValue()) {
-                merged.set(e.getKey(), e.getIntValue());
-            }
-        }
-        EnchantmentHelper.setEnchantments(output, merged.toImmutable());
     }
 
     @Inject(method = "copyComponents", at = @At("RETURN"))

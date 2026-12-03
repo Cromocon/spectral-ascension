@@ -49,10 +49,16 @@ public final class SAEnchantLevels {
 
     private static Map<String, Integer> plainCaps;
 
-    /** Apothic Enchanting è caricato? (letto dalla lista delle mod, mai prima che esista: allora vale falso, senza cache). */
+    /** Cache di {@link #apothic()}: null finché la lista delle mod non esiste. */
+    private static Boolean apothic;
+
+    /** Apothic Enchanting è caricato? (letto una volta dalla lista delle mod; prima che esista vale falso, senza cache). */
     public static boolean apothic() {
+        Boolean cached = apothic;
+        if (cached != null) return cached;
         ModList list = ModList.get();
-        return list != null && list.isLoaded("apothic_enchanting");
+        if (list == null) return false;
+        return apothic = list.isLoaded("apothic_enchanting");
     }
 
     private static int step(SATier tier) {

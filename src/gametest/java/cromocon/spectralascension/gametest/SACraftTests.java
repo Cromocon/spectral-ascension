@@ -354,8 +354,9 @@ public final class SACraftTests {
             if (Math.abs(r.getExperience() - spec.xp()) > 1e-4) problems.add(id + ": xp " + r.getExperience() + " invece di " + spec.xp());
             if (!r.areYieldAndEfficiencyUpgradesDisabled()) problems.add(id + ": upgrade Yield non disabilitati");
             var got = enchMap(r.getResultItem(access));
-            // Il result della ricetta non scrive i livelli (dipendono da Apothic): li mette il codice (craft_chain_all); solo la mazza ha il Wind Burst intrinseco.
-            Map<String, Integer> wantResult = kind.equals("mace") ? Map.of("wind_burst", forMode(SATier.T7, kind, spec.enchantments()).get("wind_burst")) : Map.of();
+            // Il result salvato non scrive i livelli (dipendono da Apothic; il craft vero è craft_chain_all), ma getResultItem
+            // (guidebook, EMI/JEI/REI) mostra i preimpostati della modalità (FusionShrineResultMixin).
+            Map<String, Integer> wantResult = forMode(SATier.T7, kind, spec.enchantments());
             if (!got.equals(wantResult)) problems.add(id + ": incantesimi del risultato " + got + " invece di " + wantResult);
             Map<String, Integer> dflt = new HashMap<>();
             SAItems.defaultEnchantments(t7).forEach((k, v) -> dflt.put(k.location().getPath(), v));
@@ -370,10 +371,11 @@ public final class SACraftTests {
                 continue;
             }
             var got = enchMap(((FusionShrineRecipe) holder.get().value()).getResultItem(access));
-            if (!got.isEmpty()) problems.add(id(t6) + ": il result della ricetta ha incantesimi scritti a mano " + got);
             Map<String, Integer> dflt6 = new HashMap<>();
             SAItems.defaultEnchantments(t6).forEach((k, v) -> dflt6.put(k.location().getPath(), v));
             if (!dflt6.equals(forMode(SATier.T6, e.getKey(), e.getValue()))) problems.add(id(t6) + ": incantesimi di default " + dflt6 + " invece di " + forMode(SATier.T6, e.getKey(), e.getValue()));
+            // getResultItem mostra i preimpostati della modalità (FusionShrineResultMixin).
+            if (!got.equals(dflt6)) problems.add(id(t6) + ": il result mostrato ha " + got + " invece di " + dflt6);
         }
         finish(helper, "ricette T7 e T6 corrette", problems, report);
     }
@@ -412,8 +414,8 @@ public final class SACraftTests {
             if (Math.abs(r.getExperience() - spec.xp()) > 1e-4) problems.add(id + ": xp " + r.getExperience() + " invece di " + spec.xp());
             if (!r.areYieldAndEfficiencyUpgradesDisabled()) problems.add(id + ": upgrade Yield non disabilitati");
             var got = enchMap(r.getResultItem(access));
-            // Il result della ricetta non scrive i livelli (dipendono da Apothic): li mette il codice (craft_chain_all); solo la mazza ha il Wind Burst intrinseco.
-            Map<String, Integer> wantResult = kind.equals("mace") ? Map.of("wind_burst", forMode(SATier.T8, kind, spec.enchantments()).get("wind_burst")) : Map.of();
+            // getResultItem mostra i preimpostati della modalità (FusionShrineResultMixin); il craft vero è craft_chain_all.
+            Map<String, Integer> wantResult = forMode(SATier.T8, kind, spec.enchantments());
             if (!got.equals(wantResult)) problems.add(id + ": incantesimi del risultato " + got + " invece di " + wantResult);
             Map<String, Integer> dflt = new HashMap<>();
             SAItems.defaultEnchantments(t8).forEach((k, v) -> dflt.put(k.location().getPath(), v));
@@ -474,8 +476,8 @@ public final class SACraftTests {
             if (Math.abs(r.getExperience() - spec.xp()) > 1e-4) problems.add(id + ": xp " + r.getExperience() + " invece di " + spec.xp());
             if (!r.areYieldAndEfficiencyUpgradesDisabled()) problems.add(id + ": upgrade Yield non disabilitati");
             var got = enchMap(r.getResultItem(access));
-            // Il result della ricetta non scrive i livelli (dipendono da Apothic): li mette il codice (craft_chain_all); solo la mazza ha il Wind Burst intrinseco.
-            Map<String, Integer> wantResult = kind.equals("mace") ? Map.of("wind_burst", forMode(SATier.ALLOY, kind, spec.enchantments()).get("wind_burst")) : Map.of();
+            // getResultItem mostra i preimpostati della modalità (FusionShrineResultMixin); il craft vero è craft_chain_all.
+            Map<String, Integer> wantResult = forMode(SATier.ALLOY, kind, spec.enchantments());
             if (!got.equals(wantResult)) problems.add(id + ": incantesimi del risultato " + got + " invece di " + wantResult);
             Map<String, Integer> dflt = new HashMap<>();
             SAItems.defaultEnchantments(t9).forEach((k, v) -> dflt.put(k.location().getPath(), v));

@@ -340,9 +340,9 @@ public final class SAGameTests {
         ItemStack out = recipe.getResultItem(helper.getLevel().registryAccess());
         if (!out.is(item)) problems.add("la ricetta produce " + out + " invece di " + itemId);
 
-        // La ricetta non scrive i livelli (dipendono da Apothic Enchanting, SAEnchantLevels): li mette GatedSpectrumRecipeMixin dai
-        // preimpostati dell'oggetto, e il craft vero lo controlla SACraftTests.craft_chain_all. Qui: nessun incantesimo nel result,
-        // e l'oggetto accetta quelli preimpostati.
+        // La ricetta non scrive i livelli (dipendono da Apothic Enchanting, SAEnchantLevels): il craft li mette
+        // GatedSpectrumRecipeMixin (lo controlla SACraftTests.craft_chain_all), getResultItem li mostra con
+        // FusionShrineResultMixin. Qui: il result mostrato ha i preimpostati, e l'oggetto li accetta.
         Map<ResourceKey<Enchantment>, Integer> expected = SAItems.defaultEnchantments(item);
         if (expected.isEmpty()) problems.add("nessun incantesimo preimpostato");
         ItemEnchantments ench = out.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
@@ -351,10 +351,11 @@ public final class SAGameTests {
             Holder<Enchantment> h = registry.getOrThrow(e.getKey());
             if (!stack.supportsEnchantment(h)) problems.add("non accetta " + e.getKey().location());
         }
-        // La mazza ha sempre il Wind Burst intrinseco (SATools.Mace), al livello dei preimpostati.
-        boolean intrinsic = item instanceof cromocon.spectralascension.item.SATools.Mace;
-        if (intrinsic ? ench.size() != 1 : !ench.isEmpty())
-            problems.add("il result della ricetta ha incantesimi scritti a mano (" + ench + "): dipendono da Apothic, li mette il codice");
+        for (var e : expected.entrySet()) {
+            int shown = ench.getLevel(registry.getOrThrow(e.getKey()));
+            if (shown != e.getValue()) problems.add("il result mostrato ha " + e.getKey().location() + " " + shown + " invece di " + e.getValue());
+        }
+        if (ench.size() != expected.size()) problems.add("il result mostrato ha " + ench + " invece dei soli preimpostati " + expected);
 
         var required = ((GatedRecipe<?>) recipe).getRequiredAdvancement();
         if (required.isEmpty() || !required.get().equals(unlock)) {

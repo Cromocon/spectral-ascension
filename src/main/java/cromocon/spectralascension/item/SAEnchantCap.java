@@ -1,12 +1,16 @@
 package cromocon.spectralascension.item;
 
 import cromocon.spectralascension.SpectralAscension;
+import de.dafuqs.spectrum.api.item.Preenchanted;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 
@@ -98,6 +102,21 @@ public final class SAEnchantCap {
 
     public static boolean isOurs(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(SpectralAscension.MOD_ID);
+    }
+
+    /**
+     * In place: se {@code stack} è un NOSTRO oggetto {@link Preenchanted}, ci unisce gli incantesimi preimpostati
+     * dell'oggetto (per lo stesso incantesimo vince il livello più alto). Altrimenti non fa niente.
+     */
+    public static void mergeDefaultEnchantments(ItemStack stack, HolderLookup.Provider registries) {
+        if (!isOurs(stack) || !(stack.getItem() instanceof Preenchanted preenchanted)) return;
+        ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(stack.getTagEnchantments());
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : Preenchanted.buildDefaultEnchantments(registries, preenchanted).entrySet()) {
+            if (merged.getLevel(e.getKey()) < e.getIntValue()) {
+                merged.set(e.getKey(), e.getIntValue());
+            }
+        }
+        EnchantmentHelper.setEnchantments(stack, merged.toImmutable());
     }
 
     /**
