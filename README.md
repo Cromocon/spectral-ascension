@@ -81,7 +81,7 @@ Spectral Ascension adds its own chapters to Spectrum's guidebook, written as jou
 
 Get the latest version on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectral-ascension).
 
-Every version is also published as a release, with the jar attached, on [Forgejo](https://git.artysan.me/cromocon/spectral-ascension/releases) and [GitHub](https://github.com/Cromocon/spectral-ascension/releases).
+Every version is also published as a release, with the jar attached, on [GitHub](https://github.com/Cromocon/spectral-ascension/releases).
 
 ## Requirements
 
@@ -120,6 +120,5 @@ LGPL-3.0-only
 
 ## Source code and issues
 
-- Source code: https://git.artysan.me/cromocon/spectral-ascension (main repository)
-- Mirror: https://github.com/Cromocon/spectral-ascension
+- Source code: https://github.com/Cromocon/spectral-ascension
 - Bug reports and suggestions: https://github.com/Cromocon/spectral-ascension/issues

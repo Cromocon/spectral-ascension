@@ -11,10 +11,9 @@ on:
 
 jobs:
   check:
-    # "docker" is the light runner on atlas (capacity 1); the heavy runner has only the heavy/quick labels.
-    runs-on: docker
+    runs-on: ubuntu-latest
     timeout-minutes: 60
-    # A newer push to the same branch cancels the older run, so runs do not queue on the single light slot.
+    # A newer push to the same branch cancels the older run.
     concurrency:
       group: check-${{ github.ref }}
       cancel-in-progress: true
@@ -29,11 +28,16 @@ jobs:
         run: |
           apt-get update -qq
           # The tools/ scripts used here (validate, gen_data, check_log) need only the Python standard library:
-          # Pillow is for the texture_*.py scripts, which CI does not run. nodejs is needed by the checkout action.
-          apt-get install -y -qq --no-install-recommends python3 git ca-certificates nodejs
+          # Pillow is for the texture_*.py scripts, which CI does not run.
+          apt-get install -y -qq --no-install-recommends python3 git ca-certificates
 
       - name: Check out
-        uses: https://data.forgejo.org/actions/checkout@v4
+        uses: actions/checkout@v4
+
+      # The workspace belongs to the runner user, the container runs as root: without this git refuses the repo
+      # ("dubious ownership") and the "Generated data is up to date" check below could not see any change.
+      - name: Trust the workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       # tools/reset_test_world.py is not in the repo and build.gradle skips it (onlyIf), so the world is created fresh.
       # One Gradle run: if build or compileDevJava fails, Gradle stops before the GameTest, its error is in the output above
@@ -66,7 +70,8 @@ jobs:
       - name: Generated data is up to date
         run: |
           python3 -I tools/gen_data.py
-          if [ -n "$(git status --porcelain -- src/)" ]; then
+          changes=$(git status --porcelain -- src/) || { echo "::error::git status failed"; exit 1; }
+          if [ -n "$changes" ]; then
             echo "::error::tools/gen_data.py changed files under src/: the committed data is not aligned with the generator. Run 'python3 -I tools/gen_data.py' locally and commit the result."
             git status --short -- src/ | head -50
             git diff --stat -- src/ | tail -20
