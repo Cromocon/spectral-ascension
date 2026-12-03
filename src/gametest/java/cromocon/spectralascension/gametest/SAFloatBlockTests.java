@@ -8,8 +8,10 @@ import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -17,6 +19,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import static cromocon.spectralascension.gametest.SATestUtil.finish;
@@ -34,36 +37,89 @@ public final class SAFloatBlockTests {
     private SAFloatBlockTests() {
     }
 
-    private static FloatBlockEntity floating(GameTestHelper helper, BlockPos rel) {
-        var list = helper.getLevel().getEntitiesOfClass(FloatBlockEntity.class, new AABB(helper.absolutePos(rel)).inflate(0.6));
-        return list.isEmpty() ? null : list.getFirst();
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("spectral_ascension_gametest", Comparator.comparingLong(ChunkPos::toLong), 300);
+    private static final int[] SLOT_Y = {22, 20, 5, 3};
+
+    /**
+     * Gli slot stanno tutti nella colonna della struttura (x 0, z 0), a quote diverse: stratine in alto, che cadono, e
+     * paltaeria in basso, che salgono, quindi si allontanano subito e non si scontrano (scontro = Hoverblock, l'entità
+     * sparisce). Prima erano in riga (x 0-6): con i test vicini a 6 blocchi in x, lo slot 3 di un test era lo slot 0 del
+     * successivo (un paltaeria di uno si scontrava con lo stratine dell'altro, o la ricerca trovava l'entità sbagliata), e
+     * a cavallo di un confine di chunk le entità non tickano (il GameTest forza solo il chunk della struttura 1x1x1).
+     * Nella colonna della struttura nessuno dei due può succedere. La causa che restava, il ticket del chunk tolto da un
+     * altro test, è in floatCheck.
+     */
+    private static BlockPos slot(int i) {
+        return new BlockPos(0, SLOT_Y[i], 0);
+    }
+
+    /**
+     * L'entità di {@code rel} che porta proprio {@code block}, la più vicina allo slot (null se non c'è). Si cerca per blocco
+     * e non "la prima entità vicina": nel test ogni slot ha un blocco diverso, e a coordinate di test enormi (il server dei
+     * GameTest piazza i test fino a +-15 milioni di blocchi) una vicina poteva finire nel box dello slot accanto.
+     */
+    private static FloatBlockEntity floating(GameTestHelper helper, BlockPos rel, Block block) {
+        BlockPos abs = helper.absolutePos(rel);
+        return helper.getLevel().getEntitiesOfClass(FloatBlockEntity.class, new AABB(abs).inflate(1.2, 1.5, 1.2),
+                        e -> e.getBlockState().getBlock() == block).stream()
+                .min(Comparator.comparingDouble(e -> e.distanceToSqr(abs.getX() + .5, abs.getY() + .5, abs.getZ() + .5)))
+                .orElse(null);
+    }
+
+    /** Descrive dove sono le FloatBlockEntity vicine allo slot (per il messaggio d'errore quando quella giusta manca). */
+    private static String nearby(GameTestHelper helper, BlockPos rel) {
+        BlockPos abs = helper.absolutePos(rel);
+        var all = helper.getLevel().getEntitiesOfClass(FloatBlockEntity.class, new AABB(abs).inflate(4, 4, 4));
+        if (all.isEmpty()) return "nessuna FloatBlockEntity nei dintorni (slot a " + abs.toShortString() + ")";
+        StringBuilder sb = new StringBuilder("slot a " + abs.toShortString() + ", entità vicine:");
+        for (var e : all) sb.append(' ').append(e.getBlockState().getBlock()).append(" a ").append(e.position());
+        return sb.toString();
     }
 
     /** Piazzati senza appoggio (sotto per lo stratine, sopra per il paltaeria) diventano entità e si muovono nel verso giusto. */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void gem_blocks_float_like_spectrum(GameTestHelper helper) {
-        // x: stratine nostro, stratine Spectrum, paltaeria nostro, paltaeria Spectrum; stessa quota di partenza
+        floatCheck(helper);
+    }
+
+    private static void floatCheck(GameTestHelper helper) {
+        // Il chunk di un test appena piazzato, lontano da tutto, è "freddo": per qualche tick non tickano né i blocchi (il
+        // blocco non diventa entità) né le entità (restano ferme, dy 0). Si parte solo quando tickano le entità.
+        // Il chunk della colonna ha un ticket tutto nostro (raggio 2 = livello 31, entità che tickano): quello del GameTest
+        // lo toglie il primo test che finisce nello stesso chunk (i test stanno a 6 x 7 blocchi, due o tre per chunk, e i lotti
+        // partono tutti insieme), e le entità restano ferme (tickCount 0, dy 0) a metà del nostro.
+        ChunkPos chunk = new ChunkPos(helper.absolutePos(slot(0)));
+        helper.getLevel().getChunkSource().addRegionTicket(TICKET, chunk, 2, chunk);
+        SATestUtil.whenReady(helper, () -> helper.getLevel().isPositionEntityTicking(helper.absolutePos(slot(0))), () -> floatRun(helper,
+                () -> helper.getLevel().getChunkSource().removeRegionTicket(TICKET, chunk, 2, chunk)));
+    }
+
+    private static void floatRun(GameTestHelper helper, Runnable release) {
+        // slot 0-3: stratine nostro, stratine Spectrum, paltaeria nostro, paltaeria Spectrum
         Block[] blocks = {SABlocks.STRATINE_GEM_BLOCK.get(), SpectrumBlocks.STRATINE_FLOATBLOCK.get(),
                 SABlocks.PALTAERIA_GEM_BLOCK.get(), SpectrumBlocks.PALTAERIA_FLOATBLOCK.get()};
-        for (int i = 0; i < 4; i++) helper.setBlock(new BlockPos(i * 2, 4, 3), blocks[i]);
+        for (int i = 0; i < 4; i++) helper.setBlock(slot(i), blocks[i]);
         helper.runAfterDelay(15, () -> {
+          try {
             List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+            FloatBlockEntity[] found = new FloatBlockEntity[4];
             double[] y0 = new double[4];
             for (int i = 0; i < 4; i++) {
-                BlockPos rel = new BlockPos(i * 2, 4, 3);
+                BlockPos rel = slot(i);
                 if (!helper.getBlockState(rel).isAir()) problems.add(blocks[i] + ": il blocco è rimasto al suo posto");
-                FloatBlockEntity e = floating(helper, rel);
-                if (e == null) {
-                    problems.add(blocks[i] + ": nessuna FloatBlockEntity");
+                found[i] = floating(helper, rel, blocks[i]);
+                if (found[i] == null) {
+                    problems.add(blocks[i] + ": nessuna FloatBlockEntity che porti questo blocco (" + nearby(helper, rel) + ")");
                     continue;
                 }
-                if (e.getBlockState().getBlock() != blocks[i]) problems.add(blocks[i] + ": l'entità porta " + e.getBlockState().getBlock());
-                y0[i] = e.getY();
+                y0[i] = found[i].getY();
             }
             helper.runAfterDelay(10, () -> {
+              try {
                 for (int i = 0; i < 4; i++) {
-                    FloatBlockEntity e = floating(helper, new BlockPos(i * 2, 4, 3));
-                    if (e == null) {
+                    if (found[i] == null) continue; // già segnalato sopra
+                    FloatBlockEntity e = found[i];
+                    if (e.isRemoved()) {
                         // un'entità che ha già toccato terra (o il soffitto) non è un errore per sé, ma qui il vuoto è grande
                         problems.add(blocks[i] + ": entità sparita prima del tempo");
                         continue;
@@ -71,11 +127,20 @@ public final class SAFloatBlockTests {
                     double dy = e.getY() - y0[i];
                     boolean up = i >= 2;
                     report.add(blocks[i] + ": dy " + dy);
-                    if (up ? dy <= 0 : dy >= 0) problems.add(blocks[i] + ": si muove nel verso sbagliato (dy " + dy + ")");
+                    if (up ? dy <= 0 : dy >= 0) problems.add(blocks[i] + ": si muove nel verso sbagliato (dy " + dy + ", " + e.position() + ", tickCount " + e.tickCount
+                            + ", chunk con entità che tickano " + helper.getLevel().isPositionEntityTicking(e.blockPosition()) + ", velocità " + e.getDeltaMovement() + ")");
                     e.discard();
                 }
+                for (int i = 0; i < 4; i++) if (found[i] != null) found[i].discard();
                 finish(helper, "floatblock", problems, report);
+              } finally {
+                release.run(); // su ogni percorso, anche se il corpo lancia
+              }
             });
+          } catch (Throwable t) {
+              release.run(); // il corpo esterno ha lanciato prima di programmare il rilascio interno
+              throw t;
+          }
         });
     }
 
