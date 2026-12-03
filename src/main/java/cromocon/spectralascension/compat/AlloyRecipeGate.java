@@ -49,9 +49,38 @@ public final class AlloyRecipeGate {
         return id -> {
             JsonElement j = json.get(id);
             if (j == null) return false;
-            String text = j.toString();
-            return ALLOYS.stream().anyMatch(a -> text.contains("allthemodium:" + a + "_ingot"));
+            return mentionsIngot(j);
         };
+    }
+
+    private static final List<String> INGOT_IDS = ALLOYS.stream().map(a -> "allthemodium:" + a + "_ingot").toList();
+
+    /**
+     * Il JSON nomina un lingotto di lega? Stesso risultato di {@code toString().contains(...)} ma senza serializzare ogni
+     * ricetta (in ATM10 decine di migliaia a ogni caricamento): si scorrono chiavi e stringhe. Gli id non hanno caratteri
+     * che toString() scriverebbe in escape, quindi cercare nel testo grezzo equivale a cercare nel JSON serializzato.
+     */
+    static boolean mentionsIngot(JsonElement element) {
+        if (element.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+                if (containsIngot(entry.getKey()) || mentionsIngot(entry.getValue())) return true;
+            }
+            return false;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                if (mentionsIngot(child)) return true;
+            }
+            return false;
+        }
+        return element.isJsonPrimitive() && element.getAsJsonPrimitive().isString() && containsIngot(element.getAsString());
+    }
+
+    private static boolean containsIngot(String text) {
+        for (String id : INGOT_IDS) {
+            if (text.contains(id)) return true;
+        }
+        return false;
     }
 
     /** Id delle nostre ricette da togliere: quelle delle leghe con una ricetta produttrice non nostra. Logga una riga per lega. */

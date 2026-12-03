@@ -1,5 +1,5 @@
 // Menu di selezione della modalità del bident (BidentScreen, griglia "quick navigation" della workstaff di Spectrum).
-// Shift + tasto destro apre il menu; clic su una voce = scelta (pacchetto BidentModePayload al server).
+// Shift + tasto destro apre il menu; clic su una voce = scelta (pulsante del menu al server).
 // Posizioni delle voci rispetto al centro della finestra (coordinate GUI, centro delle caselle 32x32):
 //   spento = su [-4, -64], Ferocious = sinistra [-64, -4], Fractal = destra [56, -4], centro [0, 0] = chiudi.
 {

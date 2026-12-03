@@ -115,7 +115,7 @@ public class SABident extends MalachiteBidentItem implements SlotBackgroundEffec
     }
 
     /**
-     * Scelta dal menu, sul server (la chiama {@link BidentMenu#select} quando arriva BidentModePayload). Controlla che
+     * Scelta dal menu, sul server (la chiama {@link BidentMenu#select} quando arriva il pulsante del menu). Controlla che
      * nella mano ci sia un nostro bident e che l'indice sia una modalità, poi applica la modalità con
      * {@link #applyMode} e la mostra sopra la hotbar. Ritorna false (senza cambiare niente) se la richiesta non è valida.
      */

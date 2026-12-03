@@ -857,7 +857,7 @@ public final class SAGameTests {
 
     /**
      * Modalità del bident scelte dal menu, come in gioco: Shift + tasto destro apre il menu (BidentMenu, senza
-     * caricare il lancio) e la scelta arriva al server come in BidentModePayload (BidentMenu.select). Sceglie
+     * caricare il lancio) e la scelta arriva al server come il pulsante del menu (BidentMenu.clickMenuButton). Sceglie
      * Ferocious → Fractal → spento; in ogni modalità controlla Riptide incorporato (solo Ferocious) e velocità di
      * lancio (5 solo Fractal), e che la modalità sopravviva al salvataggio dello stack.
      */
@@ -919,7 +919,7 @@ public final class SAGameTests {
 
     /**
      * Come in gioco: Shift + tasto destro con il bident nella mano principale apre il menu (senza caricare il lancio
-     * né cambiare modalità), poi la scelta passa da BidentMenu.select, come il pacchetto BidentModePayload, e il
+     * né cambiare modalità), poi la scelta passa da BidentMenu.clickMenuButton, come il pulsante del menu, e il
      * menu si chiude.
      */
     private static void chooseFromMenu(GameTestHelper helper, ServerPlayer player, BidentMode mode) {
@@ -933,7 +933,7 @@ public final class SAGameTests {
         helper.assertTrue(SABident.getMode(player.getMainHandItem()) == before, "aprire il menu ha cambiato la modalità");
         BidentMenu menu = (BidentMenu) player.containerMenu;
         helper.assertTrue(menu.stillValid(player), "il menu del bident non risulta valido con il bident in mano");
-        helper.assertTrue(menu.select(player, mode.ordinal()), "il menu ha rifiutato la modalità " + mode);
+        helper.assertTrue(menu.clickMenuButton(player, mode.ordinal()), "il menu ha rifiutato la modalità " + mode);
         player.closeContainer();
     }
 
@@ -962,12 +962,12 @@ public final class SAGameTests {
         ItemStack before = player.getMainHandItem().copy();
 
         for (int index : new int[]{-1, BidentMode.values().length, 99, Integer.MAX_VALUE}) {
-            helper.assertTrue(!menu.select(player, index), "modalità non valida accettata: indice " + index);
+            helper.assertTrue(!menu.clickMenuButton(player, index), "modalità non valida accettata: indice " + index);
             helper.assertTrue(ItemStack.isSameItemSameComponents(before, player.getMainHandItem()),
                     "l'indice " + index + " ha cambiato il bident: " + player.getMainHandItem().getComponents());
         }
         // La modalità già attiva (Ferocious, uscita dalla fusione) è valida ma non cambia niente.
-        helper.assertTrue(menu.select(player, BidentMode.FEROCIOUS.ordinal()), "la modalità attiva è stata rifiutata");
+        helper.assertTrue(menu.clickMenuButton(player, BidentMode.FEROCIOUS.ordinal()), "la modalità attiva è stata rifiutata");
         helper.assertTrue(ItemStack.isSameItemSameComponents(before, player.getMainHandItem()), "riscegliere Ferocious ha cambiato il bident");
 
         // Un oggetto che non è un nostro bident: il menu non è più valido e la scelta viene rifiutata, anche per
@@ -976,7 +976,7 @@ public final class SAGameTests {
             ItemStack copy = other.copy();
             player.setItemInHand(InteractionHand.MAIN_HAND, copy);
             helper.assertTrue(!menu.stillValid(player), "il menu resta valido con " + other.getItem() + " in mano");
-            helper.assertTrue(!menu.select(player, BidentMode.FRACTAL.ordinal()), "modalità applicata a " + other.getItem());
+            helper.assertTrue(!menu.clickMenuButton(player, BidentMode.FRACTAL.ordinal()), "modalità applicata a " + other.getItem());
             helper.assertTrue(!SABident.selectMode(player, InteractionHand.MAIN_HAND, BidentMode.FRACTAL.ordinal()),
                     "selectMode accetta " + other.getItem());
             helper.assertTrue(ItemStack.isSameItemSameComponents(other, copy), other.getItem() + " è stato modificato: " + copy.getComponents());
