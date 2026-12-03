@@ -1,0 +1,14 @@
+# Keeps the SHA-pinned actions in .github/workflows up to date (one grouped PR a week, on the default branch).
+# Gradle dependencies are left out on purpose: NeoForge, Spectrum and the other mods follow the ATM10 instance.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: CI
