@@ -1,6 +1,7 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "${mod_license}"
+issueTrackerURL = "${mod_issues_url}"
 
 [[mods]]
 modId = "${mod_id}"
@@ -8,6 +9,8 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
+displayURL = "${mod_display_url}"
+credits = """Spectrum by DaFuqs and the Spectrum team; Allthemodium by thevortex and whatthedrunk; Modonomicon by klikli-dev."""
 
 [[mixins]]
 config = "${mod_id}.mixins.json"
