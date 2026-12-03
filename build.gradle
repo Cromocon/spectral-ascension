@@ -85,7 +85,8 @@ neoForge {
         }
         server { server(); programArgument '--nogui'; loadedMods = [mods.spectral_ascension] }
         // Server di test senza finestra: carica Spectrum, ATM e la mod, esegue i GameTest e si chiude.
-        // Uso: ./gradlew runGameTestServer  (poi: python3 -I tools/check_log.py)
+        // Uso: ./gradlew runGameTestServer  (poi: python3 -I tools/check_log.py; con -Papothic, -Patm, -Pultimine o
+        // -Pmeasure i test sono di più: aggiungere --expected N oppure --no-count)
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest   // classpath con i GameTest (src/gametest)
