@@ -33,13 +33,14 @@ import java.util.UUID;
  *       perché l'armatura indossata è sincronizzata) + gli attributi del circlet (lava_speed, lava_visibility).</li>
  *   <li><b>T9 (Ring of Aerial Grace negli stivali T9):</b> volo da creativa con l'attributo {@code neoforge:creative_flight}
  *       (sincronizzato al client), che consuma Ink bianco al secondo mentre si vola: {@link #flightCost}
- *       = 228, 205, 185, 150, 125, 90, 0 per livello 0-6 del ring fuso negli stivali (a livello 6, ring pieno, il volo è gratis).
+ *       = 456, 380, 300, 230, 160, 100, 50 per livello 0-6 del ring fuso negli stivali. Mai gratis (utente 2026-12-03:
+ *       con il Vantaclast di Spectrum 1.13 riempire gli stivali è facile, il volo deve restare legato all'Ink).
  *       Senza Ink o togliendo un pezzo il volo si spegne e si scende con Slow Falling fino a terra.</li>
  * </ul>
  */
 public final class SAArmorPowers {
-    /** Ink bianco al secondo del volo per livello del ring 0-6 (i livelli di Spectrum): valori scelti dall'utente; Palette piena (409 600) ≈ 30/33/37/46/55/76 min per livello 0-5 (decisione utente 2026-12-02). */
-    private static final long[] FLIGHT_COSTS = {228, 205, 185, 150, 125, 90, 0};
+    /** Ink bianco al secondo del volo per livello del ring 0-6 (i livelli di Spectrum): valori scelti dall'utente; Palette piena (409 600) ≈ 15/18/23/30/43/68/137 min per livello 0-6 (decisione utente 2026-12-03). */
+    private static final long[] FLIGHT_COSTS = {456, 380, 300, 230, 160, 100, 50};
     public static final int MAX_RING_LEVEL = 6;
     private static final ResourceLocation FLIGHT_ID = SpectralAscension.id("prismatic_set_flight");
     private static final ResourceLocation LAVA_SPEED_ID = SpectralAscension.id("umbral_set_lava_speed");

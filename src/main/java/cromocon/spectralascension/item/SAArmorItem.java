@@ -98,9 +98,7 @@ public class SAArmorItem extends BedrockArmorItem {
         }
         if (tier == SATier.ALLOY) {
             long cost = SAArmorSet.tooltipFlightCost(stack);
-            tooltip.add(cost == 0
-                    ? Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.flight_free").withStyle(ChatFormatting.BLUE)
-                    : Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.flight",
+            tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.flight",
                     Component.literal(String.valueOf(cost)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
         }
         tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.trinkets_disabled").withStyle(ChatFormatting.GRAY));

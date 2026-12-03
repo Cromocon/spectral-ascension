@@ -632,15 +632,15 @@ ARMOR_SET_PAGES = {
                    "However, once the full set is on, the Dike trinkets I fused into it seem to stop working; the others "
                    "still add their Dike.\\\n\\\n"
                    "The Ring of Aerial Grace in the boots lets me fly as I please, but flying drinks the White Ink I "
-                   "carry with me; the more Ink I poured into the boots, the less it drinks, and once they would take no "
-                   "more, it stopped drinking altogether. When the Ink runs dry, I drift slowly back to the ground.",
+                   "carry with me; the more Ink I poured into the boots, the less it drinks, but it never stopped "
+                   "completely, not even once they would take no more. When the Ink runs dry, I drift slowly back to the ground.",
         "text_it": "Indossare tutti e quattro i pezzi sembra che continui a mantenere le proprietà dell'**Azure Dike** che ho "
                    "usato nella creazione iniziale.\\\n\\\n"
                    "Tuttavia sembra che una volta indossati gli accessori di Dike che ci ho fuso non facciano più il loro "
                    "effetto; gli altri aggiungono ancora il loro Dike.\\\n\\\n"
                    "Il Ring of Aerial Grace negli stivali mi lascia volare come voglio, ma il volo beve l'Ink bianco "
-                   "che porto con me; più Ink ho riversato negli stivali, meno ne beve, e quando non ne hanno accettato "
-                   "più ha smesso di berne del tutto. Quando l'Ink finisce, scendo piano piano a terra.",
+                   "che porto con me; più Ink ho riversato negli stivali, meno ne beve, ma non ha mai smesso del tutto, "
+                   "nemmeno quando non ne hanno accettato più. Quando l'Ink finisce, scendo piano piano a terra.",
     },
 }
 
@@ -1866,8 +1866,6 @@ def main():
     lang["it_it"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set completo (umbrale o superiore): immune a fuoco e lava"
     lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Full Prismatic set: flight, uses %s White Ink per second"
     lang["it_it"][f"item.{MOD}.armor.tooltip.flight"] = "Set prismatico completo: volo, consuma %s Ink bianco al secondo"
-    lang["en_us"][f"item.{MOD}.armor.tooltip.flight_free"] = "Full Prismatic set: flight, no Ink needed"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.flight_free"] = "Set prismatico completo: volo senza Ink"
     for code in ("en_us", "it_it"):  # tooltip rimosso (protezione a Ink dell'armatura eliminata)
         lang[code].pop(f"item.{MOD}.armor.tooltip.ink_protection", None)
     lang["en_us"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
