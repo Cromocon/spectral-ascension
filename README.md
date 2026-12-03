@@ -1,5 +1,11 @@
 # Spectral Ascension
 
+[![CurseForge downloads](https://img.shields.io/curseforge/dt/1828261?logo=curseforge&label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/spectral-ascension)
+[![Latest release](https://img.shields.io/github/v/release/Cromocon/spectral-ascension?label=release)](https://github.com/Cromocon/spectral-ascension/releases)
+[![License: LGPL-3.0](https://img.shields.io/badge/license-LGPL--3.0-blue)](COPYING.LESSER)
+![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-62b47a)
+![NeoForge](https://img.shields.io/badge/loader-NeoForge-e68c2c)
+
 Four new tiers of Spectrum equipment for the late game of All the Mods 10.
 
 Spectral Ascension is an unofficial addon for [Spectrum](https://github.com/DaFuqs/Spectrum), made for the **All the Mods 10** modpack. In Spectrum, bedrock gear is where the road ends; in ATM10, that point comes long before the game is over. This addon continues the climb with four tiers, **Trichromatic**, **Umbral**, **Argent** and **Prismatic**, each one tied to the metals of Allthemodium and built on the tools, weapons and armor you already know from Spectrum.
@@ -23,7 +29,7 @@ Each tier has 16 pieces: a full set of tools, Spectrum's special weapons, a mace
 - **Argent** follows with unobtainium.
 - **Prismatic** crowns the climb with Allthemodium's alloys.
 
-Each tier mines like the Allthemodium tools of its metal, hits harder than the one before, and comes pre-enchanted with stronger signature enchantments. Everything is unbreakable and fireproof, like Spectrum's bedrock gear, and every item and armor piece is animated.
+Each tier mines like the Allthemodium tools of its metal, hits harder than the one before, and comes pre-enchanted with stronger signature enchantments. Everything is unbreakable and fireproof, like Spectrum's bedrock gear, and Prismatic gear is animated.
 
 ## What is in a tier
 
@@ -50,14 +56,14 @@ With Apotheosis installed, every item of the four tiers has gem sockets: 1 on Tr
 Spectral Ascension aligns Spectrum's enchanting with the enchantment caps of ATM10:
 
 - the Enchanter never copies a vanilla enchantment above the ATM10 cap, from any book or item;
-- overenchanting at the Enchanter unlocks with an advancement, earned by finding an enchanted book or item above the vanilla maximum (Spectral Ascension's own gear does not count);
+- overenchanting at the Enchanter unlocks with an advancement, earned with both an enchanted book or item above the vanilla maximum and a built Enchanter, in either order (Spectral Ascension's own gear does not count);
 - upgrading from one tier to the next keeps your enchantments, and when both pieces share one the higher level wins;
 - neither the vanilla anvil nor Spectrum's Bedrock Anvil lowers the enchantments already on our gear;
 - books extracted from our gear with Apothic Enchanting's tools come out within the ATM10 caps.
 
 ## World changes
 
-- **Shooting stars:** Colorful shooting stars fall more often. How many stars fall is unchanged.
+- **Shooting stars:** Colorful and Gemstone shooting stars fall more often. How many stars fall is unchanged.
 - **Mining Dimension:** shimmerstone, azurite, stratine and paltaeria ores generate in Allthemodium's Mining Dimension.
 
 ## Configuration
@@ -96,6 +102,20 @@ Tested setup:
 - Allthemodium 3.2.1
 - Java 21
 
+| | Version | In ATM10? |
+|---|---|---|
+| Minecraft | 1.21.1 | yes |
+| NeoForge | 21.1.265 or newer | yes |
+| Spectrum | 1.13.x | **no**: add it yourself |
+| Revelationary | 1.5.2 | **no**: add it yourself |
+| Allthemodium | 3.2.1 or newer | yes |
+| Curios | 9.5.1 or newer | yes |
+| Apothic Enchanting, Apotheosis (optional) | any | yes |
+| SpectrumJEI (optional) | any | no |
+| Overloaded Armor Bar (optional) | any | yes |
+
+Spectrum also needs Modonomicon, and Allthemodium needs GeckoLib: ATM10 includes both.
+
 Spectrum and Allthemodium are required and must be installed separately, together with their own dependencies. **Spectrum is not part of ATM10**: add Spectrum and Revelationary to the pack yourself. Allthemodium, Modonomicon, Curios and GeckoLib are already included in ATM10.
 
 The addon also works with Apothic Enchanting and Apotheosis, which are part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10). Our higher tiers go past a full armor bar: Overloaded Armor Bar (optional, part of ATM10) shows the extra armor points on the bar.
@@ -110,15 +130,29 @@ Known limitations:
 - The ATM10 enchantment caps are a fixed table matching ATM10's defaults; they do not follow changes to Apothic Enchanting's configuration.
 - On a dedicated server, the tooltips of the ultra greatsword and crossbow can fail if another mod asks for them on the server side. The error comes from inside Spectrum and affects Spectrum's own glass crest items too.
 
+## FAQ
+
+**Client or server?** Both: install it on the client and on the server.
+
+**Forge or Fabric?** NeoForge only.
+
+**Can I use it outside ATM10?** It is made for ATM10, but it only needs Spectrum and Allthemodium with their dependencies.
+
+**Is Spectrum included in ATM10?** No. Add Spectrum and Revelationary to the pack yourself.
+
+**Something does not work.** Open an [issue](https://github.com/Cromocon/spectral-ascension/issues/new/choose) with your versions and the log.
+
 ## How it is made
 
 This addon is developed together with AI, which is used to write the code. I, Cromocon, make the textures and test that everything works.
 
 ## License
 
-LGPL-3.0-only
+LGPL-3.0-only. The license text is in [COPYING.LESSER](COPYING.LESSER); it builds on the GNU GPL-3.0, in [COPYING](COPYING). Both files are also inside the jar, in `META-INF/`.
 
 ## Source code and issues
 
 - Source code: https://github.com/Cromocon/spectral-ascension
 - Bug reports and suggestions: https://github.com/Cromocon/spectral-ascension/issues
+
+To contribute, read [CONTRIBUTING](.github/CONTRIBUTING.md).

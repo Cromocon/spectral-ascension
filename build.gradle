@@ -216,6 +216,8 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_version                 : mod_version,
             mod_authors                 : mod_authors,
             mod_description             : mod_description,
+            mod_issues_url              : mod_issues_url,
+            mod_display_url             : mod_display_url,
             spectrum_version_range      : spectrum_version_range,
             allthemodium_version_range  : allthemodium_version_range,
             curios_version_range        : curios_version_range,
@@ -227,6 +229,12 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+// Testi della licenza (LGPL-3.0 più il GPL-3.0 che richiama) nel jar, in META-INF/. Percorsi relativi al progetto: compatibile con la configuration cache.
+tasks.named('jar') {
+    from('COPYING') { into 'META-INF' }
+    from('COPYING.LESSER') { into 'META-INF' }
+}
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 

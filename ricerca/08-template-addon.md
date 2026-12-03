@@ -81,7 +81,7 @@ Struttura dati che si aggiungerà man mano. I percorsi vengono da [01](01-pedest
 
 ## Identità della mod
 
-- **Deciso:** mod id `spectral_ascension` (non si cambia dopo il rilascio: romperebbe i mondi), package `cromocon.spectralascension`, licenza LGPL-3.0 come Spectrum (`mod_license=LGPL-3.0-only`). Va aggiunto il file `LICENSE` con il testo LGPL-3.0 nel repository.
+- **Deciso:** mod id `spectral_ascension` (non si cambia dopo il rilascio: romperebbe i mondi), package `cromocon.spectralascension`, licenza LGPL-3.0 come Spectrum (`mod_license=LGPL-3.0-only`). Vanno aggiunti nel repository `COPYING.LESSER` (testo LGPL-3.0) e `COPYING` (GPL-3.0, che l'LGPL richiama).
 - **Autori** (`mod_authors`), oggi `TODO`. La descrizione dice già "made and maintained by us", come chiesto da DaFuqs.
 
 ## Fonti
