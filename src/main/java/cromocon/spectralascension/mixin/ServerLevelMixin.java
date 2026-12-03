@@ -25,7 +25,7 @@ public abstract class ServerLevelMixin {
         }
         if (SATools.Workstaff.isBreakingArea()) {
             ci.cancel();
-        } else {
+        } else if (WorkstaffArea.countDestroyEventsForTests) {
             WorkstaffArea.destroyEventsForTests++;
         }
     }

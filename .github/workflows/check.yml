@@ -63,14 +63,10 @@ jobs:
           if [ ! -f "$log" ]; then
             echo "::error::GameTest log $log not found: build or GameTest did not run (gradle exit code $rc)"; exit 1
           fi
-          # check_log.py exits with 1 on errors that mention the mod or on failed tests. It does not exit with
+          # check_log.py exits with 1 on errors that mention the mod, on failed tests, or when the number of tests run differs
+          # from tools/gametest_count.txt (update that file when a GameTest is added or removed). It does not exit with
           # non-zero for the generic ERROR lines (spawn placement, RuntimeDistCleaner Screen), which are only printed.
           python3 -I tools/check_log.py "$log" || { echo "::error::tools/check_log.py found problems"; exit 1; }
-          # check_log.py would also pass if no test ran at all: "All N required tests passed" with N >= 80 is required
-          # (the suite has more than 80 tests; a lower number means tests silently disappeared).
-          n=$(sed -nE 's/.*All ([0-9]+) required tests passed.*/\1/p' "$log" | tail -1)
-          echo "GameTest: ${n:-none} required tests passed"
-          [ "${n:-0}" -ge 80 ] || { echo "::error::Line 'All N required tests passed' with N >= 80 not found in the GameTest log (N=${n:-none})"; exit 1; }
           [ "$rc" = 0 ] || { echo "::error::runGameTestServer failed (exit code $rc)"; exit 1; }
 
       # Looks for the Spectrum/Allthemodium jars in $GRADLE_USER_HOME (or ~/.gradle), filled by the Gradle run above.

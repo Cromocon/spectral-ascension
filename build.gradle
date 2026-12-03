@@ -39,10 +39,11 @@ configurations {
 }
 
 repositories {
-    maven { url = 'https://maven.is-immensely.gay/releases' }                 // Revelationary, Fractal, Arrowhead (DaFuqs)
-    maven { url = 'https://dl.cloudsmith.io/public/klikli-dev/mods/maven/' }  // Modonomicon
-    maven { url = 'https://maven.theillusivec4.top/' }                        // Curios
-    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } // GeckoLib (richiesto da Allthemodium)
+    // Repository filtrati per gruppo: un artefatto non viene mai cercato (né può essere sostituito) in un repository che non è il suo.
+    maven { url = 'https://maven.is-immensely.gay/releases'; content { includeGroup 'de.dafuqs' } }                 // Revelationary, Fractal, Arrowhead (DaFuqs)
+    maven { url = 'https://dl.cloudsmith.io/public/klikli-dev/mods/maven/'; content { includeGroup 'com.klikli_dev' } }  // Modonomicon
+    maven { url = 'https://maven.theillusivec4.top/'; content { includeGroup 'top.theillusivec4.curios' } }          // Curios
+    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'; content { includeGroup 'software.bernie.geckolib' } } // GeckoLib (richiesto da Allthemodium)
     maven { url = 'https://maven.blamejared.com/'; content { includeGroup 'mezz.jei'; includeGroup 'net.mezzdev.config' } } // JEI (solo sviluppo)
     maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
     maven { url = 'https://cfa2.cursemaven.com';    content { includeGroup 'curse.maven' } }
@@ -227,3 +228,6 @@ sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// "build" deve compilare anche ciò che non fa parte della mod pubblicata: i GameTest (src/gametest) e il codice di solo sviluppo (src/dev).
+tasks.named('check') { dependsOn tasks.named('compileGametestJava'), tasks.named('compileDevJava') }

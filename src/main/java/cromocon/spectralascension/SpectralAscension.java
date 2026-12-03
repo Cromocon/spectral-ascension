@@ -64,6 +64,8 @@ public final class SpectralAscension {
         NeoForge.EVENT_BUS.addListener(SAArmorSet::onEquipmentChange); // game bus: Dike del set quando cambia l'armatura
         NeoForge.EVENT_BUS.addListener(SAArmorPowers::onEquipmentChange); // game bus: attributi in lava del set T7+
         NeoForge.EVENT_BUS.addListener(SAArmorPowers::onPlayerTick);   // game bus: volo del set T9 (Ink bianco)
+        NeoForge.EVENT_BUS.addListener(SAArmorPowers::onPlayerLoggedOut); // game bus: toglie il giocatore da DESCENDING
+        NeoForge.EVENT_BUS.addListener(SAArmorPowers::onServerStopped); // game bus: svuota DESCENDING
         modBus.addListener(SAApotheosis::onModifyDefaultComponents);   // mod bus: slot delle gemme di Apotheosis (se c'è)
         // game bus, LOWEST = dopo Apothic: libro estratto all'incudine da un nostro oggetto tagliato al tetto ATM10
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SAEnchantCap::onAnvilUpdate);
