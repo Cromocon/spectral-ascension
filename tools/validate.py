@@ -321,6 +321,8 @@ if not _oc_text:
 else:
     _cap_src = open(os.path.join(ROOT, "src/main/java/cromocon/spectralascension/item/SAEnchantCap.java"), encoding="utf-8").read()
     _cap = {k: int(v) for k, v in re.findall(r'Map\.entry\("(\w+)", (\d+)\)', _cap_src)}
+    if len(_cap) != 42:  # 42 incantesimi vanilla di ATM10_MAX: se la regex non li trova, i controlli sotto salterebbero in silenzio
+        err(f"SAEnchantCap.java: letti {len(_cap)} tetti ATM10 invece di 42 (la tabella ATM10_MAX ha cambiato forma?)")
     # Senza Apothic: tabella di base Java == gen_data (livello sul pezzo di Spectrum, o massimo vanilla), tetti = T8 più alto.
     _lv_src = open(os.path.join(ROOT, "src/main/java/cromocon/spectralascension/item/SAEnchantLevels.java"), encoding="utf-8").read()
     _java_base = {k: int(v) for k, v in re.findall(r'Map\.entry\("(\w+/\w+)", (\d+)\)', _lv_src)}
