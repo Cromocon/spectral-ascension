@@ -125,13 +125,18 @@ public final class WorkstaffArea {
         }
         ItemStack save = player.getMainHandItem();
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        sp.gameMode.destroyBlock(pos);
-        player.setItemInHand(InteractionHand.MAIN_HAND, save);
+        try {
+            sp.gameMode.destroyBlock(pos);
+        } finally {
+            player.setItemInHand(InteractionHand.MAIN_HAND, save); // anche con un'eccezione: la mano torna com'era
+        }
         return level.getBlockState(pos) != state ? state : null;
     }
 
     /** Eventi 2001 passati da ServerLevel.levelEvent (contati da ServerLevelMixin), per i GameTest. */
     public static int destroyEventsForTests;
+    /** Il conteggio di {@link #destroyEventsForTests} è spento di default (produzione): lo accendono i GameTest che lo leggono. */
+    public static boolean countDestroyEventsForTests;
 
     /** Eventi 2001 al massimo per un colpo ad area (oltre al blocco mirato, che ha i suoi). */
     public static final int MAX_BREAK_EFFECTS = 8;

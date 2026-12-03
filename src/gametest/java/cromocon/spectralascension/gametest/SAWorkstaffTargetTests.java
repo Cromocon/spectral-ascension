@@ -8,6 +8,7 @@ import de.dafuqs.spectrum.api.ink.color.InkColors;
 import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
 import de.dafuqs.spectrum.registries.SpectrumItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -305,13 +306,49 @@ public final class SAWorkstaffTargetTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, staff(helper, SAItems.PRISMATIC_WORKSTAFF.get(), 4));
 
         int before = WorkstaffArea.destroyEventsForTests;
-        player.gameMode.destroyBlock(center);
+        WorkstaffArea.countDestroyEventsForTests = true;
+        try {
+            player.gameMode.destroyBlock(center);
+        } finally {
+            WorkstaffArea.countDestroyEventsForTests = false;
+        }
         int events = WorkstaffArea.destroyEventsForTests - before;
         report.add("9×9: rimasti " + left(helper, wall) + "/81, eventi 2001 " + events);
         expect(problems, left(helper, wall) == 0, "9×9: rimasti " + left(helper, wall) + " blocchi invece di 0");
         expect(problems, events == WorkstaffArea.MAX_BREAK_EFFECTS + 1, "9×9: " + events + " eventi 2001 invece di 9");
         clearAround(helper, center, 16);
         finish(helper, "workstaff_area_capped_effects", problems, report);
+    }
+
+    /**
+     * Strumento a un colpo dalla rottura su un 9×9: si rompe sul primo blocco dell'area e il resto deve restare in piedi
+     * (prima il ciclo continuava a mani nude), e la mano principale non resta con lo strumento rotto.
+     */
+    @GameTest(template = EMPTY)
+    public static void workstaff_area_stops_when_tool_breaks(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        BlockPos feet = helper.absolutePos(new BlockPos(0, WALL_Y + 40, 0));
+        BlockPos center = feet.offset(0, 1, 2);
+        List<BlockPos> wall = new ArrayList<>();
+        for (int dx = -4; dx <= 4; dx++)
+            for (int dy = -4; dy <= 4; dy++) wall.add(center.offset(dx, dy, 0));
+        wall.forEach(p -> helper.getLevel().setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+        ServerPlayer player = mockPlayer(helper);
+        aim(player, feet, 0.0F, 0.0F);
+        ItemStack staff = staff(helper, SAItems.PRISMATIC_WORKSTAFF.get(), 4);
+        // Gli oggetti del mod sono indistruttibili: per rompere lo strumento a metà area lo si rende rompibile (10 usi, 1 rimasto).
+        staff.remove(DataComponents.UNBREAKABLE);
+        staff.set(DataComponents.MAX_DAMAGE, 10);
+        staff.setDamageValue(9);
+        player.setItemInHand(InteractionHand.MAIN_HAND, staff);
+
+        player.gameMode.destroyBlock(center);
+        long remaining = left(helper, wall);
+        report.add("strumento a 1 di durabilità: rimasti " + remaining + "/81, mano principale " + player.getMainHandItem() + " danno " + staff.getDamageValue() + "/" + staff.getMaxDamage());
+        expect(problems, remaining >= 70, "dopo la rottura dello strumento rimasti solo " + remaining + " blocchi su 81");
+        expect(problems, player.getMainHandItem().isEmpty(), "la mano principale non è vuota dopo la rottura dello strumento");
+        clearAround(helper, center, 16);
+        finish(helper, "workstaff_area_stops_when_tool_breaks", problems, report);
     }
 
     private static void expect(List<String> problems, boolean ok, String what) {

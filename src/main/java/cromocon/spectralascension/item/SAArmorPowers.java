@@ -16,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashSet;
@@ -127,6 +129,16 @@ public final class SAArmorPowers {
             DESCENDING.add(player.getUUID());
             descend(player);
         }
+    }
+
+    /** Il giocatore esce: la sua voce in DESCENDING non serve più. */
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        DESCENDING.remove(event.getEntity().getUUID());
+    }
+
+    /** Server fermo (anche in un mondo singolo): niente UUID rimasti da una partita all'altra. */
+    public static void onServerStopped(ServerStoppedEvent event) {
+        DESCENDING.clear();
     }
 
     /** Slow Falling breve rinnovato finché il giocatore non tocca terra (o acqua, o rivola): mai danno da caduta. */

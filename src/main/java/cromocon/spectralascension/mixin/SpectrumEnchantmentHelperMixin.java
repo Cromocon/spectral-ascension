@@ -1,13 +1,13 @@
 package cromocon.spectralascension.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import cromocon.spectralascension.item.SAEnchantCap;
 import de.dafuqs.spectrum.helpers.SpectrumEnchantmentHelper;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * La copia degli incantesimi dalle bowl dell'Enchanter all'oggetto centrale (e il suo costo in XP) passa da
@@ -24,9 +24,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(value = SpectrumEnchantmentHelper.class, remap = false)
 public abstract class SpectrumEnchantmentHelperMixin {
 
-    @Redirect(method = "collectHighestEnchantments",
+    @WrapOperation(method = "collectHighestEnchantments",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getEnchantmentsForCrafting(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/enchantment/ItemEnchantments;"))
-    private static ItemEnchantments spectral_ascension$capToAtm10(ItemStack stack) {
-        return SAEnchantCap.clamp(EnchantmentHelper.getEnchantmentsForCrafting(stack));
+    private static ItemEnchantments spectral_ascension$capToAtm10(ItemStack stack, Operation<ItemEnchantments> original) {
+        return SAEnchantCap.clamp(original.call(stack));
     }
 }

@@ -172,6 +172,9 @@ public final class SATools {
                 if (side != null && canUseAoE(player, stack)) {
                     Predicate<BlockState> filter = WorkstaffArea.minableFilter(stack);
                     for (BlockPos p : WorkstaffArea.positions(pos, side, getAoERange(stack))) {
+                        if (stack.isEmpty()) {
+                            break; // strumento rotto a metà area: niente blocchi rotti a mani nude
+                        }
                         BlockState state = WorkstaffArea.breakBlockWithDrops(player, stack, level, p, filter);
                         if (state != null) {
                             broken.add(p);

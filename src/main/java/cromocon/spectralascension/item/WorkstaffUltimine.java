@@ -15,7 +15,9 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
@@ -74,6 +76,16 @@ public final class WorkstaffUltimine {
     }
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+
+    @SubscribeEvent
+    static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        SESSIONS.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    static void onServerStopped(ServerStoppedEvent event) {
+        SESSIONS.clear();
+    }
 
     static {
         init(); // la classe si carica alla costruzione della mod (@EventBusSubscriber), prima dell'avvio del server
