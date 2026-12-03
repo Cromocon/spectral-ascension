@@ -112,9 +112,9 @@ public final class SAArmorPowers {
         }
         if (player.tickCount % 20 != 0) return; // Ink controllato (e pagato, se vola) una volta al secondo
         long cost = flightCost(player);
-        boolean ink = cost == 0 || (player.getAbilities().flying
+        boolean ink = player.getAbilities().flying
                 ? InkPowered.tryDrainEnergy(player, InkColors.WHITE, cost)
-                : InkPowered.hasAvailableInk(player, InkColors.WHITE, cost));
+                : InkPowered.hasAvailableInk(player, InkColors.WHITE, cost);
         if (ink && !has) flight.addTransientModifier(new AttributeModifier(FLIGHT_ID, 1, AttributeModifier.Operation.ADD_VALUE));
         else if (!ink && has) stopFlight(player, flight);
     }
