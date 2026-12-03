@@ -998,6 +998,7 @@ public final class SAFunctionTests {
             golem.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
             golem.setHealth(1000);
             ServerPlayer player = mockPlayer(helper);
+            noCrit(player);
             aim(player, helper.absolutePos(new BlockPos(1, 2, 4)), 180, 0);
             var bident = new de.dafuqs.spectrum.entity.entity.BidentEntity(helper.getLevel());
             bident.setPickupItemStack(enchanted(helper, item(tier, "bident")));
@@ -1014,5 +1015,16 @@ public final class SAFunctionTests {
             bident.discard();
         }
         finish(helper, "bident, danno da lancio", problems, report);
+    }
+
+    /**
+     * Apothic Attributes tira un critico (x1,5) sul danno inflitto dal giocatore con la sua probabilità di base (5%):
+     * il danno del lancio misurato diventava casuale. Si azzera il crit_chance del giocatore finto; senza la mod non fa nulla.
+     */
+    private static void noCrit(ServerPlayer player) {
+        net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+                .getHolder(net.minecraft.resources.ResourceLocation.parse("apothic_attributes:crit_chance"))
+                .map(player::getAttribute)
+                .ifPresent(inst -> inst.setBaseValue(0));
     }
 }

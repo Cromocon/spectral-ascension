@@ -5,8 +5,8 @@ Esce con codice 1 se trova errori, test falliti o se il numero di test eseguiti 
 
 Il numero atteso della run di default (quella della CI) sta in tools/gametest_count.txt: quando si aggiunge o si toglie
 un GameTest, va aggiornato nello stesso commit (così un test che sparisce in silenzio fa fallire il controllo, invece di
-restare sopra una soglia). I profili locali -Papothic, -Patm, -Pultimine e -Pmeasure eseguono altri test: con quelli si
-passa --expected N (numero esatto di quella run) oppure --no-count (basta che la riga "All N required tests passed" ci sia).
+restare sopra una soglia). I profili -Papothic, -Patm, -Pultimine (job `compat` della CI) e -Pmeasure eseguono altri test:
+con quelli si passa --expected N (per i primi tre il numero sta in tools/gametest_count_<profilo>.txt) oppure --no-count (basta che la riga "All N required tests passed" ci sia).
 """
 import argparse
 import os

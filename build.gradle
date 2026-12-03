@@ -110,6 +110,44 @@ neoForge {
 neoForge.addModdingDependenciesTo(sourceSets.dev)
 neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
+// Mod di ATM10 per i profili di compatibilità -Pultimine e -Patm (solo sviluppo e test, mai nel jar della mod).
+// Versioni = ATM10 8.5 (manifest.json del server pack 8.5: projectID e fileID di CurseForge), scaricate da curse.maven
+// ("curse.maven:<slug>-<projectId>:<fileId>"). Se libs/<profilo> contiene dei jar (copiati dall'istanza ATM10, cartella
+// fuori da git) si usano quelli, come in locale prima; senza libs/ (clone pulito, CI) si usano queste coordinate.
+// Per cambiare versione: nuovo fileId (https://api.cfwidget.com/<projectId> li elenca) e aggiornare il commento.
+def compatMods = [
+    ultimine: [
+        'ftb-ultimine-forge-386134:8231400',   // FTB Ultimine 2101.1.15
+        'architectury-api-419699:8492726',     // Architectury API 13.0.11
+        'ftb-library-forge-404465:9350706',    // FTB Library 2101.1.39
+        'ftb-teams-forge-404468:8724782',      // FTB Teams 2101.1.11
+        'ftb-ranks-forge-314905:8878560',      // FTB Ranks 2101.1.5
+    ],
+    atm: [
+        'immersive-engineering-231951:6733669',  // Immersive Engineering 12.4.2-194
+        'kubejs-238086:9396059',                 // KubeJS 2101.7.2-build.381
+        'rhino-416294:8463898',                  // Rhino 2101.2.8-build.91 (richiesto da KubeJS)
+        'architectury-api-419699:8492726',       // Architectury API 13.0.11 (richiesto da KubeJS)
+        'powah-rearchitected-633483:8011715',    // Powah Rearchitected 6.2.10
+        'allthecompressed-514045:7361502',       // AllTheCompressed 4.4.0 (le ricette Powah delle leghe usano i suoi blocchi)
+        'cloth-config-348521:5729127',          // Cloth Config 15.0.140 (richiesto da Powah)
+        'guideme-1173950:9366366',               // GuideME 21.1.22 (richiesto da Powah)
+        'ars-nouveau-401955:9423156',           // Ars Nouveau 5.13.4
+        'patchouli-306770:7730942',              // Patchouli 1.21.1-93 (richiesto da Ars Nouveau)
+        'industrial-foregoing-266515:8370717',   // Industrial Foregoing 3.6.39
+        'titanium-287342:9129904',               // Titanium 4.0.51 (richiesto da Industrial Foregoing)
+    ],
+]
+def useCompatMods = { String profile ->
+    if (!project.hasProperty(profile)) return
+    def localJars = fileTree(dir: "libs/${profile}", include: '*.jar')
+    if (!localJars.isEmpty()) {
+        dependencies.add('runtimeOnly', localJars)
+    } else {
+        compatMods[profile].each { dependencies.add('runtimeOnly', "curse.maven:${it}") }
+    }
+}
+
 dependencies {
     // Spectrum 1.13.0: solo su Modrinth (il maven di DaFuqs si ferma a 1.12.5). Il POM Modrinth è vuoto,
     // quindi le dipendenze di Spectrum vanno dichiarate a mano qui sotto.
@@ -152,22 +190,21 @@ dependencies {
     // da Modrinth (stessi jar dell'istanza ATM10). Solo sviluppo/test (runClient, runClientAuto, runGameTestServer): i GameTest
     // SAApothicTests girano solo con Apothic caricato. La config di Apothic dell'istanza (src/gametest-config/apotheosis) viene
     // copiata nella cartella della run da copyApothicConfig.
-    // -Pultimine: FTB Ultimine VERO (+ Architectury, FTB Library, FTB Teams) da libs/ultimine (jar copiati in sola lettura
-    // dall'istanza ATM10, cartella fuori da git). Solo sviluppo (runClient/runClientAuto), mai nel jar della mod.
-    if (project.hasProperty('ultimine')) {
-        runtimeOnly fileTree(dir: 'libs/ultimine', include: '*.jar')
-    }
-    // -Patm: Immersive Engineering, KubeJS, Powah, Ars Nouveau, Industrial Foregoing (+ dipendenze) da libs/atm (jar copiati in sola
-    // lettura dall'istanza ATM10, fuori da git), per i GameTest di SAAtmTests. Solo sviluppo, mai nel jar della mod.
-    if (project.hasProperty('atm')) {
-        runtimeOnly fileTree(dir: 'libs/atm', include: '*.jar')
-    }
+    // -Pultimine: FTB Ultimine VERO (+ Architectury, FTB Library, FTB Teams, FTB Ranks): jar in libs/ultimine se ci sono, altrimenti
+    // curse.maven (vedi compatMods). Solo sviluppo (runClient/runClientAuto), mai nel jar della mod.
+    useCompatMods('ultimine')
+    // -Patm: Immersive Engineering, KubeJS, Powah, Ars Nouveau, Industrial Foregoing (+ dipendenze): jar in libs/atm se ci sono,
+    // altrimenti curse.maven (vedi compatMods), per i GameTest di SAAtmTests. Solo sviluppo, mai nel jar della mod.
+    useCompatMods('atm')
     if (project.hasProperty('apothic')) {
         runtimeOnly "maven.modrinth:apothic-enchanting:1.21.1-1.6.4"
         runtimeOnly "maven.modrinth:apothic-attributes:1.21.1-2.11.0"
         runtimeOnly "maven.modrinth:placebo:1.21.1-9.9.4"
         // Apotheosis 8.9.0 (come ATM10): slot delle gemme (SAApotheosis, test in SAApothicTests).
         runtimeOnly "maven.modrinth:apotheosis:1.21.1-8.9.0"
+        // Patchouli 1.21.1-93 (ATM10 8.5, stessa coordinata di compatMods): la ricetta apotheosis:book usa il componente
+        // patchouli:book; senza, il RecipeManager logga "Parsing error loading recipe apotheosis:book".
+        runtimeOnly "curse.maven:patchouli-306770:7730942"
     }
 }
 
@@ -195,11 +232,57 @@ if (project.hasProperty('ultimine')) {
     tasks.matching { it.name in ['runClient', 'runClientAuto'] }.configureEach { dependsOn copyUltimineConfig }
 }
 
-// Con -Patm: lo script KubeJS di ATM10 che crea le ricette delle leghe (libs/atm/kubejs, copia fuori da git) nella cartella della run.
+// Con -Patm: lo script KubeJS di ATM10 che crea le ricette delle leghe, nella cartella della run (run/gametest/kubejs).
+// Se libs/atm/kubejs esiste (copia locale fuori da git) si usa quella. Altrimenti (clone pulito, CI) lo scarica fetchAtmScripts
+// dal repository pubblico di ATM10 (https://github.com/AllTheMods/ATM-10), al commit del tag 8.5 e con controllo SHA-256:
+// il contenuto del modpack non entra mai nella repo, resta in build/atm-kubejs (ignorata da git).
+// Servono lo script atm_alloys.js e lo schema della ricetta Dissolution Chamber di Industrial Foregoing (l'unica che quello
+// script usa). I 4 blocchi kubejs:*_essence_block che le sue ricette nominano li registra un nostro startup script di test
+// (src/gametest-config/atm/kubejs): lo startup script di ATM10 registra item di troppe altre mod. In ATM-10 stanno in
+// kubejs/data/industrialforegoing/kubejs/kjs72/recipe_schema (variante per KubeJS 7.2): KubeJS 2101.7.2 li legge solo da
+// data/<mod>/kubejs/recipe_schema, quindi la copia nella run toglie la cartella kjs72 (verificato: senza, le ricette IF falliscono).
+def atmScriptsCommit = '3e14816cdc476f4e6887026b6e40c578cf38f76c'   // AllTheMods/ATM-10, tag 8.5
+def atmScripts = [   // percorso nel repository ATM-10 : SHA-256
+    'kubejs/server_scripts/modpack/atm_alloys.js': 'c862e2afe084f3d55775a216b56deeeb06f617f8ce5c56016f2172e6bf048ca6',
+    'kubejs/data/industrialforegoing/kubejs/kjs72/recipe_schema/dissolution_chamber.json': '4471f76fc23f9a991bf490f6831b55db6444b7dfe4e3715c483b6078ed04ab6a',
+]
+def atmLocalKubejs = file('libs/atm/kubejs').directory
+def atmKubejsDir = layout.buildDirectory.dir('atm-kubejs').get().asFile
+var fetchAtmScripts = tasks.register('fetchAtmScripts') {
+    onlyIf('senza libs/atm/kubejs: scarica da ATM-10') { !atmLocalKubejs }
+    outputs.upToDateWhen { false }
+    doLast {
+        def root = atmKubejsDir
+        root.deleteDir()
+        atmScripts.each { path, sha ->
+            def target = new File(root, path.substring('kubejs/'.length()).replace('/kjs72/', '/'))   // KubeJS legge data/<mod>/kubejs/recipe_schema
+            target.parentFile.mkdirs()
+            def url = "https://raw.githubusercontent.com/AllTheMods/ATM-10/${atmScriptsCommit}/${path.replace(' ', '%20')}"
+            // timeout di connessione/lettura e un nuovo tentativo: senza, una rete lenta blocca la CI all'infinito
+            byte[] data = null
+            for (int attempt = 1; data == null; attempt++) {
+                try {
+                    def conn = new URL(url).openConnection()
+                    conn.connectTimeout = 30_000
+                    conn.readTimeout = 60_000
+                    conn.inputStream.withCloseable { data = it.bytes }
+                } catch (IOException e) {
+                    if (attempt >= 2) throw new GradleException("Download di ${url} fallito dopo ${attempt} tentativi: ${e}", e)
+                    logger.warn("Download di ${path} fallito (${e}), riprovo")
+                }
+            }
+            target.bytes = data
+            def actual = java.security.MessageDigest.getInstance('SHA-256').digest(target.bytes).encodeHex().toString()
+            if (actual != sha) throw new GradleException("SHA-256 di ${path} diverso dall'atteso (${actual} invece di ${sha}): contenuto cambiato in ATM-10?")
+        }
+    }
+}
 var copyAtmScripts = tasks.register('copyAtmScripts', Copy) {
     outputs.upToDateWhen { false }
+    dependsOn fetchAtmScripts
     into 'run'
-    from('libs/atm/kubejs') { into 'gametest/kubejs' }   // server_scripts + data (schema delle ricette di Industrial Foregoing)
+    from(atmLocalKubejs ? file('libs/atm/kubejs') : atmKubejsDir) { into 'gametest/kubejs' }   // server_scripts + data
+    if (!atmLocalKubejs) from('src/gametest-config/atm/kubejs') { into 'gametest/kubejs' }
 }
 if (project.hasProperty('atm')) {
     tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn copyAtmScripts }
