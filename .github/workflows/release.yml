@@ -3,7 +3,7 @@ name: Release
 # Runs when a tag like v0.1.2 is pushed. The tag must match mod_version in gradle.properties and point to a commit
 # on a release/* branch (release/spectrum-X.Y, one per Spectrum line). The full check (build, GameTest, validate,
 # gen_data) runs first through check.yml: no green check, no release.
-# GitHub Actions (hosted runner). Secret: CURSEFORGE_TOKEN. Variable: CURSEFORGE_PROJECT_ID.
+# GitHub Actions (hosted runner). Secrets: CURSEFORGE_TOKEN, MODRINTH_TOKEN. Variables: CURSEFORGE_PROJECT_ID, MODRINTH_PROJECT_ID.
 # The release job runs in the "release" environment: required reviewers set there make it wait for approval.
 
 on:
@@ -38,6 +38,10 @@ jobs:
       # CurseForge relations: slugs of the required/optional projects (project IDs in comments).
       CF_REQUIRED_SLUGS: 'spectrum revelationary allthemodium' # 556967, 656526, 364466
       CF_OPTIONAL_SLUGS: 'spectrumjei overloaded-armor-bar' # 1258607, 314002
+      # Modrinth relations: project IDs. Required: Spectrum, Revelationary, Curios API. Optional: SpectrumJEI,
+      # Overloaded Armor Bar, Apothic Enchanting, Apotheosis. Allthemodium is "withheld" on Modrinth and cannot be linked.
+      MR_REQUIRED_IDS: '3rc31Hgo eXrl5E3G vvuO3ImH'
+      MR_OPTIONAL_IDS: '8FtYXJhp ZNdavwLN pL8MtgqY rqFWfVlz'
     steps:
       # Full history: the next step checks that the tagged commit is on a release/* branch.
       - name: Check out
@@ -151,6 +155,39 @@ jobs:
             [ "$code" = 201 ] || { echo "::error::GitHub asset upload failed (HTTP $code)"; jq -r '.message // empty' gh_asset.json; exit 1; }
           fi
           echo "GitHub release OK."
+
+      # Before CurseForge: a version with the same version_number already on Modrinth is left alone, so a re-run is safe.
+      - name: Modrinth upload
+        env:
+          MR_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MR_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+        run: |
+          set -eu
+          [ -n "$MR_TOKEN" ] || { echo "::error::Secret MODRINTH_TOKEN is not set"; exit 1; }
+          [ -n "$MR_PROJECT_ID" ] || { echo "::error::Variable MODRINTH_PROJECT_ID is not set"; exit 1; }
+          api="https://api.modrinth.com/v2"
+          # Modrinth asks for a User-Agent that identifies the project.
+          ua="User-Agent: $GH_REPO/$VERSION (https://github.com/$GH_REPO)"
+          code=$(curl -s -o mr_existing.json -w '%{http_code}' -H "$ua" -H "Authorization: $MR_TOKEN" \
+            "$api/project/$MR_PROJECT_ID/version/$MOD_VERSION")
+          if [ "$code" = 200 ]; then
+            echo "Version $MOD_VERSION is already on Modrinth, skipping."; exit 0
+          fi
+          [ "$code" = 404 ] || { echo "::error::Modrinth version lookup failed (HTTP $code)"; cat mr_existing.json; exit 1; }
+          deps=$(
+            { for id in $MR_REQUIRED_IDS; do jq -n --arg p "$id" '{project_id:$p, dependency_type:"required"}'; done
+              for id in $MR_OPTIONAL_IDS; do jq -n --arg p "$id" '{project_id:$p, dependency_type:"optional"}'; done; } | jq -s -c .)
+          # Allthemodium cannot be linked on Modrinth: every changelog starts with where to get it.
+          note="Requires Allthemodium 3.2.1 or newer, which is not available on Modrinth: get it from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/allthemodium)."
+          jq -n --arg name "$RELEASE_NAME" --arg num "$MOD_VERSION" --rawfile log release_notes.md --arg note "$note" \
+            --arg pid "$MR_PROJECT_ID" --argjson deps "$deps" \
+            '{name:$name, version_number:$num, changelog:($note + "\n\n" + $log), dependencies:$deps, game_versions:["1.21.1"],
+              version_type:"release", loaders:["neoforge"], featured:true, status:"listed",
+              project_id:$pid, file_parts:["jar"], primary_file:"jar"}' > mr_data.json
+          code=$(curl -s -o mr_resp.json -w '%{http_code}' -H "$ua" -H "Authorization: $MR_TOKEN" \
+            -F "data=<mr_data.json;type=application/json" -F "jar=@$JAR;type=application/java-archive" "$api/version")
+          [ "$code" = 200 ] || { echo "::error::Modrinth upload failed (HTTP $code)"; cat mr_resp.json; exit 1; }
+          echo "Modrinth upload OK: version $(jq -r .id mr_resp.json)"
 
       # Last on purpose: CurseForge uploads cannot be made idempotent. If this step fails,
       # fix it and upload by hand or re-run only after checking the project's files page.
