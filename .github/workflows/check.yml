@@ -2,7 +2,8 @@ name: Check
 
 # Runs on pull requests, on pushes to development and release/* (NOT on tags: v* tags are handled by release.yml,
 # which calls this workflow first through workflow_call, so a release can only come from a green check).
-# Steps: build (with the JUnit tests) + compileDevJava + GameTest server (one Gradle run), tools/check_jar.py, tools/tests, tools/validate.py, tools/gen_data.py (committed data must be up to date).
+# Two jobs in parallel: `check` (below) and `server` (smoke test on a dedicated server, tools/smoke_server.py).
+# Steps of `check`: build (with the JUnit tests) + compileDevJava + GameTest server (one Gradle run), tools/check_jar.py, tools/tests, tools/validate.py, tools/gen_data.py (committed data must be up to date).
 # Actions are pinned to a commit SHA (tag in the comment); Dependabot keeps them up to date.
 
 on:
@@ -106,6 +107,52 @@ jobs:
           name: check-logs
           path: |
             run/gametest/logs/
+            build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Dedicated-server smoke test: starts ./gradlew runServer, waits for "Done (", sends `stop` and fails on a crash, a timeout,
+  # a mod that did not load, or a client class (RuntimeDistCleaner / invalid dist DEDICATED_SERVER) cited by our code.
+  # Spectrum's own harmless tooltip line is ignored. No "Build and GameTest" here: runServer compiles what it needs.
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: server-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      JAVA_TOOL_OPTIONS: -Xmx3g
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/development' && !startsWith(github.ref, 'refs/heads/release/') }}
+
+      - name: Smoke test on a dedicated server
+        run: python3 -I tools/smoke_server.py
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-logs
+          path: |
+            run/server/logs/
+            run/server/crash-reports/
             build/reports/
           retention-days: 14
           if-no-files-found: ignore

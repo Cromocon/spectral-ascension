@@ -88,7 +88,8 @@ neoForge {
             systemProperty 'spectral_ascension.scenarioDir', project.file('src/dev/resources/scenarios').absolutePath
             systemProperties.put 'spectral_ascension.autoScenario', providers.gradleProperty('saScenario').orElse('all')
         }
-        server { server(); programArgument '--nogui'; loadedMods = [mods.spectral_ascension] }
+        // Server dedicato (headless): cartella dedicata, usato da tools/smoke_server.py (smoke test della CI).
+        server { server(); gameDirectory = project.file('run/server'); programArgument '--nogui'; loadedMods = [mods.spectral_ascension] }
         // Server di test senza finestra: carica Spectrum, ATM e la mod, esegue i GameTest e si chiude.
         // Uso: ./gradlew runGameTestServer  (poi: python3 -I tools/check_log.py; con -Papothic, -Patm, -Pultimine o
         // -Pmeasure i test sono di più: aggiungere --expected N oppure --no-count)
@@ -213,6 +214,8 @@ var ensureTestWorld = tasks.register('ensureTestWorld', Exec) {
     outputs.upToDateWhen { false }
 }
 tasks.matching { it.name == 'runClient' || it.name == 'runClientAuto' }.configureEach { dependsOn ensureTestWorld }
+// runServer legge i comandi dallo stdin di Gradle: tools/smoke_server.py manda `stop` per chiudere il server pulito.
+tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }
 
 // Riempie i ${...} di neoforge.mods.toml con i valori di gradle.properties.
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
