@@ -2,7 +2,7 @@ name: Check
 
 # Runs on pull requests, on pushes to development and release/* (NOT on tags: v* tags are handled by release.yml,
 # which calls this workflow first through workflow_call, so a release can only come from a green check).
-# Steps: build + compileDevJava + GameTest server (one Gradle run), tools/validate.py, tools/gen_data.py (committed data must be up to date).
+# Steps: build (with the JUnit tests) + compileDevJava + GameTest server (one Gradle run), tools/check_jar.py, tools/tests, tools/validate.py, tools/gen_data.py (committed data must be up to date).
 # Actions are pinned to a commit SHA (tag in the comment); Dependabot keeps them up to date.
 
 on:
@@ -68,6 +68,18 @@ jobs:
           # non-zero for the generic ERROR lines (spawn placement, RuntimeDistCleaner Screen), which are only printed.
           python3 -I tools/check_log.py "$log" || { echo "::error::tools/check_log.py found problems"; exit 1; }
           [ "$rc" = 0 ] || { echo "::error::runGameTestServer failed (exit code $rc)"; exit 1; }
+
+      # The release jar must not contain dev/gametest classes or unresolved ${...} placeholders, and must keep the licences
+      # and the mixin config (tools/check_jar.py, standard library only).
+      - name: Check the jar
+        run: python3 -I tools/check_jar.py
+
+      # The Python tools are tested too: validate.py must flag broken data, check_jar.py broken jars.
+      # SA_REQUIRE_JARS=1: the validate.py tests fail instead of skipping if the Spectrum/Allthemodium jars are missing.
+      - name: Test the tools
+        env:
+          SA_REQUIRE_JARS: '1'
+        run: python3 -I -m unittest discover -s tools/tests
 
       # Looks for the Spectrum/Allthemodium jars in $GRADLE_USER_HOME (or ~/.gradle), filled by the Gradle run above.
       # design/ is not in the repo: the comparison with the approved texture sets is skipped with a warning.

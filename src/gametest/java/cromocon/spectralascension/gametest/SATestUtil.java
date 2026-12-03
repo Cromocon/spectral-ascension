@@ -129,12 +129,25 @@ public final class SATestUtil {
         return java.util.stream.Stream.of("immersiveengineering", "kubejs", "powah", "ars_nouveau", "industrialforegoing").allMatch(mods::isLoaded);
     }
 
+    /**
+     * Esegue {@code body} una volta, al primo tick in cui {@code ready} è vero (un evento, non un numero di tick fisso: il
+     * carico del server cambia i tempi). Se non succede mai scade il timeout del GameTest, con il suo messaggio.
+     */
+    public static void whenReady(GameTestHelper helper, java.util.function.BooleanSupplier ready, Runnable body) {
+        boolean[] done = {false};
+        helper.onEachTick(() -> {
+            if (done[0] || !ready.getAsBoolean()) return;
+            done[0] = true;
+            body.run();
+        });
+    }
+
     /** Fallisce con tutti i problemi (uno per riga nel log) oppure riesce scrivendo il riassunto. */
     public static void finish(GameTestHelper helper, String name, List<String> problems, List<String> report) {
         report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] {}: {}", name, r));
         if (!problems.isEmpty()) {
             problems.forEach(p -> SpectralAscension.LOGGER.error("[GameTest] {}: {}", name, p));
-            helper.fail(problems.size() + " problemi, il primo: " + problems.getFirst());
+            helper.fail(problems.size() + " problemi: " + String.join(" | ", problems));
             return;
         }
         helper.succeed();

@@ -1869,7 +1869,7 @@ public final class SAGameTests {
      * la velocità esatta (il controllo dal vivo, client contro server, è lo scenario «balestra»).</li>
      * </ul>
      */
-    @GameTest(template = EMPTY, timeoutTicks = 40)
+    @GameTest(template = EMPTY, timeoutTicks = 40, batch = "projectiles")
     public static void crossbow_projectile_straight(GameTestHelper helper) {
         var level = helper.getLevel();
         List<Item> crossbows = List.of(net.minecraft.world.item.Items.CROSSBOW, SpectrumItems.GLASS_CREST_CROSSBOW.get(),
@@ -1939,6 +1939,10 @@ public final class SAGameTests {
         }
     }
 
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> VELOCITY_TICKET =
+            net.minecraft.server.level.TicketType.create("spectral_ascension_velocity_gametest",
+                    java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 300);
+
     /**
      * Velocità esatta solo dopo un SetEntityMotion vanilla (ServerEntityMixin): una freccia veloce della balestra T6,
      * tirata in giù verso una lastra di pietra, riceve la correzione in volo (impulso forzato al tick 1, come quello che
@@ -1946,19 +1950,21 @@ public final class SAGameTests {
      * dell'impatto, qui forzato a 5 b/t), non riceve più pacchetti: al massimo uno quando la vanilla manda il cambio di
      * velocità, poi più niente. Prima del 2026-11-27 partiva un pacchetto a ogni tick.
      */
-    @GameTest(template = EMPTY, timeoutTicks = 80)
+    @GameTest(template = EMPTY, timeoutTicks = 100, batch = "projectiles")
     public static void crossbow_stuck_arrow_no_velocity_spam(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos feet = helper.absolutePos(new BlockPos(0, 80, 0));
         BlockPos pad = feet.below(40);
         // le entità si muovono (e ServerEntity.sendChanges gira) solo nei chunk entity-ticking: forziamo quelli intorno,
-        // ricordando quali non lo erano già (il chunk della struttura lo forza il GameTest stesso)
-        List<net.minecraft.world.level.ChunkPos> forced = new ArrayList<>();
+        // con un ticket a scadenza (300 tick, oltre il timeout del test): non può restare appeso se il test fallisce
+        cromocon.spectralascension.network.ProjectileVelocityPayload.testSendListener = null; // niente residui di un test precedente
+        List<net.minecraft.world.level.ChunkPos> ticketed = new ArrayList<>();
         var centre = new net.minecraft.world.level.ChunkPos(feet);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 var c = new net.minecraft.world.level.ChunkPos(centre.x + dx, centre.z + dz);
-                if (!level.getForcedChunks().contains(c.toLong()) && level.setChunkForced(c.x, c.z, true)) forced.add(c);
+                level.getChunkSource().addRegionTicket(VELOCITY_TICKET, c, 2, c);
+                ticketed.add(c);
             }
         }
         for (BlockPos p : BlockPos.betweenClosed(pad.offset(-3, 0, -3), pad.offset(3, 0, 3))) {
@@ -1987,33 +1993,45 @@ public final class SAGameTests {
             if (sent[0] < 1) problems.add("in volo nessuna velocità esatta dopo il SetEntityMotion vanilla");
             if (arrow.getY() - pad.getY() < 5) problems.add("la freccia è già quasi a terra al tick 3, controllo in volo non valido");
         });
-        helper.runAfterDelay(12, () -> {
-            mark[0] = sent[0];
-            mark[1] = (int) Math.round(arrow.getY() * 100);
-            // vettore dell'impatto sicuramente oltre il limite: setDeltaMovement non segna impulsi
-            arrow.setDeltaMovement(0, -5, 0);
-        });
-        helper.runAfterDelay(13, () -> {
-            if (Math.round(arrow.getY() * 100) != mark[1] || arrow.isRemoved()) problems.add("la freccia non è piantata nella pietra al tick 12");
-            if (!cromocon.spectralascension.network.ProjectileVelocityPayload.needsExactVelocity(arrow))
-                problems.add("la freccia piantata non supera il limite: il test non prova niente");
-        });
-        helper.runAfterDelay(60, () -> {
-            try {
-                int stuck = sent[0] - mark[0];
-                report.add("piantata, 48 tick: " + stuck + " pacchetti (prima del 2026-11-27 uno a tick)");
-                if (stuck > 1) problems.add("freccia piantata: " + stuck + " pacchetti in 48 tick invece di al massimo 1");
-            } finally {
-                cromocon.spectralascension.network.ProjectileVelocityPayload.testSendListener = null;
-                arrow.discard();
-                for (BlockPos p : BlockPos.betweenClosed(pad.offset(-3, 0, -3), pad.offset(3, 0, 3))) {
-                    level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        // L'evento è "la freccia si è piantata" (y uguale a due tick di fila), non un tick fisso: il tempo di caduta
+        // dipende dal carico del server. Poi un tick per il controllo, poi 48 tick di attesa (qui la durata è la misura).
+        int[] phase = {0};
+        int[] since = {0};
+        double[] lastY = {Double.NaN};
+        helper.onEachTick(() -> {
+            if (phase[0] == 0) {
+                if (helper.getTick() > 3 && !arrow.isRemoved() && arrow.getY() == lastY[0]) {
+                    mark[0] = sent[0];
+                    mark[1] = (int) Math.round(arrow.getY() * 100);
+                    // vettore dell'impatto sicuramente oltre il limite: setDeltaMovement non segna impulsi
+                    arrow.setDeltaMovement(0, -5, 0);
+                    phase[0] = 1;
                 }
-                forced.forEach(c -> level.setChunkForced(c.x, c.z, false));
+                lastY[0] = arrow.getY();
+            } else if (phase[0] == 1) {
+                if (Math.round(arrow.getY() * 100) != mark[1] || arrow.isRemoved()) problems.add("la freccia non è piantata nella pietra");
+                if (!cromocon.spectralascension.network.ProjectileVelocityPayload.needsExactVelocity(arrow))
+                    problems.add("la freccia piantata non supera il limite: il test non prova niente");
+                since[0] = (int) helper.getTick();
+                phase[0] = 2;
+            } else if (phase[0] == 2 && helper.getTick() - since[0] >= 48) {
+                phase[0] = 3;
+                try {
+                    int stuck = sent[0] - mark[0];
+                    report.add("piantata, 48 tick: " + stuck + " pacchetti (prima del 2026-11-27 uno a tick)");
+                    if (stuck > 1) problems.add("freccia piantata: " + stuck + " pacchetti in 48 tick invece di al massimo 1");
+                } finally {
+                    cromocon.spectralascension.network.ProjectileVelocityPayload.testSendListener = null;
+                    arrow.discard();
+                    for (BlockPos p : BlockPos.betweenClosed(pad.offset(-3, 0, -3), pad.offset(3, 0, 3))) {
+                        level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                    ticketed.forEach(c -> level.getChunkSource().removeRegionTicket(VELOCITY_TICKET, c, 2, c));
+                }
+                if (!problems.isEmpty()) helper.fail(problems.size() + " problemi: " + String.join(" | ", problems) + " | " + String.join("; ", report));
+                report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] velocità esatta: {}", r));
+                helper.succeed();
             }
-            if (!problems.isEmpty()) helper.fail(problems.size() + " problemi, il primo: " + problems.getFirst() + " | " + String.join("; ", report));
-            report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] velocità esatta: {}", r));
-            helper.succeed();
         });
     }
 

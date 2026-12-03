@@ -329,13 +329,13 @@ public final class SAMaceTests {
      * esplosione 100%), come senza gambali: la propria folata ignora la resistenza (MaceWindBurst.ignoringOwnResistance,
      * ExplodeEffectMixin). Colpisce uno zombie, perché il giocatore finto non è nel mondo e l'esplosione non lo vede.
      */
-    @GameTest(template = EMPTY, timeoutTicks = 100)
+    @GameTest(template = EMPTY, timeoutTicks = 100, batch = "explosions")
     public static void mace_wind_burst_lifts_wielder(GameTestHelper helper) {
         BlockPos bareAt = SAFunctionTests.slot(helper, 0), legsAt = SAFunctionTests.slot(helper, 1);
         Zombie bare = smasher(helper, bareAt, ItemStack.EMPTY);
         Zombie legs = smasher(helper, legsAt, enchanted(helper, SAItems.PRISMATIC_LEGGINGS.get()));
-        // un paio di tick: gli attributi degli incantesimi dei gambali si applicano al cambio di equipaggiamento nel tick
-        helper.runAfterDelay(3, () -> {
+        // gli attributi degli incantesimi dei gambali si applicano al cambio di equipaggiamento, nel tick: si aspetta che ci siano
+        SATestUtil.whenReady(helper, () -> legs.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE) >= 1.0, () -> {
             List<String> problems = new ArrayList<>(), report = new ArrayList<>();
             double resistance = legs.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
             if (resistance < 1.0) problems.add("i gambali T9 danno resistenza allo sbalzo " + resistance + ", il test non prova niente");
@@ -354,12 +354,13 @@ public final class SAMaceTests {
      * Wind Charge: chi la lancia viene sbalzato come senza gambali T9 (WindChargeMixin); una Wind Charge di un altro
      * resta frenata dal Blast Protection. explode è protetto: lo si chiama per riflessione (nomi Mojang a runtime).
      */
-    @GameTest(template = EMPTY, timeoutTicks = 100)
+    @GameTest(template = EMPTY, timeoutTicks = 100, batch = "explosions")
     public static void wind_charge_lifts_owner(GameTestHelper helper) {
         Zombie bare = smasher(helper, SAFunctionTests.slot(helper, 0), ItemStack.EMPTY);
         Zombie legs = smasher(helper, SAFunctionTests.slot(helper, 1), enchanted(helper, SAItems.PRISMATIC_LEGGINGS.get()));
         Zombie other = smasher(helper, SAFunctionTests.slot(helper, 2), enchanted(helper, SAItems.PRISMATIC_LEGGINGS.get()));
-        helper.runAfterDelay(3, () -> {
+        SATestUtil.whenReady(helper, () -> legs.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE) >= 1.0
+                && other.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE) >= 1.0, () -> {
             List<String> problems = new ArrayList<>(), report = new ArrayList<>();
             double liftBare = chargeLift(helper, bare, bare), liftLegs = chargeLift(helper, legs, legs), liftOther = chargeLift(helper, other, bare);
             report.add(String.format(java.util.Locale.ROOT, "sbalzo: senza gambali %.3f, con i gambali T9 %.3f, carica di un altro con i gambali %.3f",

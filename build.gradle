@@ -59,6 +59,11 @@ neoForge {
         "${mod_id}" { sourceSet(sourceSets.main); sourceSet(sourceSets.gametest) }
         spectral_ascension_dev { sourceSet(sourceSets.dev) }   // solo sviluppo, vedi sourceSets.dev
     }
+    // Test unitari JUnit (src/test, task `test`, eseguito da `build`): classpath di Minecraft e della mod senza avviare il gioco.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
     runs {
         // Client di sviluppo MANUALE: cartella dedicata, utente offline fisso, entra diretto nel mondo di test.
         // Uso: ./gradlew runClient   (il mondo sa_test viene creato da tools/reset_test_world.py se manca)
@@ -112,6 +117,10 @@ dependencies {
     implementation("com.klikli_dev:modonomicon-1.21.1-neoforge:${modonomicon_version}") { exclude group: 'mezz.jei' }
     compileOnly    "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly    "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+
+    // Test unitari (src/test): solo JUnit 5, senza bootstrap di Minecraft (payload di rete, geometria del menu).
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     // Solo sviluppo: API di JEI per il plugin/azione dev (src/dev, JeiDev.java). Non finisce nel jar di rilascio.
     devCompileOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
@@ -237,6 +246,7 @@ tasks.named('jar') {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(Test).configureEach { useJUnitPlatform() }
 
 // "build" deve compilare anche ciò che non fa parte della mod pubblicata: i GameTest (src/gametest) e il codice di solo sviluppo (src/dev).
 tasks.named('check') { dependsOn tasks.named('compileGametestJava'), tasks.named('compileDevJava') }
