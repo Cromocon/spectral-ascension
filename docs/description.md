@@ -67,13 +67,13 @@ With Apotheosis installed, every item has gem sockets: 1 on Trichromatic and Umb
 Spectral Ascension aligns Spectrum's enchanting with the enchantment caps of ATM10:
 
 - the Enchanter never copies a vanilla enchantment above the ATM10 cap;
-- overenchanting at the Enchanter unlocks with an advancement, earned by finding an enchanted book or item above the vanilla maximum;
+- overenchanting at the Enchanter unlocks with an advancement, earned with both an enchanted book or item above the vanilla maximum and a built Enchanter, in either order;
 - upgrading from one tier to the next keeps your enchantments, and the higher level wins when both pieces share one;
 - neither the vanilla anvil nor Spectrum's Bedrock Anvil lowers the enchantments already on our gear.
 
 ## World changes and configuration
 
-- **Shooting stars:** Colorful shooting stars fall more often.
+- **Shooting stars:** Colorful and Gemstone shooting stars fall more often.
 - **Mining Dimension:** shimmerstone, azurite, stratine and paltaeria ores generate in Allthemodium's Mining Dimension.
 
 Pack makers can turn these off, choose when the alloy recipes are added and tune the FTB Ultimine integration in `config/spectral_ascension-common.toml`. The defaults are described in the [README](https://github.com/Cromocon/spectral-ascension#configuration).

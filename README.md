@@ -56,14 +56,14 @@ With Apotheosis installed, every item of the four tiers has gem sockets: 1 on Tr
 Spectral Ascension aligns Spectrum's enchanting with the enchantment caps of ATM10:
 
 - the Enchanter never copies a vanilla enchantment above the ATM10 cap, from any book or item;
-- overenchanting at the Enchanter unlocks with an advancement, earned by finding an enchanted book or item above the vanilla maximum (Spectral Ascension's own gear does not count);
+- overenchanting at the Enchanter unlocks with an advancement, earned with both an enchanted book or item above the vanilla maximum and a built Enchanter, in either order (Spectral Ascension's own gear does not count);
 - upgrading from one tier to the next keeps your enchantments, and when both pieces share one the higher level wins;
 - neither the vanilla anvil nor Spectrum's Bedrock Anvil lowers the enchantments already on our gear;
 - books extracted from our gear with Apothic Enchanting's tools come out within the ATM10 caps.
 
 ## World changes
 
-- **Shooting stars:** Colorful shooting stars fall more often. How many stars fall is unchanged.
+- **Shooting stars:** Colorful and Gemstone shooting stars fall more often. How many stars fall is unchanged.
 - **Mining Dimension:** shimmerstone, azurite, stratine and paltaeria ores generate in Allthemodium's Mining Dimension.
 
 ## Configuration
@@ -112,6 +112,7 @@ Tested setup:
 | Curios | 9.5.1 or newer | yes |
 | Apothic Enchanting, Apotheosis (optional) | any | yes |
 | SpectrumJEI (optional) | any | no |
+| Overloaded Armor Bar (optional) | any | yes |
 
 Spectrum also needs Modonomicon, and Allthemodium needs GeckoLib: ATM10 includes both.
 
