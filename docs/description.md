@@ -1,7 +1,9 @@
 <!--
-Single source for the CurseForge and Modrinth pages. Plain Markdown, no HTML.
+Single source for the CurseForge and Modrinth pages. Markdown, no HTML: on CurseForge use the Markdown editor mode
+and check that the requirements table renders before saving.
 Paste the title and the summary into the site fields, and everything from "## What it is" into the description.
-Images are made by hand by the author (no AI-generated images: Modrinth does not allow them).
+Images are made by hand by the author (no AI-generated images: Modrinth does not allow them,
+https://modrinth.com/news/article/ai-policy-and-disclosures/).
 -->
 
 # Spectral Ascension
@@ -35,7 +37,7 @@ It is not affiliated with or endorsed by DaFuqs or the Spectrum team.
 - **Argent** follows with unobtainium.
 - **Prismatic** crowns the climb with Allthemodium's alloys.
 
-Each tier mines like the Allthemodium tools of its metal, hits harder than the one before, and comes pre-enchanted with stronger signature enchantments. Everything is unbreakable and fireproof, like Spectrum's bedrock gear, and every item and armor piece is animated.
+Each tier mines like the Allthemodium tools of its metal, hits harder than the one before, and comes pre-enchanted with stronger signature enchantments. Everything is unbreakable and fireproof, like Spectrum's bedrock gear, and Prismatic gear is animated.
 
 <!-- image: the four tiers side by side -->
 
@@ -92,11 +94,11 @@ Spectral Ascension adds its own chapters to Spectrum's guidebook, written as jou
 | Revelationary | 1.5.2 | Required by Spectrum. Not included in ATM10: add it yourself |
 | Allthemodium | 3.2.1 or newer | Required. Included in ATM10 |
 | Curios | 9.5.1 or newer | Required. Included in ATM10 |
-| Apothic Enchanting, Apotheosis | | Optional. Part of ATM10 |
-| SpectrumJEI | | Optional. Shows Spectrum's recipes in JEI. Not part of ATM10 |
-| Overloaded Armor Bar | | Optional. Shows the armor points above a full bar. Part of ATM10 |
+| Apothic Enchanting, Apotheosis | any | Optional. Part of ATM10 |
+| SpectrumJEI | any | Optional. Shows Spectrum's recipes in JEI. Not part of ATM10 |
+| Overloaded Armor Bar | any | Optional. Shows the armor points above a full bar. Part of ATM10 |
 
-Spectrum's own dependencies must be installed as well. Java 21.
+Spectrum's own dependencies must be installed as well: Spectrum also needs Modonomicon, and Allthemodium needs GeckoLib (ATM10 includes both). Java 21.
 
 ## FAQ
 

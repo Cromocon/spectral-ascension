@@ -29,7 +29,7 @@ Each tier has 16 pieces: a full set of tools, Spectrum's special weapons, a mace
 - **Argent** follows with unobtainium.
 - **Prismatic** crowns the climb with Allthemodium's alloys.
 
-Each tier mines like the Allthemodium tools of its metal, hits harder than the one before, and comes pre-enchanted with stronger signature enchantments. Everything is unbreakable and fireproof, like Spectrum's bedrock gear, and every item and armor piece is animated.
+Each tier mines like the Allthemodium tools of its metal, hits harder than the one before, and comes pre-enchanted with stronger signature enchantments. Everything is unbreakable and fireproof, like Spectrum's bedrock gear, and Prismatic gear is animated.
 
 ## What is in a tier
 
@@ -112,6 +112,8 @@ Tested setup:
 | Curios | 9.5.1 or newer | yes |
 | Apothic Enchanting, Apotheosis (optional) | any | yes |
 | SpectrumJEI (optional) | any | no |
+
+Spectrum also needs Modonomicon, and Allthemodium needs GeckoLib: ATM10 includes both.
 
 Spectrum and Allthemodium are required and must be installed separately, together with their own dependencies. **Spectrum is not part of ATM10**: add Spectrum and Revelationary to the pack yourself. Allthemodium, Modonomicon, Curios and GeckoLib are already included in ATM10.
 
