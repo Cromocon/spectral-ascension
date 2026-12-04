@@ -1295,11 +1295,11 @@ public final class SAGameTests {
                 List.of(SAItems.TRICHROMATIC_BIDENT, SAItems.UMBRAL_BIDENT),
                 List.of(SAItems.TRICHROMATIC_MACE, SAItems.UMBRAL_MACE)),
                 SAItems.TRICHROMATIC_CROSSBOW.get(), SAItems.UMBRAL_CROSSBOW.get(),
-                19, 24, 41, "c:incorrect_for_vibranium_tool", "allthemodium:vibranium_ore");
+                19, 40, 41, "c:incorrect_for_vibranium_tool", "allthemodium:vibranium_ore");
     }
 
     /**
-     * Statistiche T8 rispetto al T7, come t7_stats: danno +25% (spada 24 → 30), scavo, incantabilità, balestra, portata,
+     * Statistiche T8 rispetto al T7, come t7_stats: danno (spada 19 → 40 → 56 → 72, variante B di SATier), scavo, incantabilità, balestra, portata,
      * armatura 46 punti in tutto (8/18/12/8, ricerca/README.md); scava il minerale di unobtainium.
      */
     @GameTest(template = EMPTY)
@@ -1314,11 +1314,11 @@ public final class SAGameTests {
                 List.of(SAItems.UMBRAL_BIDENT, SAItems.ARGENT_BIDENT),
                 List.of(SAItems.UMBRAL_MACE, SAItems.ARGENT_MACE)),
                 SAItems.UMBRAL_CROSSBOW.get(), SAItems.ARGENT_CROSSBOW.get(),
-                24, 30, 46, "c:incorrect_for_unobtainium_tool", "allthemodium:unobtainium_ore");
+                40, 56, 46, "c:incorrect_for_unobtainium_tool", "allthemodium:unobtainium_ore");
     }
 
     /**
-     * Statistiche Alloy (T9) rispetto al T8, come t8_stats: danno +25% (spada 30 → 37), scavo, incantabilità, balestra,
+     * Statistiche Alloy (T9) rispetto al T8, come t8_stats: danno (spada 56 → 72, variante B di SATier), scavo, incantabilità, balestra,
      * portata, armatura 50 punti in tutto (9/19/13/9, ricerca/README.md); tag di scavo degli attrezzi Alloy di ATM.
      */
     @GameTest(template = EMPTY)
@@ -1333,7 +1333,7 @@ public final class SAGameTests {
                 List.of(SAItems.ARGENT_BIDENT, SAItems.PRISMATIC_BIDENT),
                 List.of(SAItems.ARGENT_MACE, SAItems.PRISMATIC_MACE)),
                 SAItems.ARGENT_CROSSBOW.get(), SAItems.PRISMATIC_CROSSBOW.get(),
-                30, 37, 50, "c:incorrect_for_allthemodiumalloy_tool", "allthemodium:unobtainium_ore");
+                56, 72, 50, "c:incorrect_for_allthemodiumalloy_tool", "allthemodium:unobtainium_ore");
     }
 
     /**
@@ -1355,11 +1355,6 @@ public final class SAGameTests {
             double sb = attribute(b, EquipmentSlot.MAINHAND, Attributes.ATTACK_SPEED);
             if (sb < sa) report.add(pair.get(1).getId().getPath() + ": velocità d'attacco " + sb + " sotto il precedente " + sa);
             if (b.getEnchantmentValue() <= a.getEnchantmentValue()) report.add(pair.get(1).getId().getPath() + ": incantabilità non maggiore");
-            // Danni +25% per tier (regola in SATier), misurati sul danno totale (+1 della mano).
-            double ta = da + 1, tb = db + 1;
-            // Il bident NON segue più il +25% (danno 16 / 19 / 22 / 25 a scelta di design): solo la crescita sopra.
-            if (!(pair.get(1).get() instanceof SABident) && Math.abs(tb / ta - SATier.DAMAGE_FACTOR) > 0.1)
-                report.add(pair.get(1).getId().getPath() + ": danno " + tb + " / precedente " + ta + " = " + (tb / ta) + ", atteso circa 1,25");
         }
         // Velocità di scavo: workstaff (piccone) sulla pietra, pala sulla terra.
         var stone = Blocks.STONE.defaultBlockState();

@@ -123,7 +123,7 @@ public final class SAFunctionTests {
 
     /**
      * Danno totale (attributo + 1 della mano) e velocità d'attacco attesi per ogni arma e attrezzo, dalla tabella di
-     * SATier e SAItems (regola +25% per tier); velocità della freccia della balestra 2,0 / 2,5 / 3,1 / 3,9 (× la glass crest
+     * SATier e SAItems (bonus del tier 14 / 35 / 51 / 67, variante B); velocità della freccia della balestra 2,0 / 2,5 / 3,1 / 3,9 (× la glass crest
      * 1,5 come base); incantabilità del tier.
      */
     /** Tipi di shooting star: pesi 10/10/10/35/35 % (mixin ShootingStarVariantMixin), a seed fisso, ±1 punto. */
@@ -181,15 +181,15 @@ public final class SAFunctionTests {
         List<String> problems = new ArrayList<>(), report = new ArrayList<>();
         // tipo → {danno T6, T7, T8, Alloy, velocità d'attacco}
         Map<String, double[]> table = Map.of(
-                "sword", new double[]{19, 24, 30, 37, 1.6},
-                "axe", new double[]{20, 25, 31, 39, 1.0},
-                "shovel", new double[]{16, 20, 25, 31, 1.0},
-                "hoe", new double[]{17, 21, 27, 33, 4.0},
-                "ultra_greatsword", new double[]{20, 25, 31, 39, 1.2},
-                "workstaff", new double[]{16, 20, 25, 31, 1.2},
+                "sword", new double[]{19, 40, 56, 72, 2.0},
+                "axe", new double[]{20, 41, 57, 74, 1.0},
+                "shovel", new double[]{16, 36, 51, 66, 1.0},
+                "hoe", new double[]{17, 37, 53, 68, 4.0},
+                "ultra_greatsword", new double[]{20, 41, 57, 74, 1.2},
+                "workstaff", new double[]{16, 36, 51, 66, 1.2},
                 // mazza (2026-11-25): come lo spadone, velocità vanilla 0,6
-                "mace", new double[]{20, 25, 31, 39, 0.6},
-                // bident: il parametro "danno" di SAItems (15 / 18 / 21 / 24, NON segue il +25%) è l'attributo; col +1 della
+                "mace", new double[]{20, 41, 57, 74, 0.6},
+                // bident: il parametro "danno" di SAItems (15 / 18 / 21 / 24, non usa il bonus del tier) è l'attributo; col +1 della
                 // mano 16 / 19 / 22 / 25
                 "bident", new double[]{16, 19, 22, 25, 1.8});
         int speedCol = TIERS.size();

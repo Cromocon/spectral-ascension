@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+- **Weapon damage:** Umbral, Argent and Prismatic weapons hit much harder (the tier bonus goes from 19/25/32 to 35/51/67), and the swords attack at speed 2.0 instead of 1.6. Sword damage is now 19 / 40 / 56 / 72; axes, ultra greatswords, workstaffs, shovels, hoes and maces gain the same bonus. Bident, bows and crossbows are unchanged.
+
 ## 1.1.0
 
 ### Changes

@@ -371,7 +371,7 @@ T9_ENCHANTMENTS = {
 # bident, modalità e set di incantesimi (FusionShrineRecipeMixin non interviene: il primo ingrediente è già un bident
 # nostro). Incantesimi: regola del tetto ATM10 (tetto - 1, vedi sopra T7_SPEC).
 # TODO Alloy (Prismatic): quando si crea il tier, SATier.ALLOY ha già freeAoE = true (area della workstaff senza Ink,
-# SATools.Workstaff.hasFreeAoE) e il bonus danno +25% per tier (vedi SATier): scrivere nel testo del libro dell'Alloy che
+# SATools.Workstaff.hasFreeAoE) e il bonus danno per tier (vedi SATier): scrivere nel testo del libro dell'Alloy che
 # l'area è gratis (chiave lang item.<mod>.workstaff.aoe_free già presente). T6, T7 e T8 restano a pagamento.
 # Workstaff T7+: menu nostro (2026-11-19, ricerca/13) con Foundry (T7), area 7x7 a 9 White Ink per blocco (T7/T8),
 # Inventory Insertion (T8) e area 9x9 gratis (Alloy). Lingua del menu in main() (gui.<mod>.workstaff_menu.*).

@@ -68,13 +68,13 @@ public final class SAItems {
     // ---------- Mazze (2026-11-25) ----------
     // Danno e velocità della mazza con lo stesso criterio di spade e spadoni rispetto al loro oggetto bedrock/glass crest:
     // il danno base proprio dell'oggetto (vanilla 5, SATools.Mace.VANILLA_DAMAGE) più il bonus danno del materiale, e la
-    // velocità del tipo d'oggetto che non cambia fra i tier (spada -2,4, spadone -2,8, mazza vanilla -3,4 = 0,6).
-    // Danno TOTALE (con il +1 della mano), regola +25% per tier di SATier:
+    // velocità del tipo d'oggetto che non cambia fra i tier (spada -2,0 dal 2026-12-04, spadone -2,8, mazza vanilla -3,4 = 0,6).
+    // Danno TOTALE (con il +1 della mano), bonus del tier di SATier (variante B, 2026-12-04):
     //   bedrock  5 + 5 (bonus della bedrock di Spectrum, config bedrock_attack_damage) + 1 = 11  (spada bedrock 4+5+1 = 10)
     //   T6       5 + 14 + 1 = 20                                                             (spadone T6 20, spada 19)
-    //   T7       5 + 19 + 1 = 25  (20 × 1,25)
-    //   T8       5 + 25 + 1 = 31  (20 × 1,5625 = 31,25)
-    //   T9       6 + 32 + 1 = 39  (20 × 1,953 = 39,06: base 6 come lo spadone Alloy)
+    //   T7       5 + 35 + 1 = 41
+    //   T8       5 + 51 + 1 = 57
+    //   T9       6 + 67 + 1 = 74  (base 6 come lo spadone Alloy)
     // Velocità 0,6 in tutti i tier, come la vanilla. Smash attack e Wind Burst: vedi SATools.Mace.
 
     /**
@@ -120,7 +120,7 @@ public final class SAItems {
                     Map.of(Enchantments.FORTUNE, 6))));
 
     public static final DeferredItem<SATools.Sword> TRICHROMATIC_SWORD = tab(ITEMS.register("trichromatic_sword",
-            () -> new SATools.Sword(SATier.T6, tool(SATier.T6).attributes(SwordItem.createAttributes(SATier.T6, 4, -2.4F)),
+            () -> new SATools.Sword(SATier.T6, tool(SATier.T6).attributes(SwordItem.createAttributes(SATier.T6, 4, -2.0F)),
                     Map.of(Enchantments.SHARPNESS, 7))));
 
     public static final DeferredItem<SATools.Bow> TRICHROMATIC_BOW = tab(ITEMS.register("trichromatic_bow",
@@ -178,15 +178,15 @@ public final class SAItems {
     // ---------- T7 · Umbrale (Umbral) ----------
     // Un tier sopra il T6: ogni pezzo si fa dal pezzo T6 (tools/gen_data.py). Gli attrezzi hanno gli stessi parametri
     // del T6 (presi dalla versione bedrock o glass crest di Spectrum): la crescita viene da SATier.T7 (velocità di
-    // scavo 17 invece di 16, bonus danno 19 invece di 14: +25% rispetto al T6, vedi SATier; incantabilità 105 invece di 90). Gli oggetti speciali hanno
+    // scavo 17 invece di 16, bonus danno 35 invece di 14, vedi SATier; incantabilità 105 invece di 90). Gli oggetti speciali hanno
     // anche valori propri, scalati come il T6 li scala rispetto alla glass crest. Valori PROVVISORI.
     // Incantesimi: tetto ATM10 - 1 (regola 2026-11-27).
-    // Danni T7 (+25%, regola in SATier): spada 24, ascia 25, spadone 25, workstaff 20 (base 0), pala 20 (base 0), zappa 21 (base 1), bident 18 (parametro, tooltip 19: fuori dal +25%, vedi SATier), balestra
+    // Danni T7 (bonus del tier di SATier): spada 40, ascia 41, spadone 41, workstaff 36 (base 0), pala 36 (base 0), zappa 37 (base 1), bident 18 (parametro, tooltip 19: non usa il bonus), balestra
     // velocità 2,5 (2,0 × 1,25). Arco: nessun parametro di danno (solo incantesimi), uguale al T6.
     // Workstaff T7: menu nostro (SATools.Workstaff.use → WorkstaffMenu) con Foundry e area 7×7 (2026-11-19).
 
     /**
-     * Workstaff T7: danno base 0 invece di 1 (+25% totale, vedi SATier), velocità come la T6 (-2,8F), Fortune VII,
+     * Workstaff T7: danno base 0 invece di 1 (totale 36 con il bonus del tier, vedi SATier), velocità come la T6 (-2,8F), Fortune VII,
      * Efficiency VIII e Foundry (accesa di default, componente workstaff_drops; si spegne o si sospende dal menu).
      */
     public static final DeferredItem<SATools.Workstaff> UMBRAL_WORKSTAFF = tab(ITEMS.register("umbral_workstaff",
@@ -206,7 +206,7 @@ public final class SAItems {
                     Map.of(Enchantments.FORTUNE, 7))));
 
     public static final DeferredItem<SATools.Sword> UMBRAL_SWORD = tab(ITEMS.register("umbral_sword",
-            () -> new SATools.Sword(SATier.T7, tool(SATier.T7).attributes(SwordItem.createAttributes(SATier.T7, 4, -2.4F)),
+            () -> new SATools.Sword(SATier.T7, tool(SATier.T7).attributes(SwordItem.createAttributes(SATier.T7, 4, -2.0F)),
                     Map.of(Enchantments.SHARPNESS, 8))));
 
     public static final DeferredItem<SATools.Bow> UMBRAL_BOW = tab(ITEMS.register("umbral_bow",
@@ -219,7 +219,7 @@ public final class SAItems {
             () -> new SATools.Shears(SATier.T7, tool(SATier.T7).component(DataComponents.TOOL, ShearsItem.createToolProperties()),
                     Map.of(Enchantments.EFFICIENCY, 8))));
 
-    /** Mazza T7: danno totale 25, velocità 0,6, Wind Burst VII. */
+    /** Mazza T7: danno totale 41, velocità 0,6, Wind Burst VII. */
     public static final DeferredItem<SATools.Mace> UMBRAL_MACE = tab(ITEMS.register("umbral_mace",
             () -> new SATools.Mace(SATier.T7.getEnchantmentValue(),
                     mace(tool(SATier.T7), SATools.Mace.VANILLA_DAMAGE + SATier.T7.getAttackDamageBonus()),
@@ -249,16 +249,16 @@ public final class SAItems {
 
     // ---------- T8 · Argenteo (Argent) ----------
     // Un tier sopra il T7, come il T7 sul T6: ogni pezzo si fa dal pezzo T7 (tools/gen_data.py). Stessi parametri di
-    // Spectrum; la crescita viene da SATier.T8 (velocità di scavo 20, bonus danno 25: +25% rispetto al T7, vedi SATier;
+    // Spectrum; la crescita viene da SATier.T8 (velocità di scavo 20, bonus danno 51, vedi SATier;
     // incantabilità 130). Oggetti speciali scalati come il T7 sul T6. Valori PROVVISORI.
     // Incantesimi: decisi dall'utente il 2026-11-19 insieme alle ricette alla Fusion Shrine con Dragonrot (T8_SPEC in
     // tools/gen_data.py). Il T9 (Alloy) NON cambia: tiene i suoi livelli (T9_ENCHANTMENTS).
-    // Danni T8 (+25%, regola in SATier): spada 30, ascia 31, spadone 31, workstaff 25 (base -1), pala 25 (base -1),
-    // zappa 27 (base 1), bident 21 (parametro, tooltip 22: fuori dal +25%, vedi SATier), balestra velocità 3,1 (tabella di SATier). Arco come T6/T7.
+    // Danni T8 (bonus del tier di SATier): spada 56, ascia 57, spadone 57, workstaff 51 (base -1), pala 51 (base -1),
+    // zappa 53 (base 1), bident 21 (parametro, tooltip 22: non usa il bonus, vedi SATier), balestra velocità 3,1 (tabella di SATier). Arco come T6/T7.
     // Workstaff T8: come il T7, più Inventory Insertion nel menu (2026-11-19).
 
     /**
-     * Workstaff T8: danno base -1 (totale 25 = 16 × 1,25², vedi SATier), velocità -2,8F, Fortune VIII, Efficiency IX,
+     * Workstaff T8: danno base -1 (totale 51 con il bonus del tier, vedi SATier), velocità -2,8F, Fortune VIII, Efficiency IX,
      * Foundry e Inventory Insertion (accese di default; interruttori nel menu).
      */
     public static final DeferredItem<SATools.Workstaff> ARGENT_WORKSTAFF = tab(ITEMS.register("argent_workstaff",
@@ -279,7 +279,7 @@ public final class SAItems {
                     Map.of(Enchantments.FORTUNE, 8))));
 
     public static final DeferredItem<SATools.Sword> ARGENT_SWORD = tab(ITEMS.register("argent_sword",
-            () -> new SATools.Sword(SATier.T8, tool(SATier.T8).attributes(SwordItem.createAttributes(SATier.T8, 4, -2.4F)),
+            () -> new SATools.Sword(SATier.T8, tool(SATier.T8).attributes(SwordItem.createAttributes(SATier.T8, 4, -2.0F)),
                     Map.of(Enchantments.SHARPNESS, 9))));
 
     public static final DeferredItem<SATools.Bow> ARGENT_BOW = tab(ITEMS.register("argent_bow",
@@ -292,7 +292,7 @@ public final class SAItems {
             () -> new SATools.Shears(SATier.T8, tool(SATier.T8).component(DataComponents.TOOL, ShearsItem.createToolProperties()),
                     Map.of(Enchantments.EFFICIENCY, 9))));
 
-    /** Mazza T8: danno totale 31, velocità 0,6, Wind Burst VIII (= tetto ATM10). */
+    /** Mazza T8: danno totale 57, velocità 0,6, Wind Burst VIII (= tetto ATM10). */
     public static final DeferredItem<SATools.Mace> ARGENT_MACE = tab(ITEMS.register("argent_mace",
             () -> new SATools.Mace(SATier.T8.getEnchantmentValue(),
                     mace(tool(SATier.T8), SATools.Mace.VANILLA_DAMAGE + SATier.T8.getAttackDamageBonus()),
@@ -329,17 +329,17 @@ public final class SAItems {
 
     // ---------- Alloy (T9) · Prismatico (Prismatic) ----------
     // Un tier sopra il T8, come il T8 sul T7: ogni pezzo si fa dal pezzo T8 con 1 lingotto di ciascuna delle 3 leghe di
-    // Allthemodium (tools/gen_data.py, ricerca/14). Crescita da SATier.ALLOY (velocità di scavo 36, bonus danno 32: +25%
-    // sul T8, vedi SATier; incantabilità 200). Area della workstaff gratis (SATier.ALLOY.freeAoE).
+    // Allthemodium (tools/gen_data.py, ricerca/14). Crescita da SATier.ALLOY (velocità di scavo 36, bonus danno 67,
+    // vedi SATier; incantabilità 200). Area della workstaff gratis (SATier.ALLOY.freeAoE).
     // Incantesimi: tetto ATM10 + 2 (regola 2026-11-27, es. Sharpness XI). Tetto ATM10 (SAEnchantCap, 2026-11-19): copia all'Enchanter tagliata per tutti gli
     // stack, libro estratto all'incudine da un nostro oggetto tagliato, Bedrock Anvil che non abbassa mai (mixin).
-    // Danni (+25%, regola in SATier): spada 37, ascia 39 (base 6), spadone 39 (base 6), workstaff 31 (base -2),
-    // pala 31 (base -2), zappa 33 (base 0), bident 24 (parametro, tooltip 25: fuori dal +25%, vedi SATier), balestra velocità 3,9. Arco come gli altri.
+    // Danni (bonus del tier di SATier): spada 72, ascia 74 (base 6), spadone 74 (base 6), workstaff 66 (base -2),
+    // pala 66 (base -2), zappa 68 (base 0), bident 24 (parametro, tooltip 25: non usa il bonus), balestra velocità 3,9. Arco come gli altri.
     // PROVVISORI come nel T8: carica e divergenza della balestra, perforazione del bident (portata dello spadone decisa il 2026-11-24).
     // Menu della workstaff Alloy: come il T8 più l'area 9×9, gratis (2026-11-19).
 
     /**
-     * Workstaff Alloy: danno base -2 (totale 31 = 16 × 1,25³, vedi SATier), velocità -2,8F, Fortune X, Efficiency XI,
+     * Workstaff Alloy: danno base -2 (totale 66 con il bonus del tier, vedi SATier), velocità -2,8F, Fortune X, Efficiency XI,
      * Foundry e Inventory Insertion (accese di default). Area fino a 9×9, gratis.
      */
     public static final DeferredItem<SATools.Workstaff> PRISMATIC_WORKSTAFF = tab(ITEMS.register("prismatic_workstaff",
@@ -360,7 +360,7 @@ public final class SAItems {
                     Map.of(Enchantments.FORTUNE, 10))));
 
     public static final DeferredItem<SATools.Sword> PRISMATIC_SWORD = tab(ITEMS.register("prismatic_sword",
-            () -> new SATools.Sword(SATier.ALLOY, tool(SATier.ALLOY).attributes(SwordItem.createAttributes(SATier.ALLOY, 4, -2.4F)),
+            () -> new SATools.Sword(SATier.ALLOY, tool(SATier.ALLOY).attributes(SwordItem.createAttributes(SATier.ALLOY, 4, -2.0F)),
                     Map.of(Enchantments.SHARPNESS, 11))));
 
     public static final DeferredItem<SATools.Bow> PRISMATIC_BOW = tab(ITEMS.register("prismatic_bow",
@@ -374,7 +374,7 @@ public final class SAItems {
                     Map.of(Enchantments.EFFICIENCY, 11))));
 
     /**
-     * Mazza Alloy: danno base 6 (totale 39, come lo spadone Alloy), velocità 0,6, Wind Burst X (tetto ATM10 VIII + 2,
+     * Mazza Alloy: danno base 6 (totale 74, come lo spadone Alloy), velocità 0,6, Wind Burst X (tetto ATM10 VIII + 2,
      * DEVE coincidere con T9_ENCHANTMENTS["mace"] di tools/gen_data.py).
      */
     public static final DeferredItem<SATools.Mace> PRISMATIC_MACE = tab(ITEMS.register("prismatic_mace",
@@ -382,7 +382,7 @@ public final class SAItems {
                     mace(tool(SATier.ALLOY), SATools.Mace.VANILLA_DAMAGE + 1 + SATier.ALLOY.getAttackDamageBonus()),
                     Map.of(Enchantments.WIND_BURST, 10))));
 
-    /** Ultra greatsword Alloy: danno base 6 (totale 39), portata extra 2,0 (T6 1,25, T7 1,5, T8 1,75). */
+    /** Ultra greatsword Alloy: danno base 6 (totale 74), portata extra 2,0 (T6 1,25, T7 1,5, T8 1,75). */
     public static final DeferredItem<SATools.UltraGreatsword> PRISMATIC_ULTRA_GREATSWORD = tab(ITEMS.register("prismatic_ultra_greatsword",
             () -> new SATools.UltraGreatsword(SATier.ALLOY, 6, -2.8F, 2.0F, tool(SATier.ALLOY),
                     Map.of(Enchantments.SWEEPING_EDGE, 10))));
