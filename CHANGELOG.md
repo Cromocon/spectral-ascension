@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+- **AttributeFix:** it is now an optional, recommended dependency (it is part of ATM10). Vanilla stops the armor attribute at 30 points, so without AttributeFix the higher tiers give 30 armor at most.
+
 ## 1.1.0
 
 ### Changes

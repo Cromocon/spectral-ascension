@@ -37,7 +37,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       # CurseForge relations: slugs of the required/optional projects (project IDs in comments).
       CF_REQUIRED_SLUGS: 'spectrum revelationary allthemodium' # 556967, 656526, 364466
-      CF_OPTIONAL_SLUGS: 'spectrumjei overloaded-armor-bar' # 1258607, 314002
+      CF_OPTIONAL_SLUGS: 'spectrumjei overloaded-armor-bar attributefix' # 1258607, 314002, 280510
     steps:
       # Full history: the next step checks that the tagged commit is on a release/* branch.
       - name: Check out
