@@ -245,5 +245,7 @@
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.text": "L'**Azure Dike** degli accessori che ho fuso nella prima armatura è ancora con me.\\\n\\\nSi è risvegliato anche l'Ashen Circlet dell'elmo: con tutti e quattro i pezzi addosso fuoco e lava non mi fanno più male, non prendo mai fuoco, e nella lava mi muovo e vedo meglio. Sembra restare in ogni armatura che ne ricaverò.",
   "item.spectral_ascension.armor.tooltip.fire_immune": "Set completo (umbrale o superiore): immune a fuoco e lava",
   "item.spectral_ascension.armor.tooltip.flight": "Set prismatico completo: volo, consuma %s Ink bianco al secondo",
-  "item.spectral_ascension.armor.tooltip.flight_free": "Set prismatico completo: volo senza Ink"
+  "item.spectral_ascension.armor.tooltip.flight_free": "Set prismatico completo: volo senza Ink",
+  "advancements.spectral_ascension.the_scenic_route.title": "La strada panoramica",
+  "advancements.spectral_ascension.the_scenic_route.description": "Crea un Hoverblock con due blocchi di gemme invece che con i floatblock."
 }

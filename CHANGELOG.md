@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+- **The Scenic Route:** a hidden advancement for making a Hoverblock from our gem blocks instead of floatblocks.
+
 ## 1.1.0
 
 ### Changes
