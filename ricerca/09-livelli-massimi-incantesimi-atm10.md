@@ -95,6 +95,8 @@ Ordine: prima i vanilla da arma/attrezzo/armatura, poi Spectrum, Apothic, altre 
 | `minecraft:binding_curse` | 1 | 1 [V] | — | **1** | CFG L101; vanilla MC 1.21.1 |
 | `minecraft:vanishing_curse` | 1 | 1 [V] | — | **1** | CFG L2410; vanilla MC 1.21.1 |
 
+Nota G1 (2026-12-03): Fire Protection è principale solo degli stivali T6 della mod; i T7-T9 non la portano più. Il tetto resta quello della tabella.
+
 ### C. Spectrum
 
 | id | max originale | max effettivo ATM10 | max Spectrum overenchanting (cap ricetta) | **massimo ATM10** | fonte |

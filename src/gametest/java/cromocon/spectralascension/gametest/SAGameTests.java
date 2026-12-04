@@ -344,7 +344,9 @@ public final class SAGameTests {
         // GatedSpectrumRecipeMixin (lo controlla SACraftTests.craft_chain_all), getResultItem li mostra con
         // FusionShrineResultMixin. Qui: il result mostrato ha i preimpostati, e l'oggetto li accetta.
         Map<ResourceKey<Enchantment>, Integer> expected = SAItems.defaultEnchantments(item);
-        if (expected.isEmpty()) problems.add("nessun incantesimo preimpostato");
+        // G1: gli stivali T7+ non hanno incantesimi preimpostati (Fire Protection è solo del T6).
+        boolean noDefaults = kind.equals("boots") && !tier.equals("t6");
+        if (expected.isEmpty() != noDefaults) problems.add(noDefaults ? "gli stivali T7+ non devono avere preimpostati" : "nessun incantesimo preimpostato");
         ItemEnchantments ench = out.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         for (var e : expected.entrySet()) {

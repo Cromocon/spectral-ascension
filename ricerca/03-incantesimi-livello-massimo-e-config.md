@@ -465,3 +465,5 @@ Livelli di base verificati sul jar di Spectrum 1.13.0 (ricette `fusion_shrine/be
 
 Tetti senza Apothic: efficiency 9, fortune 7, sharpness 9, power 9, luck_of_the_sea 7, wind_burst 7, sweeping_edge 7, piercing 8, impaling 9,
 projectile/protection/blast/fire_protection 8.
+
+G1 (2026-12-03): Fire Protection è principale solo degli stivali T6; gli stivali T7-T9 non la portano più (la fusione T6 → T7 la toglie). Il tetto senza Apothic resta 8, quello della scala T8.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+- **Boots:** Umbral, Argent and Prismatic boots no longer carry Fire Protection (the Ashen Circlet makes it redundant); fusing Trichromatic boots into Umbral drops it. Boots you already own keep theirs.
+
 ## 1.1.0
 
 ### Changes

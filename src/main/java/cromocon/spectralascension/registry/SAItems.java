@@ -424,7 +424,7 @@ public final class SAItems {
     /**
      * Un pezzo d'armatura del tier: id «&lt;tier&gt;_&lt;pezzo&gt;» (es. trichromatic_boots), nel creativo e in {@link #armor(SATier)}.
      * Incantesimo caratteristico per pezzo (quello della bedrock di Spectrum), al livello dato: elmo Projectile Protection,
-     * corazza Protection, gambali Blast Protection, stivali Fire Protection.
+     * corazza Protection, gambali Blast Protection, stivali Fire Protection (solo T6).
      */
     private static DeferredItem<SAArmorItem> armorPiece(SATier tier, Holder<ArmorMaterial> material, ArmorItem.Type type) {
         return armorPiece(tier, material, type, Map.of());
@@ -451,7 +451,10 @@ public final class SAItems {
                 () -> {
                     // Livello letto alla registrazione, quando si sa se Apothic Enchanting c'è (SAEnchantLevels).
                     Map<ResourceKey<Enchantment>, Integer> enchantments = new HashMap<>(extra);
-                    enchantments.put(enchantment, SAEnchantLevels.main(tier, type.getName(), enchantment));
+                    // G1: Fire Protection è principale solo degli stivali T6 (l'Ashen Circlet la rende ridondante dal T7).
+                    if (type != ArmorItem.Type.BOOTS || tier == SATier.T6) {
+                        enchantments.put(enchantment, SAEnchantLevels.main(tier, type.getName(), enchantment));
+                    }
                     return inkAccessory != null
                             ? new SAInkBootsItem(tier, material, tool(tier), enchantments, inkAccessory)
                             : new SAArmorItem(tier, material, type, tool(tier), enchantments);

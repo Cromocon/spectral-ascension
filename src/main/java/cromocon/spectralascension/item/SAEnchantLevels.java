@@ -101,6 +101,9 @@ public final class SAEnchantLevels {
     /**
      * Tetti senza Apothic: per ogni incantesimo principale, il livello T8 più alto fra i nostri oggetti che lo hanno
      * come principale (es. Efficiency: workstaff 8, ascia, pala e cesoie 9, quindi 9).
+     * <p>
+     * Fire Protection (G1) è principale solo degli stivali T6 (SAItems.armorPiece non la mette ai T7+): la chiave
+     * {@code boots/fire_protection} serve al T6 e il tetto senza Apothic resta quello della scala T8 (8).
      */
     public static synchronized Map<String, Integer> plainCaps() {
         if (plainCaps == null) {

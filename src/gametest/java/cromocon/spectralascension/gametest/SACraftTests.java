@@ -105,6 +105,11 @@ public final class SACraftTests {
                 if (fusion.isPresent() && !previous.isEmpty() && !(item instanceof cromocon.spectralascension.item.SABident)) {
                     for (var e : previous.getEnchantments().entrySet()) {
                         int lvl = result.getEnchantments().getLevel(e.getKey());
+                        // G1: gli stivali T6 -> T7 perdono Fire Protection (GatedSpectrumRecipeMixin); da T7 in poi resta quella che c'è
+                        if (e.getKey().is(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION) && tier == SATier.T7 && kind.equals("boots")) {
+                            if (lvl != 0) problems.add(id + ": Fire Protection " + lvl + " dopo T6 → T7, doveva uscire");
+                            continue;
+                        }
                         int expected = Math.max(e.getIntValue(), want.entrySet().stream().filter(w -> e.getKey().is(w.getKey())).mapToInt(Map.Entry::getValue).findFirst().orElse(0));
                         if (result.supportsEnchantment(e.getKey()) && lvl != expected)
                             problems.add(id + ": " + e.getKey().getRegisteredName() + " " + e.getIntValue() + " della base → " + lvl + " invece di " + expected);
@@ -138,7 +143,7 @@ public final class SACraftTests {
             Map.entry("helmet", new T7Spec(5, 32, 1600, 24f, Map.of("projectile_protection", 10))),
             Map.entry("chestplate", new T7Spec(8, 64, 1600, 24f, Map.of("protection", 7))),
             Map.entry("leggings", new T7Spec(7, 64, 1600, 24f, Map.of("blast_protection", 8))),
-            Map.entry("boots", new T7Spec(4, 32, 1600, 24f, Map.of("fire_protection", 8))));
+            Map.entry("boots", new T7Spec(4, 32, 1600, 24f, Map.of())));
 
     /** Spec T8 (decisione dell'utente 2026-11-19): unobtainium, polvere di moonstone, tick, xp, incantesimi del risultato. */
     private record T8Spec(int unobtainium, int moonstone, int time, float xp, Map<String, Integer> enchantments) {
@@ -160,7 +165,7 @@ public final class SACraftTests {
             Map.entry("helmet", new T8Spec(5, 32, 2000, 48f, Map.of("projectile_protection", 11))),
             Map.entry("chestplate", new T8Spec(8, 64, 2000, 48f, Map.of("protection", 8, "inexorable", 1))),
             Map.entry("leggings", new T8Spec(7, 64, 2000, 48f, Map.of("blast_protection", 9))),
-            Map.entry("boots", new T8Spec(4, 32, 2000, 48f, Map.of("fire_protection", 9))));
+            Map.entry("boots", new T8Spec(4, 32, 2000, 48f, Map.of())));
 
     /**
      * Spec T9 (decisione dell'utente 2026-11-19): Colorful Shooting Star, Stardust, tick, xp. Gli incantesimi sono quelli
@@ -185,7 +190,7 @@ public final class SACraftTests {
             Map.entry("helmet", new T9Spec(1, 20, 2000, 48f, Map.of("projectile_protection", 13))),
             Map.entry("chestplate", new T9Spec(2, 32, 2000, 48f, Map.of("protection", 10))),
             Map.entry("leggings", new T9Spec(2, 28, 2000, 48f, Map.of("blast_protection", 11))),
-            Map.entry("boots", new T9Spec(1, 16, 2000, 48f, Map.of("fire_protection", 11))));
+            Map.entry("boots", new T9Spec(1, 16, 2000, 48f, Map.of())));
 
     private static final Map<String, Map<String, Integer>> T6_FIXED = Map.of(
             "workstaff", Map.of("fortune", 6, "efficiency", 7), "hoe", Map.of("fortune", 6),
@@ -787,6 +792,48 @@ public final class SACraftTests {
             report.add(w.name() + ": Dike del set " + max);
         }
         finish(helper, "potenziamento a Ink dello Shieldgrasp Amulet", problems, report);
+    }
+
+    /**
+     * G1: Fire Protection è solo degli stivali T6. (a) T6 con Fire Protection VII e Feather Falling → T7, T8, T9 senza Fire
+     * Protection (il resto passa); (b) stivali T7 fatti a mano con Fire Protection VIII → T8 e T9 la tengono; (c) preimpostati:
+     * il T6 l'ha, i T7-T9 no.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void boots_fire_protection_g1(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var level = helper.getLevel();
+        var reg = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var fire = reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION);
+        var feather = reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING);
+        var manager = level.getServer().getRecipeManager();
+        Item[] boots = {SAItems.TRICHROMATIC_BOOTS.get(), SAItems.UMBRAL_BOOTS.get(), SAItems.ARGENT_BOOTS.get(), SAItems.PRISMATIC_BOOTS.get()};
+        String[] tierIds = {"t6", "t7", "t8", "t9"};
+        // (c) preimpostati
+        for (int i = 0; i < 4; i++) {
+            boolean has = SAItems.defaultEnchantments(boots[i]).containsKey(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION);
+            boolean stackHas = Preenchanted.buildDefaultEnchantments(level.registryAccess(), (Preenchanted) boots[i]).getLevel(fire) > 0;
+            if (has != (i == 0) || stackHas != (i == 0)) problems.add(id(boots[i]) + ": Fire Protection preimpostata " + has + "/" + stackHas + ", attesa " + (i == 0));
+        }
+        // (a) T6 -> T7 -> T8 -> T9 e (b) T7 a mano -> T8 -> T9
+        for (int start : new int[]{0, 1}) {
+            ItemStack previous = new ItemStack(boots[start]);
+            var ench = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+            ench.set(fire, start == 0 ? 7 : 8);
+            ench.set(feather, 3);
+            previous.set(DataComponents.ENCHANTMENTS, ench.toImmutable());
+            for (int i = start + 1; i < 4; i++) {
+                var recipe = (FusionShrineRecipe) manager.byKey(SpectralAscension.id("fusion_shrine/" + tierIds[i] + "/" + id(boots[i]))).orElseThrow().value();
+                previous = fusionCraft(helper, recipe, previous, SAFunctionTests.slot(helper, start * 3 + i - 1), problems, id(boots[i]));
+                if (previous.isEmpty()) break;
+                int fireLevel = previous.getEnchantments().getLevel(fire);
+                int want = start == 0 ? 0 : 8;
+                if (fireLevel != want) problems.add(id(boots[i]) + ": Fire Protection " + fireLevel + " invece di " + want + " (partendo da " + id(boots[start]) + ")");
+                if (previous.getEnchantments().getLevel(feather) != 3) problems.add(id(boots[i]) + ": Feather Falling " + previous.getEnchantments().getLevel(feather) + " invece di 3");
+                report.add(id(boots[i]) + " da " + id(boots[start]) + " " + enchList(previous));
+            }
+        }
+        finish(helper, "G1: Fire Protection solo sugli stivali T6", problems, report);
     }
 
     /** La base di una ricetta: l'oggetto craftato prima o, al T6, quello di Spectrum con un incantesimo extra. */
