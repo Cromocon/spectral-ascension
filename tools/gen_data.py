@@ -275,7 +275,7 @@ OBJECTS = [
 # (tetto = SAEnchantCap.ATM10_MAX; workstaff: fortune ed efficiency entrambi principali). Secondari invariati.
 # T7 (2026-11-19): TUTTI e 15 alla Fusion Shrine con Dragonrot (pezzo T6 + vibranium + polvere di onice).
 # T8 (2026-11-19): idem, con pezzo T7 + unobtainium + polvere di moonstone (T8_SPEC).
-# T9 (2026-11-19): idem, con pezzo T8 + un lingotto per lega + Colorful Shooting Star + Stardust (T9_SPEC). Gli
+# T9 (2026-11-19): idem, con pezzo T8 + un lingotto per lega + Colorful Shooting Star o Pure Diamond + Stardust (T9_SPEC). Gli
 # incantesimi del T9 sono in T9_ENCHANTMENTS.
 # kind: (lingotti di vibranium, polvere di onice, incantesimi). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente.
 T7_SPEC = {
@@ -320,24 +320,26 @@ T8_SPEC = {
     "leggings": (7, 64, {"minecraft:blast_protection": 9}),
     "boots": (4, 32, {"minecraft:fire_protection": 9}),
 }
-# kind: (Colorful Shooting Star, Stardust). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente; gli incantesimi sono T9_ENCHANTMENTS.
+# kind: (Colorful Shooting Star, Pure Diamond, Stardust). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente; gli incantesimi sono T9_ENCHANTMENTS.
+# 2026-12-04: stelle variante B (1 sui 5 pezzi speciali e sui 4 d'armatura = 9 in tutto, nessuna sui 7 attrezzi semplici, che
+# usano invece Pure Diamond: 23 in tutto). Per tornare a 2 stelle su un pezzo basta cambiare il primo numero, con due limiti (ogni stella è uno slot, massimo 7 alla Fusion Shrine): gli stivali hanno già 7 slot col Ring of Aerial Grace (niente seconda stella) e gli attrezzi col Pure Diamond ne hanno 6 (al più 1 stella in più).
 T9_SPEC = {
-    "workstaff": (2, 32),
-    "ultra_greatsword": (2, 32),
-    "bident": (2, 32),
-    "crossbow": (1, 24),
-    "axe": (1, 32),
-    "shovel": (1, 16),
-    "hoe": (1, 16),
-    "sword": (1, 24),
-    "bow": (1, 24),
-    "fishing_rod": (1, 16),
-    "shears": (1, 8),
-    "mace": (2, 32),
-    "helmet": (1, 20),
-    "chestplate": (2, 32),
-    "leggings": (2, 28),
-    "boots": (1, 16),
+    "workstaff": (1, 0, 32),
+    "ultra_greatsword": (1, 0, 32),
+    "bident": (1, 0, 32),
+    "crossbow": (1, 0, 24),
+    "axe": (0, 4, 32),
+    "shovel": (0, 3, 16),
+    "hoe": (0, 3, 16),
+    "sword": (0, 4, 24),
+    "bow": (0, 4, 24),
+    "fishing_rod": (0, 3, 16),
+    "shears": (0, 2, 8),
+    "mace": (1, 0, 32),
+    "helmet": (1, 0, 20),
+    "chestplate": (1, 0, 32),
+    "leggings": (1, 0, 28),
+    "boots": (1, 0, 16),
 }
 # Incantesimi del T9 (Alloy): incantesimo principale = tetto ATM10 + 2 (regola utente 2026-11-27, per tutti gli
 # oggetti: T6 tetto - 2, T7 tetto - 1, T8 tetto, T9 tetto + 2; tetto = SAEnchantCap.ATM10_MAX). Gli incantesimi
@@ -500,7 +502,7 @@ OBJECTS += [_t8_row(o) for o in list(OBJECTS) if o["tier"] == "t7"]
 # ---------- T9 Alloy «Prismatic» ----------
 # Come il T8, un tier sopra: un pezzo per ogni pezzo T8, TUTTI alla Fusion Shrine con Dragonrot (dal 2026-11-19), con
 # il pezzo T8 come base (primo ingrediente), 1 lingotto per ciascuna delle 3 leghe (TIERS["t9"]["alloys"]), Colorful
-# Shooting Star e Stardust (T9_SPEC, decisioni dell'utente). Niente polveri di gemma.
+# Shooting Star (o Pure Diamond per i 7 attrezzi semplici) e Stardust (T9_SPEC, decisioni dell'utente). Niente polveri di gemma.
 # Incantesimi = tetto ATM10 + 2 (regola 2026-11-27), in T9_ENCHANTMENTS (DEVONO coincidere con SAItems.PRISMATIC_*). Area della workstaff gratis (SATier.ALLOY.freeAoE).
 # Menu della workstaff (9x9 gratis): fatto il 2026-11-19.
 T9_GUIDE = {
@@ -557,7 +559,7 @@ def _t9_row(t8):
            "en": t8["en"], "it": t8["it"],
            "guide_en": T9_GUIDE[t8["kind"]][0], "guide_it": T9_GUIDE[t8["kind"]][1],
            "machine": "fusion", "copy_components": True, "stars": T9_SPEC[t8["kind"]][0],
-           "stardust": T9_SPEC[t8["kind"]][1]}
+           "pure_diamond": T9_SPEC[t8["kind"]][1], "stardust": T9_SPEC[t8["kind"]][2]}
     return _with_extras(row, T9_EXTRAS)
 
 
@@ -773,8 +775,8 @@ FUSION = {
         "ink_colors": {"spectrum:purple": ["allthemodium:unobtainium_ingot", "allthemodium:unobtainium_block"]},
     },
     # T9 Alloy (2026-11-19, indicazioni dell'utente): Dragonrot; ingredienti = pezzo T8 (primo), 1 lingotto per ciascuna
-    # delle 3 leghe, Colorful Shooting Star e Stardust, quantità per oggetto (campi "stars" e "stardust" della riga, vedi
-    # t9_fusion_ingredients): 1 + 3 + 1 + 1 = 6 slot su 7, 7 con 2 stelle (una per slot, si impilano a 1).
+    # delle 3 leghe, Colorful Shooting Star (1) o Pure Diamond (7 attrezzi semplici) e Stardust, quantità per oggetto (campi
+    # "stars", "pure_diamond" e "stardust" della riga, vedi t9_fusion_ingredients): 1 + 3 + 1 + 1 = 6 slot su 7.
     "t9": {
         "fluid": "spectrum:dragonrot",
         # Colori delle leghe (ricerca/14 §6): VA verde-acqua → ciano, UA viola/magenta → magenta, UV viola → viola.
@@ -952,12 +954,13 @@ def t8_fusion_ingredients(obj):
 
 
 def t9_fusion_ingredients(obj):
-    """Ingredienti dopo la base per il T9: 1 lingotto per lega, N Colorful Shooting Star e M Stardust."""
+    """Ingredienti dopo la base per il T9: 1 lingotto per lega, N Colorful Shooting Star, Pure Diamond (se > 0) e M Stardust."""
     # La Colorful Shooting Star si impila a 1 (jar: ShootingStarItem, IS.of(1, UNCOMMON)): uno slot della Fusion Shrine non
-    # può tenerne 2, quindi una ricetta con "count": 2 non si completerebbe mai. Ogni stella ha il suo slot (count 1):
-    # 4 slot fissi + stelle + Stardust = 7 al massimo, con 2 stelle.
+    # può tenerne 2, quindi una ricetta con "count": 2 non si completerebbe mai. Ogni stella ha il suo slot (count 1).
+    # Il Pure Diamond invece si impila a 64: un solo slot con count N. Base + 3 leghe + stella o Pure Diamond + Stardust = 6 slot.
     return ([{"tag": tag, "count": 1} for tag in TIERS["t9"]["alloys"]]
             + [{"item": "spectrum:colorful_shooting_star", "count": 1}] * obj["stars"]
+            + ([{"item": "spectrum:pure_diamond", "count": obj["pure_diamond"]}] if obj["pure_diamond"] else [])
             + [{"item": "spectrum:stardust", "count": obj["stardust"]}])
 
 
@@ -1486,6 +1489,8 @@ SPECTRUM_BASE_UNLOCKS = [
     ("spectrum:create_onyx_shard", "rivela la Onyx Powder (T7+)"),
     ("spectrum:lategame/collect_moonstone", "rivela la Moonstone Powder (T8+); esplicito per sicurezza"),
     ("spectrum:milestones/unlock_shooting_stars", "rivela la Stardust (T9: camuffata da tintura viola da Revelationary)"),
+    # Pure Diamond (T9, attrezzi semplici): nessuna riga, non è camuffato (jar 1.13: SpectrumItems.PURE_DIAMOND è un Item normale,
+    # nessun milestones/reveal_*). Lo ottiene chi ha già fuso la workstaff glass crest del T6 (8 Pure Diamond).
 ]
 
 
