@@ -18,8 +18,9 @@ import java.util.List;
  * incantabilità e suono quando la indossi. Registrati nel NOSTRO namespace (non con
  * SpectrumArmorMaterials.register, che userebbe il namespace spectrum).
  * <p>
- * Valori decisi in ricerca/README.md (statistiche armatura): T6 6/14/10/6 = 36, toughness 5; T7 7/16/11/7 = 41, toughness 6;
- * T8 8/18/12/8 = 46, toughness 7; Alloy 9/19/13/9 = 50, toughness 7,5. Knockback resistance 0,3 a pezzo in TUTTI i tier
+ * Valori decisi in ricerca/README.md (statistiche armatura) e, per la difesa, nella variante B di
+ * design/bilanciamento/difesa-dike.md (2026-12-04): T6 6/14/10/6 = 36, toughness 5; T7 8/18/12/8 = 46, toughness 6;
+ * T8 10/22/16/10 = 58, toughness 7; Alloy 12/28/20/12 = 72, toughness 7,5. Knockback resistance 0,3 a pezzo in TUTTI i tier
  * (decisione dell'utente 2026-11-19, come l'armatura bedrock di Spectrum).
  * L'armatura è indistruttibile (componente unbreakable), quindi l'ingrediente di riparazione è solo nominale.
  */
@@ -28,15 +29,15 @@ public final class SAArmorMaterials {
 
     /** Incantabilità PROVVISORIA = quella degli attrezzi del tier (SATier.T6 = 90). Da confermare. */
     public static final Holder<ArmorMaterial> TRICHROMATIC = register(SATier.T6, 6, 14, 10, 6, 5.0F, 0.3F);
-    /** T7: 7/16/11/7 = 41, toughness 6 e knockback 0,3 a pezzo (ricerca/README.md). Incantabilità = SATier.T7 (105). */
-    public static final Holder<ArmorMaterial> UMBRAL = register(SATier.T7, 7, 16, 11, 7, 6.0F, 0.3F);
-    /** T8: 8/18/12/8 = 46, toughness 7 e knockback 0,3 a pezzo (ricerca/README.md). Incantabilità = SATier.T8 (130). */
-    public static final Holder<ArmorMaterial> ARGENT = register(SATier.T8, 8, 18, 12, 8, 7.0F, 0.3F);
+    /** T7: 8/18/12/8 = 46, toughness 6 e knockback 0,3 a pezzo. Incantabilità = SATier.T7 (105). */
+    public static final Holder<ArmorMaterial> UMBRAL = register(SATier.T7, 8, 18, 12, 8, 6.0F, 0.3F);
+    /** T8: 10/22/16/10 = 58 (stivali = elmo, come il T9), toughness 7 e knockback 0,3 a pezzo. Incantabilità = SATier.T8 (130). */
+    public static final Holder<ArmorMaterial> ARGENT = register(SATier.T8, 10, 22, 16, 10, 7.0F, 0.3F);
     /**
-     * Alloy (Prismatic): 9/19/13/9 = 50 (il massimo dell'addon), toughness 7,5 e knockback 0,3 a pezzo
-     * (ricerca/README.md, «Statistiche armatura»). Incantabilità = SATier.ALLOY (200).
+     * Alloy (Prismatic): 12/28/20/12 = 72 (stivali = elmo, come negli altri tier) (il massimo dell'addon), toughness 7,5 e knockback 0,3 a pezzo.
+     * Incantabilità = SATier.ALLOY (200).
      */
-    public static final Holder<ArmorMaterial> PRISMATIC = register(SATier.ALLOY, 9, 19, 13, 9, 7.5F, 0.3F);
+    public static final Holder<ArmorMaterial> PRISMATIC = register(SATier.ALLOY, 12, 28, 20, 12, 7.5F, 0.3F);
 
     private SAArmorMaterials() {
     }

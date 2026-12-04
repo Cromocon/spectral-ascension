@@ -4,6 +4,7 @@
 
 ### Changes
 - **Weapon damage:** Umbral, Argent and Prismatic weapons hit much harder (the tier bonus goes from 19/25/32 to 35/51/67), and the swords attack at speed 2.0 instead of 1.6. Sword damage is now 19 / 40 / 56 / 72; axes, ultra greatswords, workstaffs, shovels, hoes and maces gain the same bonus. Bident, bows and crossbows are unchanged.
+- **Armor:** total armor is now 36 / 46 / 58 / 72 (Trichromatic / Umbral / Argent / Prismatic; the Argent pieces are 10 / 22 / 16 / 10 and the Prismatic ones 12 / 28 / 20 / 12). Armor points above 30 only count with a mod that raises vanilla's limit (ATM10 has one, AttributeFix). The Azure Dike of the set is unchanged.
 
 ## 1.1.0
 
