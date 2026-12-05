@@ -262,6 +262,21 @@ public final class SAArmorPowerTests {
         }
         finish(helper, "costo del volo dal livello del ring", problems, report);
     }
+    /** Armatura totale per tier (elmo + petto + gambali + stivali): 36 / 46 / 58 / 72 (difesa-dike.md, 2026-12-04). */
+    @GameTest(template = EMPTY)
+    public static void armor_totals(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        int[] want = {36, 46, 58, 72};
+        SATier[] tiers = {SATier.T6, SATier.T7, SATier.T8, SATier.ALLOY};
+        for (int i = 0; i < tiers.length; i++) {
+            int total = 0;
+            for (var holder : SAItems.armor(tiers[i])) total += ((cromocon.spectralascension.item.SAArmorItem) holder.get()).getDefense();
+            if (total != want[i]) problems.add(tiers[i] + ": armatura " + total + " invece di " + want[i]);
+            report.add(tiers[i] + ": armatura " + total);
+        }
+        finish(helper, "armatura totale per tier", problems, report);
+    }
+
     /** Creativo: la versione piena degli stivali Ink (come getFullStack di Spectrum) ha riserva massima, livello massimo e sfondo che pulsa. */
     @GameTest(template = EMPTY)
     public static void fullInkBootsStacks(GameTestHelper helper) {

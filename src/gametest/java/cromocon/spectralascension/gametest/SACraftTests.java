@@ -163,29 +163,29 @@ public final class SACraftTests {
             Map.entry("boots", new T8Spec(4, 32, 2000, 48f, Map.of("fire_protection", 9))));
 
     /**
-     * Spec T9 (decisione dell'utente 2026-11-19): Colorful Shooting Star, Stardust, tick, xp. Gli incantesimi sono quelli
+     * Spec T9 (decisione dell'utente 2026-11-19): Colorful Shooting Star, Pure Diamond (attrezzi semplici), Stardust, tick, xp. Gli incantesimi sono quelli
      * congelati del T9 (T9_ENCHANTMENTS in gen_data.py = SAItems.PRISMATIC_*).
      */
-    private record T9Spec(int stars, int stardust, int time, float xp, Map<String, Integer> enchantments) {
+    private record T9Spec(int stars, int pureDiamond, int stardust, int time, float xp, Map<String, Integer> enchantments) {
     }
 
     private static final Map<String, T9Spec> T9_SPEC = Map.ofEntries(
-            Map.entry("workstaff", new T9Spec(2, 32, 2400, 64f, Map.of("fortune", 10, "efficiency", 11, "foundry", 1, "inventory_insertion", 1))),
-            Map.entry("ultra_greatsword", new T9Spec(2, 32, 2400, 64f, Map.of("sweeping_edge", 10))),
-            Map.entry("bident", new T9Spec(2, 32, 2400, 64f, Map.of("impaling", 12))),
-            Map.entry("crossbow", new T9Spec(1, 24, 2400, 64f, Map.of("piercing", 10, "quick_charge", 4, "sniping", 2))),
-            Map.entry("axe", new T9Spec(1, 32, 2000, 48f, Map.of("efficiency", 11))),
-            Map.entry("shovel", new T9Spec(1, 16, 2000, 48f, Map.of("efficiency", 11))),
-            Map.entry("hoe", new T9Spec(1, 16, 2000, 48f, Map.of("fortune", 10))),
-            Map.entry("sword", new T9Spec(1, 24, 2000, 48f, Map.of("sharpness", 11))),
-            Map.entry("bow", new T9Spec(1, 24, 2000, 48f, Map.of("power", 11))),
-            Map.entry("fishing_rod", new T9Spec(1, 16, 2000, 48f, Map.of("luck_of_the_sea", 10, "lure", 5))),
-            Map.entry("shears", new T9Spec(1, 8, 2000, 48f, Map.of("efficiency", 11))),
-            Map.entry("mace", new T9Spec(2, 32, 2400, 64f, Map.of("wind_burst", 10))),
-            Map.entry("helmet", new T9Spec(1, 20, 2000, 48f, Map.of("projectile_protection", 13))),
-            Map.entry("chestplate", new T9Spec(2, 32, 2000, 48f, Map.of("protection", 10))),
-            Map.entry("leggings", new T9Spec(2, 28, 2000, 48f, Map.of("blast_protection", 11))),
-            Map.entry("boots", new T9Spec(1, 16, 2000, 48f, Map.of("fire_protection", 11))));
+            Map.entry("workstaff", new T9Spec(1, 0, 32, 2400, 64f, Map.of("fortune", 10, "efficiency", 11, "foundry", 1, "inventory_insertion", 1))),
+            Map.entry("ultra_greatsword", new T9Spec(1, 0, 32, 2400, 64f, Map.of("sweeping_edge", 10))),
+            Map.entry("bident", new T9Spec(1, 0, 32, 2400, 64f, Map.of("impaling", 12))),
+            Map.entry("crossbow", new T9Spec(1, 0, 24, 2400, 64f, Map.of("piercing", 10, "quick_charge", 4, "sniping", 2))),
+            Map.entry("axe", new T9Spec(0, 4, 32, 2000, 48f, Map.of("efficiency", 11))),
+            Map.entry("shovel", new T9Spec(0, 3, 16, 2000, 48f, Map.of("efficiency", 11))),
+            Map.entry("hoe", new T9Spec(0, 3, 16, 2000, 48f, Map.of("fortune", 10))),
+            Map.entry("sword", new T9Spec(0, 4, 24, 2000, 48f, Map.of("sharpness", 11))),
+            Map.entry("bow", new T9Spec(0, 4, 24, 2000, 48f, Map.of("power", 11))),
+            Map.entry("fishing_rod", new T9Spec(0, 3, 16, 2000, 48f, Map.of("luck_of_the_sea", 10, "lure", 5))),
+            Map.entry("shears", new T9Spec(0, 2, 8, 2000, 48f, Map.of("efficiency", 11))),
+            Map.entry("mace", new T9Spec(1, 0, 32, 2400, 64f, Map.of("wind_burst", 10))),
+            Map.entry("helmet", new T9Spec(1, 0, 20, 2000, 48f, Map.of("projectile_protection", 13))),
+            Map.entry("chestplate", new T9Spec(1, 0, 32, 2000, 48f, Map.of("protection", 10))),
+            Map.entry("leggings", new T9Spec(1, 0, 28, 2000, 48f, Map.of("blast_protection", 11))),
+            Map.entry("boots", new T9Spec(1, 0, 16, 2000, 48f, Map.of("fire_protection", 11))));
 
     private static final Map<String, Map<String, Integer>> T6_FIXED = Map.of(
             "workstaff", Map.of("fortune", 6, "efficiency", 7), "hoe", Map.of("fortune", 6),
@@ -426,8 +426,9 @@ public final class SACraftTests {
     }
 
     /**
-     * Le 16 ricette T9 sono tutte Fusion Shrine (Dragonrot, pezzo T8 + 1 lingotto per ciascuna delle 3 leghe + Colorful
-     * Shooting Star, una per slot perché si impilano a 1, + Stardust), niente Pedestal e niente polveri di gemma.
+     * Le 16 ricette T9 sono tutte Fusion Shrine (Dragonrot, pezzo T8 + 1 lingotto per ciascuna delle 3 leghe + 1 Colorful
+     * Shooting Star oppure, sui 7 attrezzi semplici, Pure Diamond + Stardust), niente Pedestal e niente polveri di gemma.
+     * Per il set: 9 stelle e 23 Pure Diamond (2026-12-04).
      */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void t9_fusion_recipes(GameTestHelper helper) {
@@ -438,6 +439,7 @@ public final class SACraftTests {
         List<String> alloyNames = List.of("vibranium_allthemodium_alloy", "unobtainium_allthemodium_alloy", "unobtainium_vibranium_alloy");
         Item star = SpectrumBlocks.COLORFUL_SHOOTING_STAR.get().asItem();
         report.add("Colorful Shooting Star: pila massima " + new ItemStack(star).getMaxStackSize());
+        int totalStars = 0, totalDiamond = 0;
         for (String kind : KINDS) {
             Item t9 = SAFunctionTests.item(SATier.ALLOY, kind), t8 = SAFunctionTests.item(SATier.T8, kind);
             String id = id(t9);
@@ -449,8 +451,8 @@ public final class SACraftTests {
             }
             T9Spec spec = T9_SPEC.get(kind);
             var ing = withoutExtra(helper, "t9/" + kind, r.getIngredientStacks(), problems);
-            // La Colorful Shooting Star si impila a 1: ogni stella ha il suo slot (count 1), poi la Stardust.
-            int expectedSize = 5 + spec.stars();
+            // La Colorful Shooting Star si impila a 1: ogni stella ha il suo slot (count 1); il Pure Diamond ha un solo slot con count N; poi la Stardust.
+            int expectedSize = 5 + spec.stars() + (spec.pureDiamond() > 0 ? 1 : 0);
             if (ing.size() != expectedSize) {
                 problems.add(id + ": " + ing.size() + " ingredienti invece di " + expectedSize);
                 continue;
@@ -467,7 +469,15 @@ public final class SACraftTests {
                 if (slot.getCount() != 1 || slot.getItems().noneMatch(i -> i.is(star)))
                     problems.add(id + ": slot " + (5 + n) + " non è 1 Colorful Shooting Star");
             }
-            var dust = ing.get(4 + spec.stars());
+            int next = 4 + spec.stars();
+            if (spec.pureDiamond() > 0) {
+                var diamond = ing.get(next++);
+                if (diamond.getCount() != spec.pureDiamond() || diamond.getItems().noneMatch(i -> i.is(SpectrumItems.PURE_DIAMOND.get())))
+                    problems.add(id + ": Pure Diamond " + diamond.getCount() + " invece di " + spec.pureDiamond());
+            }
+            totalStars += (int) ing.stream().filter(i -> i.getItems().anyMatch(x -> x.is(star))).count();
+            totalDiamond += ing.stream().filter(i -> i.getItems().anyMatch(x -> x.is(SpectrumItems.PURE_DIAMOND.get()))).mapToInt(i -> i.getCount()).sum();
+            var dust = ing.get(next);
             if (dust.getCount() != spec.stardust() || dust.getItems().noneMatch(i -> i.is(SpectrumItems.STARDUST.get())))
                 problems.add(id + ": Stardust " + dust.getCount() + " invece di " + spec.stardust());
             if (!BuiltInRegistries.FLUID.getKey(r.getFluid().getStacks()[0].getFluid()).toString().equals("spectrum:dragonrot"))
@@ -484,6 +494,8 @@ public final class SACraftTests {
             if (!dflt.equals(forMode(SATier.ALLOY, kind, spec.enchantments()))) problems.add(id + ": gli incantesimi di default dell'oggetto sono " + dflt + " invece di " + forMode(SATier.ALLOY, kind, spec.enchantments()));
             report.add(id + " " + got);
         }
+        if (totalStars != 9) problems.add("Colorful Shooting Star per il set: " + totalStars + " invece di 9");
+        if (totalDiamond != 23) problems.add("Pure Diamond per il set: " + totalDiamond + " invece di 23");
         finish(helper, "ricette T9", problems, report);
     }
 
