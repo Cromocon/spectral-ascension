@@ -568,15 +568,20 @@ public final class SAEdgeCaseTests {
                 throw new IllegalStateException(e);
             }
 
-            // tetto ATM10: Thorns V non sale a VI
-            var enchanterV = enchanterSetup(helper, pos, book(thorns, 5), bowls);
+            // tetto ATM10: Thorns V non sale a VI. Servono gli ingredienti del passaggio V → VI (level data 4, 32 per bowl):
+            // con quelli del IV → V l'upgrade sarebbe rifiutato per mancanza di ingredienti, non per il tetto.
+            var dataV = recipe.getLevelData().get(4);
+            ItemStack[] bowlsV = new ItemStack[8];
+            for (int i = 0; i < 8; i++) bowlsV[i] = new ItemStack(dataV.ingredient().getItems()[0].getItem(), dataV.countPerBowl());
+            var enchanterV = enchanterSetup(helper, pos, book(thorns, 5), bowlsV);
             enchanterV.setItem(1, gem);
             enchanterV.setOwner(owner);
             enchanterV.inventoryChanged();
             boolean capped = enchanterHasUpgradeRecipe(enchanterV);
             report.add("Thorns V con l'advancement: " + (capped ? "upgrade accettato" : "upgrade rifiutato (tetto V)"));
-            // Senza Apothic niente tetto nostro: l'esito dell'Enchanter è quello di Spectrum (la ricetta arriva a VI, controllata sotto); qui si asserisce solo con Apothic.
+            // Senza Apothic niente tetto nostro: l'Enchanter segue Spectrum (la ricetta arriva a VI), quindi V → VI è accettato.
             if (capped && SAEnchantLevels.apothic()) problems.add("Thorns V → VI accettato oltre il tetto ATM10");
+            if (!capped && !SAEnchantLevels.apothic()) problems.add("senza Apothic Thorns V → VI rifiutato: gli ingredienti del test non bastano o c'è un tetto nostro");
 
             // proprietario offline: valore salvato (false), nessun errore
             var enchanterOff = enchanterSetup(helper, pos, book(thorns, 4), bowls);
