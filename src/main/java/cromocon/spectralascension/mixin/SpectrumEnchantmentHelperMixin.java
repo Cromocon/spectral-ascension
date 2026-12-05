@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.At;
  * La copia degli incantesimi dalle bowl dell'Enchanter all'oggetto centrale (e il suo costo in XP) passa da
  * {@code EnchanterBlockEntity.getHighestEnchantmentsInItemBowls} → {@code collectHighestEnchantments} (unico chiamante,
  * verificato nei jar di Spectrum 1.12.9 e 1.13.0). Lì, per OGNI stack delle bowl (libri compresi, oggetti di qualunque mod), i
- * livelli dei 42 incantesimi della tabella di {@link SAEnchantCap} sono tagliati al massimo ATM10: un libro Sharpness
- * XII dà Sharpness IX, un oggetto T9 con Sharpness XII pure. Gli incantesimi fuori tabella (Spectrum, altre mod) non
- * sono toccati. Il costo in XP segue i livelli tagliati (stessa strada).
+ * livelli degli incantesimi della tabella di {@link SAEnchantCap} sono tagliati al tetto: con Apothic Enchanting i 42
+ * incantesimi ATM10 (un libro Sharpness XII dà Sharpness IX, un oggetto T9 con Sharpness XII pure), senza Apothic i
+ * soli incantesimi principali dei nostri oggetti. Gli incantesimi fuori tabella (Spectrum, altre mod) non sono toccati. Il costo in XP segue i livelli tagliati (stessa strada).
  * <p>
  * shortcut: qui il Wind Burst intrinseco delle nostre mazze NON è tolto (niente {@code MaceWindBurst.extractable}), di
  * proposito: i Gilded Book non si craftano, si trovano soltanto, e il tetto ATM10 tiene il libro a Wind Burst VIII,

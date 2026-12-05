@@ -40,14 +40,7 @@
   ],
   "result": {
     "id": "spectral_ascension:trichromatic_chestplate",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:protection": 6
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t6/trichromatic_chestplate"
 }

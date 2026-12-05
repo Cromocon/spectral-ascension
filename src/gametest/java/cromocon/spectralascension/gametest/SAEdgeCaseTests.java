@@ -7,6 +7,7 @@ import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.item.SAArmorItem;
 import cromocon.spectralascension.item.SATier;
 import cromocon.spectralascension.item.SAEnchantCap;
+import cromocon.spectralascension.item.SAEnchantLevels;
 import cromocon.spectralascension.item.SATools;
 import cromocon.spectralascension.registry.SAItems;
 import de.dafuqs.fractal.api.CreativeSubTab;
@@ -574,7 +575,8 @@ public final class SAEdgeCaseTests {
             enchanterV.inventoryChanged();
             boolean capped = enchanterHasUpgradeRecipe(enchanterV);
             report.add("Thorns V con l'advancement: " + (capped ? "upgrade accettato" : "upgrade rifiutato (tetto V)"));
-            if (capped) problems.add("Thorns V → VI accettato oltre il tetto ATM10");
+            // Senza Apothic niente tetto nostro: l'esito dell'Enchanter è quello di Spectrum (la ricetta arriva a VI, controllata sotto); qui si asserisce solo con Apothic.
+            if (capped && SAEnchantLevels.apothic()) problems.add("Thorns V → VI accettato oltre il tetto ATM10");
 
             // proprietario offline: valore salvato (false), nessun errore
             var enchanterOff = enchanterSetup(helper, pos, book(thorns, 4), bowls);
@@ -716,7 +718,9 @@ public final class SAEdgeCaseTests {
         int maceOwn = t9Mace.getEnchantments().getLevel(wind);
         int maceBook = enchanterBook(enchanterSetup(helper, pos, new ItemStack(SpectrumItems.GILDED_BOOK.get()), t9Mace)).getLevel(wind);
         report.add("mazza T9: Wind Burst " + maceOwn + " sull'oggetto → libro Wind Burst " + maceBook);
-        if (maceOwn != 10 || maceBook != 8) problems.add("mazza T9: oggetto Wind Burst " + maceOwn + ", libro " + maceBook + " (atteso 10 → 8)");
+        int maceWantOwn = SAEnchantLevels.main(SATier.ALLOY, "mace", Enchantments.WIND_BURST);
+        int maceWantBook = Math.min(maceWantOwn, SAEnchantCap.tableCap(wind).getAsInt()); // tetto: 8 con Apothic, 7 senza
+        if (maceOwn != maceWantOwn || maceBook != maceWantBook) problems.add("mazza T9: oggetto Wind Burst " + maceOwn + ", libro " + maceBook + " (atteso " + maceWantOwn + " → " + maceWantBook + ")");
         // il costo in XP è quello del livello tagliato, non del XI
         ItemStack t9 = enchanted(helper, SAFunctionTests.item(SATier.ALLOY, "sword"));
         ItemStack vanillaNine = new ItemStack(Items.DIAMOND_SWORD);
@@ -1003,7 +1007,8 @@ public final class SAEdgeCaseTests {
                     }
                 }, level);
                 report.add("libro Thorns " + from + " all'Enchanter (ingredienti e XP pieni): " + (matches ? "si alza" : "non si alza"));
-                if (matches != (from < 5)) problems.add("Thorns " + from + ": la ricetta " + (matches ? "si applica" : "non si applica"));
+                // Con Apothic il tetto ATM10 ferma Thorns a V; senza Apothic Thorns non è principale di nessun nostro oggetto: nessun tetto, vale la ricetta di Spectrum (fino a VI).
+                if (matches != (from < (SAEnchantLevels.apothic() ? 5 : 6))) problems.add("Thorns " + from + ": la ricetta " + (matches ? "si applica" : "non si applica"));
             }
         }
         finish(helper, "overenchanting: advancement e tetto delle ricette", problems, report);
@@ -1046,7 +1051,8 @@ public final class SAEdgeCaseTests {
         swordV.enchant(sharpness, 5);
         ItemStack workstaff = enchanted(helper, SAItems.TRICHROMATIC_WORKSTAFF.get());
         ItemStack glassCrest = enchanted(helper, SpectrumItems.GLASS_CREST_ULTRA_GREATSWORD.get());
-        if (workstaff.getEnchantments().getLevel(fortune) != 6) problems.add("la workstaff T6 non ha Fortune VI: " + workstaff.getEnchantments());
+        int fortuneT6 = SAEnchantLevels.main(SATier.T6, "workstaff", Enchantments.FORTUNE);
+        if (workstaff.getEnchantments().getLevel(fortune) != fortuneT6) problems.add("la workstaff T6 non ha Fortune " + fortuneT6 + ": " + workstaff.getEnchantments());
         if (glassCrest.getEnchantments().getLevel(sweeping) != 4) problems.add("lo spadone glass crest non ha Sweeping Edge IV: " + glassCrest.getEnchantments());
         // lo spadone di malachite come esce dalla ricetta della Fusion Shrine (la glass crest ne copia i componenti)
         ItemStack malachite = level.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("spectrum", "fusion_shrine/malachite/malachite_ultra_greatsword"))
