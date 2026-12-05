@@ -27,15 +27,7 @@
   ],
   "result": {
     "id": "spectral_ascension:umbral_fishing_rod",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:luck_of_the_sea": 7,
-          "minecraft:lure": 4
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t7/umbral_fishing_rod"
 }

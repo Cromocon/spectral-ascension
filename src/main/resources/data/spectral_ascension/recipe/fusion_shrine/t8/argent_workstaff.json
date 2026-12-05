@@ -27,17 +27,7 @@
   ],
   "result": {
     "id": "spectral_ascension:argent_workstaff",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:fortune": 8,
-          "minecraft:efficiency": 9,
-          "spectrum:foundry": 1,
-          "spectrum:inventory_insertion": 1
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t8/argent_workstaff"
 }

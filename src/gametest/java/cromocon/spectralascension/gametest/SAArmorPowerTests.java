@@ -230,8 +230,8 @@ public final class SAArmorPowerTests {
 
     /**
      * Costo del volo dal livello del Ring of Aerial Grace (2026-12-02): craft vero degli stivali T9 dai T8 con un ring
-     * vuoto (livello 0, 228/s), con 6 400 Ink (bonus 3, 150/s), con 409 600 (5, 90/s) e pieno (6, gratis); gli stivali
-     * partono con l'Ink del ring e a livello 6 si vola senza Ink e senza unlock_ink_use.
+     * vuoto (livello 0, 456/s), con 6 400 Ink (bonus 3, 230/s), con 409 600 (5, 100/s) e pieno (6, 50/s); gli stivali
+     * partono con l'Ink del ring, e anche a livello 6 senza Ink non si vola (mai gratis, utente 2026-12-03).
      */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void flight_cost_by_ring_level(GameTestHelper helper) {
@@ -241,9 +241,9 @@ public final class SAArmorPowerTests {
         record Case(String name, long ink, int level, long cost) {
         }
         int row = 0;
-        for (Case c : List.of(new Case("ring vuoto", 0, 0, 228), new Case("ring con 6 400 Ink", 6400, 3, 150),
-                new Case("ring con 409 600 Ink", 409600, 5, 90),
-                new Case("ring pieno", de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK, 6, 0))) {
+        for (Case c : List.of(new Case("ring vuoto", 0, 0, 456), new Case("ring con 6 400 Ink", 6400, 3, 230),
+                new Case("ring con 409 600 Ink", 409600, 5, 100),
+                new Case("ring pieno", de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK, 6, 50))) {
             ItemStack ring = ring(c.ink());
             if (SAArmorPowers.ringLevel(ring) != c.level()) problems.add(c.name() + ": ringLevel " + SAArmorPowers.ringLevel(ring) + " invece di " + c.level());
             ItemStack boots = SACraftTests.fusionCraft(helper, t9, new ItemStack(SAItems.ARGENT_BOOTS.get()), SAFunctionTests.slot(helper, row++), problems,
@@ -254,10 +254,11 @@ public final class SAArmorPowerTests {
             long ink = ((cromocon.spectralascension.item.SAInkBootsItem) boots.getItem()).ink(boots);
             if (got != c.level()) problems.add(c.name() + ": stivali di livello " + got + " invece di " + c.level());
             if (ink != c.ink()) problems.add(c.name() + ": stivali con " + ink + " Ink invece di " + c.ink());
-            long used = fiveSecondsCost(helper, boots, c.level() < 6);
+            long used = fiveSecondsCost(helper, boots, true);
             if (used != 5 * c.cost()) problems.add(c.name() + ": 5 s di volo costano " + used + " invece di " + 5 * c.cost());
             if (SAArmorPowers.flightCost(c.level()) != c.cost()) problems.add(c.name() + ": flightCost " + SAArmorPowers.flightCost(c.level()));
-            report.add(c.name() + ": livello " + got + ", 5 s di volo = " + used + " Ink bianco (senza Ink " + (c.level() == 6 ? "vola" : "n/a") + ")");
+            if (c.level() == 6 && fiveSecondsCost(helper, boots, false) != -1) problems.add(c.name() + ": a stivali pieni vola senza Ink");
+            report.add(c.name() + ": livello " + got + ", 5 s di volo = " + used + " Ink bianco");
         }
         finish(helper, "costo del volo dal livello del ring", problems, report);
     }
@@ -303,7 +304,7 @@ public final class SAArmorPowerTests {
     /**
      * Stivali caricabili con l'Ink (decisione utente 2026-12-02). T6: capability dell'Ink presente, solo Ink blu, il bonus
      * del Dike sale con l'Ink (409 600 → 8, pieno → 10) e niente svuotamento per altri usi. T7/T8: niente capability. T9:
-     * solo Ink bianco, il costo del volo scende (409 600 → 90/s, pieno → gratis). Color Picker vero: accetta gli stivali
+     * solo Ink bianco, il costo del volo scende (409 600 → 100/s, pieno → 50/s). Color Picker vero: accetta gli stivali
      * T6/T9 nello slot dell'Ink e non i T7, e riempie gli stivali T6 con l'Ink blu che ha. T6 vecchi: dike_bonus senza Ink
      * vale come la minima Ink di quel livello, e al primo caricamento il componente sparisce. T9: caricarli non tocca il
      * Dike congelato (dike_bonus).
@@ -339,10 +340,10 @@ public final class SAArmorPowerTests {
             if (charge(t9, InkColors.BLUE, 1000) != 1000) problems.add("stivali T9 accettano Ink blu");
             charge(t9, InkColors.WHITE, 409600);
             long cost = SAArmorPowers.flightCost(cromocon.spectralascension.item.SAArmorSet.aerialLevel(t9));
-            if (cost != 90) problems.add("stivali T9 con 409 600 Ink bianco: volo " + cost + "/s invece di 90");
+            if (cost != 100) problems.add("stivali T9 con 409 600 Ink bianco: volo " + cost + "/s invece di 100");
             charge(t9, InkColors.WHITE, max);
             long full = SAArmorPowers.flightCost(cromocon.spectralascension.item.SAArmorSet.aerialLevel(t9));
-            if (full != 0) problems.add("stivali T9 pieni: volo " + full + "/s invece di gratis");
+            if (full != 50) problems.add("stivali T9 pieni: volo " + full + "/s invece di 50");
             report.add("T9: 409 600 Ink → " + cost + "/s, pieni → " + full + "/s");
         }
 

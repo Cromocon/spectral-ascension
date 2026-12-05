@@ -185,7 +185,7 @@
   "recipeGroup.spectrum.spectral_ascension_t9_tools": "Prismatic Tools",
   "recipeGroup.spectrum.spectral_ascension_t9_armor": "Prismatic Armor",
   "book.spectral_ascension.guidebook.t9_equipment.armor_set.title": "The Full Set",
-  "book.spectral_ascension.guidebook.t9_equipment.armor_set.text": "Wearing all four pieces seems to keep the **Azure Dike** properties I used in the original creation.\\\n\\\nHowever, once the full set is on, the Dike trinkets I fused into it seem to stop working; the others still add their Dike.\\\n\\\nThe Ring of Aerial Grace in the boots lets me fly as I please, but flying drinks the White Ink I carry with me; the more Ink I poured into the boots, the less it drinks, and once they would take no more, it stopped drinking altogether. When the Ink runs dry, I drift slowly back to the ground.",
+  "book.spectral_ascension.guidebook.t9_equipment.armor_set.text": "Wearing all four pieces seems to keep the **Azure Dike** properties I used in the original creation.\\\n\\\nHowever, once the full set is on, the Dike trinkets I fused into it seem to stop working; the others still add their Dike.\\\n\\\nThe Ring of Aerial Grace in the boots lets me fly as I please, but flying drinks the White Ink I carry with me; the more Ink I poured into the boots, the less it drinks, but it never stopped completely, not even once they would take no more. When the Ink runs dry, I drift slowly back to the ground.",
   "item.spectral_ascension.workstaff.foundry_paused": "Foundry paused while Silk Touch is selected",
   "item.spectral_ascension.workstaff.foundry_off": "Foundry turned off (Sneak + Use to turn it on)",
   "item.spectral_ascension.workstaff.insertion_off": "Inventory Insertion turned off (Sneak + Use to turn it on)",
@@ -245,7 +245,6 @@
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.text": "The **Azure Dike** of the trinkets I fused into the first armor is still with me.\\\n\\\nThe Ashen Circlet in the helmet has woken up too: wearing all four pieces, fire and lava no longer hurt me, I never catch fire, and in lava I move and see better. It seems to stay with every armor I make from this one.",
   "item.spectral_ascension.armor.tooltip.fire_immune": "Full set (Umbral or better): immune to fire and lava",
   "item.spectral_ascension.armor.tooltip.flight": "Full Prismatic set: flight, uses %s White Ink per second",
-  "item.spectral_ascension.armor.tooltip.flight_free": "Full Prismatic set: flight, no Ink needed",
   "advancements.spectral_ascension.the_scenic_route.title": "The Scenic Route",
   "advancements.spectral_ascension.the_scenic_route.description": "Make a Hoverblock from two blocks of gems instead of floatblocks."
 }
