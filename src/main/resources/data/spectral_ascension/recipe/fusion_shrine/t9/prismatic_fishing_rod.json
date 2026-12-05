@@ -29,8 +29,8 @@
       "count": 1
     },
     {
-      "item": "spectrum:colorful_shooting_star",
-      "count": 1
+      "item": "spectrum:pure_diamond",
+      "count": 3
     },
     {
       "item": "spectrum:stardust",
@@ -39,15 +39,7 @@
   ],
   "result": {
     "id": "spectral_ascension:prismatic_fishing_rod",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:luck_of_the_sea": 10,
-          "minecraft:lure": 5
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t9/prismatic_fishing_rod"
 }

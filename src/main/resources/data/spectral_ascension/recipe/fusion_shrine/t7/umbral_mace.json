@@ -27,14 +27,7 @@
   ],
   "result": {
     "id": "spectral_ascension:umbral_mace",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:wind_burst": 7
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t7/umbral_mace"
 }

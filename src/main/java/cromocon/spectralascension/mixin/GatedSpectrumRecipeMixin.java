@@ -6,6 +6,7 @@ import cromocon.spectralascension.item.WorkstaffOption;
 import de.dafuqs.spectrum.recipe.GatedSpectrumRecipe;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
  * copy_components di Spectrum scarta gli incantesimi dell'input che il risultato ha già (addOrUpgradeEnchantment li
@@ -21,11 +23,28 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * bedrock con Sharpness IX uscirebbe con Sharpness VII). Per i NOSTRI risultati lo correggiamo: per lo stesso
  * incantesimo vince il livello più alto, senza sommare (VII + VII = VII). Non tocca gli altri incantesimi.
  * <p>
+ * I NOSTRI risultati delle ricette alla Fusion Shrine non scrivono i livelli degli incantesimi (dipendono da Apothic
+ * Enchanting, {@code SAEnchantLevels}): li prende da {@link Preenchanted} dell'oggetto, qui, prima della copia (livello più
+ * alto fra quello già presente e il preimpostato).
+ * <p>
  * Fra tier Spectral la workstaff conserva la modalità di scavo selezionata. Foundry e Inventory Insertion vengono
  * poi allineati agli interruttori copiati da Spectrum, così Foundry resta sospesa se è attivo Silk Touch.
  */
 @Mixin(value = GatedSpectrumRecipe.class, remap = false)
 public abstract class GatedSpectrumRecipeMixin {
+
+    /**
+     * PRIMA della copia: il result ha già i preimpostati dell'oggetto, così gli incantesimi dell'input incompatibili con
+     * quelli del tier (Silk Touch contro Fortune sulla workstaff) sono scartati da addOrUpgradeEnchantment come quando i
+     * livelli stavano nel JSON della ricetta.
+     */
+    @Inject(method = "copyComponents", at = @At("HEAD"))
+    private static void spectral_ascension$applyDefaults(ItemStack output, ItemStack input, CallbackInfoReturnable<ItemStack> cir) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            SAEnchantCap.mergeDefaultEnchantments(output, server.registryAccess());
+        }
+    }
 
     @Inject(method = "copyComponents", at = @At("RETURN"))
     private static void spectral_ascension$keepHigherLevel(ItemStack output, ItemStack input, CallbackInfoReturnable<ItemStack> cir) {

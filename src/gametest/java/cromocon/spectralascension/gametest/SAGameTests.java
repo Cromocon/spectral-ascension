@@ -137,12 +137,12 @@ public final class SAGameTests {
     private static final Map<String, ArmorStats> ARMOR_STATS = Map.of(
             "t6", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 6, ArmorItem.Type.CHESTPLATE, 14, ArmorItem.Type.LEGGINGS, 10,
                     ArmorItem.Type.BOOTS, 6), 5.0, 0.3),
-            "t7", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 7, ArmorItem.Type.CHESTPLATE, 16, ArmorItem.Type.LEGGINGS, 11,
-                    ArmorItem.Type.BOOTS, 7), 6.0, 0.3),
-            "t8", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 8, ArmorItem.Type.CHESTPLATE, 18, ArmorItem.Type.LEGGINGS, 12,
-                    ArmorItem.Type.BOOTS, 8), 7.0, 0.3),
-            "t9", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 9, ArmorItem.Type.CHESTPLATE, 19, ArmorItem.Type.LEGGINGS, 13,
-                    ArmorItem.Type.BOOTS, 9), 7.5, 0.3));
+            "t7", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 8, ArmorItem.Type.CHESTPLATE, 18, ArmorItem.Type.LEGGINGS, 12,
+                    ArmorItem.Type.BOOTS, 8), 6.0, 0.3),
+            "t8", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 10, ArmorItem.Type.CHESTPLATE, 22, ArmorItem.Type.LEGGINGS, 16,
+                    ArmorItem.Type.BOOTS, 10), 7.0, 0.3),
+            "t9", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 12, ArmorItem.Type.CHESTPLATE, 28, ArmorItem.Type.LEGGINGS, 20,
+                    ArmorItem.Type.BOOTS, 12), 7.5, 0.3));
     /**
      * Fotogrammi dell'armatura indossata animata per tier (T6 Castone, T7 Umbral, T8 Argent: 1, statici; Alloy Prismatic: 40;
      * 15 tick l'uno).
@@ -340,19 +340,22 @@ public final class SAGameTests {
         ItemStack out = recipe.getResultItem(helper.getLevel().registryAccess());
         if (!out.is(item)) problems.add("la ricetta produce " + out + " invece di " + itemId);
 
-        // Gli incantesimi della ricetta devono coincidere con quelli preimpostati dell'oggetto (SAItems).
+        // La ricetta non scrive i livelli (dipendono da Apothic Enchanting, SAEnchantLevels): il craft li mette
+        // GatedSpectrumRecipeMixin (lo controlla SACraftTests.craft_chain_all), getResultItem li mostra con
+        // FusionShrineResultMixin. Qui: il result mostrato ha i preimpostati, e l'oggetto li accetta.
         Map<ResourceKey<Enchantment>, Integer> expected = SAItems.defaultEnchantments(item);
         if (expected.isEmpty()) problems.add("nessun incantesimo preimpostato");
         ItemEnchantments ench = out.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         for (var e : expected.entrySet()) {
             Holder<Enchantment> h = registry.getOrThrow(e.getKey());
-            if (ench.getLevel(h) != e.getValue()) {
-                problems.add(e.getKey().location() + " a livello " + ench.getLevel(h) + " invece di " + e.getValue());
-            }
             if (!stack.supportsEnchantment(h)) problems.add("non accetta " + e.getKey().location());
         }
-        if (ench.size() != expected.size()) problems.add("incantesimi del risultato diversi da quelli preimpostati: " + ench);
+        for (var e : expected.entrySet()) {
+            int shown = ench.getLevel(registry.getOrThrow(e.getKey()));
+            if (shown != e.getValue()) problems.add("il result mostrato ha " + e.getKey().location() + " " + shown + " invece di " + e.getValue());
+        }
+        if (ench.size() != expected.size()) problems.add("il result mostrato ha " + ench + " invece dei soli preimpostati " + expected);
 
         var required = ((GatedRecipe<?>) recipe).getRequiredAdvancement();
         if (required.isEmpty() || !required.get().equals(unlock)) {
@@ -1281,7 +1284,7 @@ public final class SAGameTests {
     /**
      * Statistiche T7 rispetto al T6 (valori PROVVISORI in SAItems e SATier): ogni arma colpisce più forte, ogni attrezzo
      * scava più in fretta, tutto è più incantabile; balestra più rapida e precisa, spadone con più portata, bident con
-     * più perforazione; armatura 41 punti in tutto.
+     * più perforazione; armatura 46 punti in tutto (8/18/12/8).
      */
     @GameTest(template = EMPTY)
     public static void t7_stats(GameTestHelper helper) {
@@ -1295,12 +1298,12 @@ public final class SAGameTests {
                 List.of(SAItems.TRICHROMATIC_BIDENT, SAItems.UMBRAL_BIDENT),
                 List.of(SAItems.TRICHROMATIC_MACE, SAItems.UMBRAL_MACE)),
                 SAItems.TRICHROMATIC_CROSSBOW.get(), SAItems.UMBRAL_CROSSBOW.get(),
-                19, 24, 41, "c:incorrect_for_vibranium_tool", "allthemodium:vibranium_ore");
+                19, 40, 46, "c:incorrect_for_vibranium_tool", "allthemodium:vibranium_ore");
     }
 
     /**
-     * Statistiche T8 rispetto al T7, come t7_stats: danno +25% (spada 24 → 30), scavo, incantabilità, balestra, portata,
-     * armatura 46 punti in tutto (8/18/12/8, ricerca/README.md); scava il minerale di unobtainium.
+     * Statistiche T8 rispetto al T7, come t7_stats: danno (spada 19 → 40 → 56 → 72, variante B di SATier), scavo, incantabilità, balestra, portata,
+     * armatura 58 punti in tutto (10/22/16/10); scava il minerale di unobtainium.
      */
     @GameTest(template = EMPTY)
     public static void t8_stats(GameTestHelper helper) {
@@ -1314,12 +1317,12 @@ public final class SAGameTests {
                 List.of(SAItems.UMBRAL_BIDENT, SAItems.ARGENT_BIDENT),
                 List.of(SAItems.UMBRAL_MACE, SAItems.ARGENT_MACE)),
                 SAItems.UMBRAL_CROSSBOW.get(), SAItems.ARGENT_CROSSBOW.get(),
-                24, 30, 46, "c:incorrect_for_unobtainium_tool", "allthemodium:unobtainium_ore");
+                40, 56, 58, "c:incorrect_for_unobtainium_tool", "allthemodium:unobtainium_ore");
     }
 
     /**
-     * Statistiche Alloy (T9) rispetto al T8, come t8_stats: danno +25% (spada 30 → 37), scavo, incantabilità, balestra,
-     * portata, armatura 50 punti in tutto (9/19/13/9, ricerca/README.md); tag di scavo degli attrezzi Alloy di ATM.
+     * Statistiche Alloy (T9) rispetto al T8, come t8_stats: danno (spada 56 → 72, variante B di SATier), scavo, incantabilità, balestra,
+     * portata, armatura 72 punti in tutto (12/28/20/12); tag di scavo degli attrezzi Alloy di ATM.
      */
     @GameTest(template = EMPTY)
     public static void t9_stats(GameTestHelper helper) {
@@ -1333,7 +1336,7 @@ public final class SAGameTests {
                 List.of(SAItems.ARGENT_BIDENT, SAItems.PRISMATIC_BIDENT),
                 List.of(SAItems.ARGENT_MACE, SAItems.PRISMATIC_MACE)),
                 SAItems.ARGENT_CROSSBOW.get(), SAItems.PRISMATIC_CROSSBOW.get(),
-                30, 37, 50, "c:incorrect_for_allthemodiumalloy_tool", "allthemodium:unobtainium_ore");
+                56, 72, 72, "c:incorrect_for_allthemodiumalloy_tool", "allthemodium:unobtainium_ore");
     }
 
     /**
@@ -1355,11 +1358,6 @@ public final class SAGameTests {
             double sb = attribute(b, EquipmentSlot.MAINHAND, Attributes.ATTACK_SPEED);
             if (sb < sa) report.add(pair.get(1).getId().getPath() + ": velocità d'attacco " + sb + " sotto il precedente " + sa);
             if (b.getEnchantmentValue() <= a.getEnchantmentValue()) report.add(pair.get(1).getId().getPath() + ": incantabilità non maggiore");
-            // Danni +25% per tier (regola in SATier), misurati sul danno totale (+1 della mano).
-            double ta = da + 1, tb = db + 1;
-            // Il bident NON segue più il +25% (danno 16 / 19 / 22 / 25 a scelta di design): solo la crescita sopra.
-            if (!(pair.get(1).get() instanceof SABident) && Math.abs(tb / ta - SATier.DAMAGE_FACTOR) > 0.1)
-                report.add(pair.get(1).getId().getPath() + ": danno " + tb + " / precedente " + ta + " = " + (tb / ta) + ", atteso circa 1,25");
         }
         // Velocità di scavo: workstaff (piccone) sulla pietra, pala sulla terra.
         var stone = Blocks.STONE.defaultBlockState();

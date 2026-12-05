@@ -1,0 +1,25 @@
+{
+  "parent": "spectrum:lategame/collect_hover_block",
+  "display": {
+    "icon": {
+      "id": "spectral_ascension:stratine_gem_block"
+    },
+    "hidden": true,
+    "title": {
+      "translate": "advancements.spectral_ascension.the_scenic_route.title"
+    },
+    "description": {
+      "translate": "advancements.spectral_ascension.the_scenic_route.description"
+    }
+  },
+  "criteria": {
+    "collided": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "collided"
+    ]
+  ]
+}
