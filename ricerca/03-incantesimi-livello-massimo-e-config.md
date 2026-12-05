@@ -468,4 +468,6 @@ projectile/protection/blast/fire_protection 8.
 
 G1 (2026-12-03): Fire Protection è principale solo degli stivali T6; gli stivali T7-T9 non la portano più (la fusione T6 → T7 la toglie). Il tetto senza Apothic resta 8, quello della scala T8.
 
+Stivali T7-T9 (2026-12-04): principale Feather Falling. Con Apothic tetto ATM10 11 con scarto -1 / 0 / +2 = 10 / 11 / 13; senza Apothic base IV (massimo vanilla, chiave `boots/feather_falling` in PLAIN_BASE: gli stivali bedrock non hanno Feather Falling) con scarto +2 / +3 / +5 = 6 / 7 / 9. Tetto senza Apothic: 7 (livello T8), e feather_falling entra fra i tetti senza Apothic. Il T6 resta con Fire Protection (7 con Apothic, 6 senza). Un Feather Falling messo a mano sugli stivali T6 non viene abbassato dalla fusione (vince il livello più alto).
+
 Elmo T7 (2026-12-04): la ricetta prende anche 1 paio di stivali T6 (terzo ingrediente; l'elmo T6 resta primo per copy_components) e FusionShrineRecipeMixin li restituisce senza Fire Protection. Catena: `unlocks/equipment/t7/umbral_helmet` ora richiede anche `unlocks/equipment/t6/trichromatic_boots` (generato da gen_data, EXTRA_UNLOCKS), che dipende solo da tier T6, bedrock_tools, Shieldgrasp Amulet e Azuresque Dike Core: nessun ciclo, raggiungibile prima dell'elmo T7.

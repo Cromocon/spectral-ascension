@@ -424,7 +424,8 @@ public final class SAItems {
     /**
      * Un pezzo d'armatura del tier: id «&lt;tier&gt;_&lt;pezzo&gt;» (es. trichromatic_boots), nel creativo e in {@link #armor(SATier)}.
      * Incantesimo caratteristico per pezzo (quello della bedrock di Spectrum), al livello dato: elmo Projectile Protection,
-     * corazza Protection, gambali Blast Protection, stivali Fire Protection (solo T6).
+     * corazza Protection, gambali Blast Protection, stivali Fire Protection (T6) / Feather Falling (T7+, G1: l'Ashen Circlet rende
+     * la Fire Protection ridondante).
      */
     private static DeferredItem<SAArmorItem> armorPiece(SATier tier, Holder<ArmorMaterial> material, ArmorItem.Type type) {
         return armorPiece(tier, material, type, Map.of());
@@ -444,17 +445,14 @@ public final class SAItems {
             case HELMET -> Enchantments.PROJECTILE_PROTECTION;
             case CHESTPLATE -> Enchantments.PROTECTION;
             case LEGGINGS -> Enchantments.BLAST_PROTECTION;
-            case BOOTS -> Enchantments.FIRE_PROTECTION;
+            case BOOTS -> tier == SATier.T6 ? Enchantments.FIRE_PROTECTION : Enchantments.FEATHER_FALLING;
             case BODY -> throw new IllegalArgumentException("armatura per cavalli/lupi: non è dei tier");
         };
         DeferredItem<SAArmorItem> item = tab(ITEMS.register(tier.idPrefix() + "_" + type.getName(),
                 () -> {
                     // Livello letto alla registrazione, quando si sa se Apothic Enchanting c'è (SAEnchantLevels).
                     Map<ResourceKey<Enchantment>, Integer> enchantments = new HashMap<>(extra);
-                    // G1: Fire Protection è principale solo degli stivali T6 (l'Ashen Circlet la rende ridondante dal T7).
-                    if (type != ArmorItem.Type.BOOTS || tier == SATier.T6) {
-                        enchantments.put(enchantment, SAEnchantLevels.main(tier, type.getName(), enchantment));
-                    }
+                    enchantments.put(enchantment, SAEnchantLevels.main(tier, type.getName(), enchantment));
                     return inkAccessory != null
                             ? new SAInkBootsItem(tier, material, tool(tier), enchantments, inkAccessory)
                             : new SAArmorItem(tier, material, type, tool(tier), enchantments);

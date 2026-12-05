@@ -30,7 +30,8 @@ public final class SAEnchantLevels {
     /**
      * Livello di partenza «senza Apothic», per «oggetto/incantesimo»: livello sul pezzo di Spectrum da cui si fa l'oggetto
      * T6 (verificato sul jar di Spectrum 1.13.0, ricerca/09), oppure il massimo vanilla se quel pezzo non ha l'incantesimo
-     * (workstaff glass crest: Efficiency V). Il mace parte dalla nostra mazza di bedrock (Wind Burst IV).
+     * (workstaff glass crest: Efficiency V; stivali T7+: Feather Falling IV, che gli stivali bedrock non hanno). Il mace parte
+     * dalla nostra mazza di bedrock (Wind Burst IV).
      */
     private static final Map<String, Integer> PLAIN_BASE = Map.ofEntries(
             Map.entry("workstaff/fortune", 4), Map.entry("workstaff/efficiency", 5),
@@ -40,7 +41,7 @@ public final class SAEnchantLevels {
             Map.entry("ultra_greatsword/sweeping_edge", 4), Map.entry("crossbow/piercing", 5),
             Map.entry("bident/impaling", 6), Map.entry("helmet/projectile_protection", 5),
             Map.entry("chestplate/protection", 5), Map.entry("leggings/blast_protection", 5),
-            Map.entry("boots/fire_protection", 5));
+            Map.entry("boots/fire_protection", 5), Map.entry("boots/feather_falling", 4));
 
     /** Scarto dal livello base del T6, T7, T8, T9 senza Apothic: +1, +2, +3, +5. */
     private static final int[] PLAIN_STEP = {1, 2, 3, 5};
@@ -102,8 +103,9 @@ public final class SAEnchantLevels {
      * Tetti senza Apothic: per ogni incantesimo principale, il livello T8 più alto fra i nostri oggetti che lo hanno
      * come principale (es. Efficiency: workstaff 8, ascia, pala e cesoie 9, quindi 9).
      * <p>
-     * Fire Protection (G1) è principale solo degli stivali T6 (SAItems.armorPiece non la mette ai T7+): la chiave
-     * {@code boots/fire_protection} serve al T6 e il tetto senza Apothic resta quello della scala T8 (8).
+     * G1: gli stivali T6 hanno Fire Protection principale, i T7+ Feather Falling (SAItems.armorPiece). Le due chiavi
+     * {@code boots/...} stanno qui insieme: Fire Protection serve solo al T6 e il suo tetto senza Apothic resta quello
+     * della scala T8 (8); Feather Falling parte da IV e vale 7 al T8.
      */
     public static synchronized Map<String, Integer> plainCaps() {
         if (plainCaps == null) {

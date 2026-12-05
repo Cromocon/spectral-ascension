@@ -95,7 +95,7 @@ Ordine: prima i vanilla da arma/attrezzo/armatura, poi Spectrum, Apothic, altre 
 | `minecraft:binding_curse` | 1 | 1 [V] | — | **1** | CFG L101; vanilla MC 1.21.1 |
 | `minecraft:vanishing_curse` | 1 | 1 [V] | — | **1** | CFG L2410; vanilla MC 1.21.1 |
 
-Nota G1 (2026-12-03): Fire Protection è principale solo degli stivali T6 della mod; i T7-T9 non la portano più. Il tetto resta quello della tabella.
+Nota G1 (2026-12-03, aggiornata 2026-12-04): Fire Protection è principale solo degli stivali T6 della mod; i T7-T9 non la portano più e hanno Feather Falling come principale (decisione utente): con Apothic tetto 11 con scarto -1 / 0 / +2 = X / XI / XIII (10 / 11 / 13), senza Apothic base IV (massimo vanilla: gli stivali bedrock di Spectrum hanno solo Fire Protection) con scarto +2 / +3 / +5 = VI / VII / IX (6 / 7 / 9). Tetti: Fire Protection 9 con Apothic e 8 senza (invariati); Feather Falling 11 con Apothic (invariato) e 7 senza Apothic (NUOVO: prima Feather Falling non era principale di nessun oggetto, quindi senza Apothic non aveva un tetto nostro).
 
 ### C. Spectrum
 

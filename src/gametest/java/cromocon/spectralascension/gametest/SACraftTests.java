@@ -143,7 +143,7 @@ public final class SACraftTests {
             Map.entry("helmet", new T7Spec(5, 32, 1600, 24f, Map.of("projectile_protection", 10))),
             Map.entry("chestplate", new T7Spec(8, 64, 1600, 24f, Map.of("protection", 7))),
             Map.entry("leggings", new T7Spec(7, 64, 1600, 24f, Map.of("blast_protection", 8))),
-            Map.entry("boots", new T7Spec(4, 32, 1600, 24f, Map.of())));
+            Map.entry("boots", new T7Spec(4, 32, 1600, 24f, Map.of("feather_falling", 10))));
 
     /** Spec T8 (decisione dell'utente 2026-11-19): unobtainium, polvere di moonstone, tick, xp, incantesimi del risultato. */
     private record T8Spec(int unobtainium, int moonstone, int time, float xp, Map<String, Integer> enchantments) {
@@ -165,7 +165,7 @@ public final class SACraftTests {
             Map.entry("helmet", new T8Spec(5, 32, 2000, 48f, Map.of("projectile_protection", 11))),
             Map.entry("chestplate", new T8Spec(8, 64, 2000, 48f, Map.of("protection", 8, "inexorable", 1))),
             Map.entry("leggings", new T8Spec(7, 64, 2000, 48f, Map.of("blast_protection", 9))),
-            Map.entry("boots", new T8Spec(4, 32, 2000, 48f, Map.of())));
+            Map.entry("boots", new T8Spec(4, 32, 2000, 48f, Map.of("feather_falling", 11))));
 
     /**
      * Spec T9 (decisione dell'utente 2026-11-19): Colorful Shooting Star, Stardust, tick, xp. Gli incantesimi sono quelli
@@ -190,7 +190,7 @@ public final class SACraftTests {
             Map.entry("helmet", new T9Spec(1, 20, 2000, 48f, Map.of("projectile_protection", 13))),
             Map.entry("chestplate", new T9Spec(2, 32, 2000, 48f, Map.of("protection", 10))),
             Map.entry("leggings", new T9Spec(2, 28, 2000, 48f, Map.of("blast_protection", 11))),
-            Map.entry("boots", new T9Spec(1, 16, 2000, 48f, Map.of())));
+            Map.entry("boots", new T9Spec(1, 16, 2000, 48f, Map.of("feather_falling", 13))));
 
     private static final Map<String, Map<String, Integer>> T6_FIXED = Map.of(
             "workstaff", Map.of("fortune", 6, "efficiency", 7), "hoe", Map.of("fortune", 6),
@@ -267,11 +267,12 @@ public final class SACraftTests {
             Item base = bases.get(kind);
             int real = SAItems.defaultEnchantments(base).entrySet().stream()
                     .filter(e -> e.getKey().location().getPath().equals(ench)).mapToInt(Map.Entry::getValue).findFirst().orElse(-1);
-            int want = real >= 0 ? real : 5; // senza: massimo vanilla (solo Efficiency, V)
+            Integer vanilla = Map.of("efficiency", 5, "feather_falling", 4).get(ench); // senza: massimo vanilla (workstaff Efficiency V, stivali T7+ Feather Falling IV)
+            int want = real >= 0 ? real : vanilla == null ? -1 : vanilla;
             int got = SAEnchantLevels.plainBase(kind, ench).orElse(-1);
             report.add(key + " base " + id(base) + ": " + got + (real >= 0 ? "" : " (massimo vanilla)"));
             if (got != want) problems.add(key + ": tabella " + got + " invece di " + want + " (" + id(base) + ")");
-            if (real < 0 && !ench.equals("efficiency")) problems.add(key + ": il pezzo di Spectrum non ha l'incantesimo, serve il massimo vanilla di " + ench);
+            if (real < 0 && vanilla == null) problems.add(key + ": il pezzo di Spectrum non ha l'incantesimo, serve il massimo vanilla di " + ench);
         }
         finish(helper, "livelli di base senza Apothic = Spectrum", problems, report);
     }
@@ -297,6 +298,13 @@ public final class SACraftTests {
                     || SAEnchantLevels.main(true, SATier.ALLOY, kind, ench) != t8 + 2) problems.add(key + ": con Apothic non è tetto - 2, - 1, 0, + 2");
         }
         report.add("tetti senza Apothic " + new java.util.TreeMap<>(plain));
+        // Feather Falling (stivali T7+): tetto 11 con Apothic, 7 senza (livello T8 degli stivali); il T9 lo supera, come gli altri
+        var feather = registry.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING);
+        int featherCap = apothic ? 11 : 7;
+        if (SAEnchantCap.tableCap(feather).orElse(-1) != featherCap) problems.add("tetto di Feather Falling " + SAEnchantCap.tableCap(feather) + " invece di " + featherCap);
+        var tooHigh = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        tooHigh.set(feather, 20);
+        if (SAEnchantCap.clamp(tooHigh.toImmutable()).getLevel(feather) != featherCap) problems.add("Feather Falling XX non è tagliato a " + featherCap + " (Enchanter)");
         if (!plain.equals(SAEnchantLevels.plainCaps())) problems.add("plainCaps " + SAEnchantLevels.plainCaps() + " invece di " + plain);
         if (!apothic) {
             var ids = SAEnchantCap.capIds();
@@ -801,11 +809,13 @@ public final class SACraftTests {
     }
 
     /**
-     * G1: Fire Protection è solo degli stivali T6. (a) T6 con Fire Protection VII e Feather Falling → T7, T8, T9 senza Fire
-     * Protection (il resto passa); (b) stivali T7 fatti a mano con Fire Protection VIII → T8 e T9 la tengono; (c) preimpostati:
-     * il T6 l'ha, i T7-T9 no.
+     * G1: Fire Protection è principale solo degli stivali T6, dal T7 lo è Feather Falling (10 / 11 / 13 con Apothic, 6 / 7 / 9
+     * senza: scritti qui a mano, non letti da SAEnchantLevels). (c) preimpostati: T6 Fire Protection, T7-T9 solo Feather Falling.
+     * (a) T6 con Fire Protection VII e Feather Falling a mano (III, poi XX) → T7, T8, T9: Fire Protection esce, Feather Falling
+     * è il più alto fra quello a mano e il preimpostato (mai abbassato). (b) stivali T7 fatti a mano con Fire Protection VIII
+     * → T8 e T9 la tengono.
      */
-    @GameTest(template = EMPTY, timeoutTicks = 200)
+    @GameTest(template = EMPTY, timeoutTicks = 400)
     public static void boots_fire_protection_g1(GameTestHelper helper) {
         List<String> problems = new ArrayList<>(), report = new ArrayList<>();
         var level = helper.getLevel();
@@ -815,31 +825,44 @@ public final class SACraftTests {
         var manager = level.getServer().getRecipeManager();
         Item[] boots = {SAItems.TRICHROMATIC_BOOTS.get(), SAItems.UMBRAL_BOOTS.get(), SAItems.ARGENT_BOOTS.get(), SAItems.PRISMATIC_BOOTS.get()};
         String[] tierIds = {"t6", "t7", "t8", "t9"};
+        boolean apothic = SAEnchantLevels.apothic();
+        int[] wantFire = {apothic ? 7 : 6, 0, 0, 0};
+        int[] wantFeather = apothic ? new int[]{0, 10, 11, 13} : new int[]{0, 6, 7, 9};
         // (c) preimpostati
         for (int i = 0; i < 4; i++) {
-            boolean has = SAItems.defaultEnchantments(boots[i]).containsKey(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION);
-            boolean stackHas = Preenchanted.buildDefaultEnchantments(level.registryAccess(), (Preenchanted) boots[i]).getLevel(fire) > 0;
-            if (has != (i == 0) || stackHas != (i == 0)) problems.add(id(boots[i]) + ": Fire Protection preimpostata " + has + "/" + stackHas + ", attesa " + (i == 0));
+            var defaults = SAItems.defaultEnchantments(boots[i]);
+            var stackDefaults = Preenchanted.buildDefaultEnchantments(level.registryAccess(), (Preenchanted) boots[i]);
+            int[] got = {defaults.getOrDefault(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION, 0), stackDefaults.getLevel(fire),
+                    defaults.getOrDefault(net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING, 0), stackDefaults.getLevel(feather)};
+            if (got[0] != wantFire[i] || got[1] != wantFire[i] || got[2] != wantFeather[i] || got[3] != wantFeather[i])
+                problems.add(id(boots[i]) + ": preimpostati Fire Protection " + got[0] + "/" + got[1] + " (attesa " + wantFire[i] + "), Feather Falling " + got[2] + "/" + got[3] + " (attesa " + wantFeather[i] + ")");
+            if (i > 0 && defaults.size() != 1) problems.add(id(boots[i]) + ": preimpostati " + defaults + ", solo Feather Falling");
+            report.add(id(boots[i]) + " preimpostati Fire Protection " + got[0] + ", Feather Falling " + got[2]);
         }
-        // (a) T6 -> T7 -> T8 -> T9 e (b) T7 a mano -> T8 -> T9
-        for (int start : new int[]{0, 1}) {
-            ItemStack previous = new ItemStack(boots[start]);
-            var ench = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
-            ench.set(fire, start == 0 ? 7 : 8);
-            ench.set(feather, 3);
-            previous.set(DataComponents.ENCHANTMENTS, ench.toImmutable());
-            for (int i = start + 1; i < 4; i++) {
-                var recipe = (FusionShrineRecipe) manager.byKey(SpectralAscension.id("fusion_shrine/" + tierIds[i] + "/" + id(boots[i]))).orElseThrow().value();
-                previous = fusionCraft(helper, recipe, previous, SAFunctionTests.slot(helper, start * 3 + i - 1), problems, id(boots[i]));
-                if (previous.isEmpty()) break;
-                int fireLevel = previous.getEnchantments().getLevel(fire);
-                int want = start == 0 ? 0 : 8;
-                if (fireLevel != want) problems.add(id(boots[i]) + ": Fire Protection " + fireLevel + " invece di " + want + " (partendo da " + id(boots[start]) + ")");
-                if (previous.getEnchantments().getLevel(feather) != 3) problems.add(id(boots[i]) + ": Feather Falling " + previous.getEnchantments().getLevel(feather) + " invece di 3");
-                report.add(id(boots[i]) + " da " + id(boots[start]) + " " + enchList(previous));
+        // (a) T6 -> T7 -> T8 -> T9 e (b) T7 a mano -> T8 -> T9, con Feather Falling a mano basso (III) e alto (XX)
+        int row = 0;
+        for (int manual : new int[]{3, 20}) {
+            for (int start : new int[]{0, 1}) {
+                ItemStack previous = new ItemStack(boots[start]);
+                var ench = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+                ench.set(fire, start == 0 ? 7 : 8);
+                ench.set(feather, manual);
+                previous.set(DataComponents.ENCHANTMENTS, ench.toImmutable());
+                for (int i = start + 1; i < 4; i++) {
+                    var recipe = (FusionShrineRecipe) manager.byKey(SpectralAscension.id("fusion_shrine/" + tierIds[i] + "/" + id(boots[i]))).orElseThrow().value();
+                    previous = fusionCraft(helper, recipe, previous, SAFunctionTests.slot(helper, row++ % 12), problems, id(boots[i]));
+                    if (previous.isEmpty()) break;
+                    int fireLevel = previous.getEnchantments().getLevel(fire);
+                    int want = start == 0 ? 0 : 8;
+                    if (fireLevel != want) problems.add(id(boots[i]) + ": Fire Protection " + fireLevel + " invece di " + want + " (partendo da " + id(boots[start]) + ")");
+                    int wantF = Math.max(manual, wantFeather[i]);
+                    int featherLevel = previous.getEnchantments().getLevel(feather);
+                    if (featherLevel != wantF) problems.add(id(boots[i]) + ": Feather Falling " + featherLevel + " invece di " + wantF + " (a mano " + manual + ", partendo da " + id(boots[start]) + ")");
+                    report.add(id(boots[i]) + " da " + id(boots[start]) + " (Feather Falling a mano " + manual + ") " + enchList(previous));
+                }
             }
         }
-        finish(helper, "G1: Fire Protection solo sugli stivali T6", problems, report);
+        finish(helper, "G1: stivali, Fire Protection al T6 e Feather Falling dal T7", problems, report);
     }
 
     /**

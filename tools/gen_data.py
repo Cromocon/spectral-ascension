@@ -296,7 +296,7 @@ T7_SPEC = {
     "helmet": (5, 32, {"minecraft:projectile_protection": 10}),
     "chestplate": (8, 64, {"minecraft:protection": 7}),
     "leggings": (7, 64, {"minecraft:blast_protection": 8}),
-    "boots": (4, 32, {}),  # G1: Fire Protection solo sul T6
+    "boots": (4, 32, {"minecraft:feather_falling": 10}),  # G1: Fire Protection solo sul T6, dal T7 Feather Falling
 }
 # kind: (lingotti di unobtainium, polvere di moonstone, incantesimi). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente.
 T8_SPEC = {
@@ -319,7 +319,7 @@ T8_SPEC = {
     # Corazza: + Inexorable I di Spectrum, dal libro fuso nella ricetta (T8_EXTRAS, 2026-12-02).
     "chestplate": (8, 64, {"minecraft:protection": 8, "spectrum:inexorable": 1}),
     "leggings": (7, 64, {"minecraft:blast_protection": 9}),
-    "boots": (4, 32, {}),
+    "boots": (4, 32, {"minecraft:feather_falling": 11}),
 }
 # kind: (Colorful Shooting Star, Stardust). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente; gli incantesimi sono T9_ENCHANTMENTS.
 T9_SPEC = {
@@ -362,7 +362,7 @@ T9_ENCHANTMENTS = {
     "helmet": {"minecraft:projectile_protection": 13},
     "chestplate": {"minecraft:protection": 10},
     "leggings": {"minecraft:blast_protection": 11},
-    "boots": {},
+    "boots": {"minecraft:feather_falling": 13},
 }
 
 # ---------- Livelli senza Apothic Enchanting (ricerca/03) ----------
@@ -399,7 +399,7 @@ MAIN_ENCHANTMENTS = {
     "bident": ["impaling"], "axe": ["efficiency"], "shovel": ["efficiency"], "hoe": ["fortune"],
     "sword": ["sharpness"], "bow": ["power"], "fishing_rod": ["luck_of_the_sea"], "shears": ["efficiency"],
     "mace": ["wind_burst"], "helmet": ["projectile_protection"], "chestplate": ["protection"],
-    "leggings": ["blast_protection"], "boots": ["fire_protection"],
+    "leggings": ["blast_protection"], "boots": ["fire_protection", "feather_falling"],  # G1: Fire Protection solo T6, Feather Falling dal T7
 }
 PLAIN_STEP = {"t6": 1, "t7": 2, "t8": 3, "t9": 5}      # senza Apothic: livello base + scarto
 APOTHIC_STEP = {"t6": -2, "t7": -1, "t8": 0, "t9": 2}  # con Apothic: tetto ATM10 + scarto
@@ -438,8 +438,8 @@ def check_levels():
     for tier, by_kind in per_tier.items():
         for kind, enchs in MAIN_ENCHANTMENTS.items():
             for ench in enchs:
-                if kind == "boots" and tier != "t6":
-                    continue  # G1: Fire Protection è principale solo degli stivali T6
+                if kind == "boots" and (ench == "fire_protection") != (tier == "t6"):
+                    continue  # G1: stivali T6 Fire Protection, T7+ Feather Falling
                 got = by_kind[kind][f"minecraft:{ench}"]
                 want = atm[ench] + APOTHIC_STEP[tier]
                 assert got == want, f"{tier} {kind} {ench}: {got} nelle tabelle, tetto ATM10 + scarto = {want}"
