@@ -2,6 +2,8 @@ package cromocon.spectralascension.gametest;
 
 import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.compat.AlloyRecipeGate;
+import cromocon.spectralascension.item.SAEnchantCap;
+import cromocon.spectralascension.item.SAEnchantLevels;
 import cromocon.spectralascension.item.SATier;
 import cromocon.spectralascension.registry.SABlocks;
 import cromocon.spectralascension.registry.SAItems;
@@ -224,6 +226,94 @@ public final class SACraftTests {
         return out;
     }
 
+    /**
+     * La tabella di base «senza Apothic» (SAEnchantLevels.PLAIN_BASE, uguale a gen_data.SPECTRUM_BASE_LEVELS) coincide con gli
+     * oggetti veri di Spectrum da cui si fanno i T6 (preimpostati di bedrock e glass crest; la mazza parte dalla nostra
+     * mazza di bedrock). Dove il pezzo non ha l'incantesimo (Efficiency sulla workstaff) vale il massimo vanilla, V.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void enchant_base_levels_match_spectrum(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        Map<String, Item> bases = new java.util.LinkedHashMap<>();
+        bases.put("workstaff", SpectrumItems.GLASS_CREST_WORKSTAFF.get());
+        bases.put("ultra_greatsword", SpectrumItems.GLASS_CREST_ULTRA_GREATSWORD.get());
+        bases.put("crossbow", SpectrumItems.GLASS_CREST_CROSSBOW.get());
+        bases.put("bident", SpectrumItems.FEROCIOUS_GLASS_CREST_BIDENT.get());
+        bases.put("axe", SpectrumItems.BEDROCK_AXE.get());
+        bases.put("shovel", SpectrumItems.BEDROCK_SHOVEL.get());
+        bases.put("hoe", SpectrumItems.BEDROCK_HOE.get());
+        bases.put("sword", SpectrumItems.BEDROCK_SWORD.get());
+        bases.put("bow", SpectrumItems.BEDROCK_BOW.get());
+        bases.put("fishing_rod", SpectrumItems.BEDROCK_FISHING_ROD.get());
+        bases.put("shears", SpectrumItems.BEDROCK_SHEARS.get());
+        bases.put("mace", SAItems.BEDROCK_MACE.get());
+        bases.put("helmet", SpectrumItems.BEDROCK_HELMET.get());
+        bases.put("chestplate", SpectrumItems.BEDROCK_CHESTPLATE.get());
+        bases.put("leggings", SpectrumItems.BEDROCK_LEGGINGS.get());
+        bases.put("boots", SpectrumItems.BEDROCK_BOOTS.get());
+        for (String key : new java.util.TreeSet<>(SAEnchantLevels.plainKeys())) {
+            String kind = key.substring(0, key.indexOf('/')), ench = key.substring(key.indexOf('/') + 1);
+            Item base = bases.get(kind);
+            int real = SAItems.defaultEnchantments(base).entrySet().stream()
+                    .filter(e -> e.getKey().location().getPath().equals(ench)).mapToInt(Map.Entry::getValue).findFirst().orElse(-1);
+            int want = real >= 0 ? real : 5; // senza: massimo vanilla (solo Efficiency, V)
+            int got = SAEnchantLevels.plainBase(kind, ench).orElse(-1);
+            report.add(key + " base " + id(base) + ": " + got + (real >= 0 ? "" : " (massimo vanilla)"));
+            if (got != want) problems.add(key + ": tabella " + got + " invece di " + want + " (" + id(base) + ")");
+            if (real < 0 && !ench.equals("efficiency")) problems.add(key + ": il pezzo di Spectrum non ha l'incantesimo, serve il massimo vanilla di " + ench);
+        }
+        finish(helper, "livelli di base senza Apothic = Spectrum", problems, report);
+    }
+
+    /** Tetti della modalità attiva: ATM10 (42) con Apothic; senza, solo i principali, al livello T8 più alto fra gli oggetti. */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void enchant_caps_follow_mode(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var registry = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        boolean apothic = SAEnchantLevels.apothic();
+        Map<String, Integer> plain = new HashMap<>();
+        for (String key : SAEnchantLevels.plainKeys()) {
+            String kind = key.substring(0, key.indexOf('/')), ench = key.substring(key.indexOf('/') + 1);
+            // T7 = T6 + 1, T8 = T7 + 1, T9 = T8 + 2 (senza Apothic)
+            int t6 = SAEnchantLevels.main(false, SATier.T6, kind, ench);
+            if (SAEnchantLevels.main(false, SATier.T7, kind, ench) != t6 + 1 || SAEnchantLevels.main(false, SATier.T8, kind, ench) != t6 + 2
+                    || SAEnchantLevels.main(false, SATier.ALLOY, kind, ench) != t6 + 4) problems.add(key + ": T7/T8/T9 non sono T6 + 1, + 2, + 4");
+            if (t6 != SAEnchantLevels.plainBase(kind, ench).getAsInt() + 1) problems.add(key + ": T6 non è base + 1");
+            plain.merge(ench, SAEnchantLevels.main(false, SATier.T8, kind, ench), Math::max);
+            // con Apothic: tetto ATM10 - 2, - 1, 0, + 2
+            int t8 = SAEnchantLevels.main(true, SATier.T8, kind, ench);
+            if (SAEnchantLevels.main(true, SATier.T6, kind, ench) != t8 - 2 || SAEnchantLevels.main(true, SATier.T7, kind, ench) != t8 - 1
+                    || SAEnchantLevels.main(true, SATier.ALLOY, kind, ench) != t8 + 2) problems.add(key + ": con Apothic non è tetto - 2, - 1, 0, + 2");
+        }
+        report.add("tetti senza Apothic " + new java.util.TreeMap<>(plain));
+        if (!plain.equals(SAEnchantLevels.plainCaps())) problems.add("plainCaps " + SAEnchantLevels.plainCaps() + " invece di " + plain);
+        if (!apothic) {
+            var ids = SAEnchantCap.capIds();
+            if (ids.size() != plain.size()) problems.add("senza Apothic i tetti sono " + ids.size() + " invece di " + plain.size());
+            for (var e : plain.entrySet()) {
+                int cap = SAEnchantCap.tableCap(registry.getOrThrow(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.ENCHANTMENT, net.minecraft.resources.ResourceLocation.withDefaultNamespace(e.getKey())))).orElse(-1);
+                if (cap != e.getValue()) problems.add(e.getKey() + ": tetto " + cap + " invece di " + e.getValue());
+            }
+            var thorns = registry.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.THORNS);
+            if (SAEnchantCap.tableCap(thorns).isPresent()) problems.add("Thorns non è principale di nessun oggetto: niente tetto nostro");
+        } else if (SAEnchantCap.capIds().size() != 42) problems.add("con Apothic i tetti sono " + SAEnchantCap.capIds().size() + " invece di 42");
+        finish(helper, "tetti secondo la modalità", problems, report);
+    }
+
+    /**
+     * Livelli attesi nella modalità attiva (con o senza Apothic Enchanting): gli incantesimi PRINCIPALI di {@code kind} al
+     * livello di SAEnchantLevels, i secondari (Quick Charge, Lure, Foundry...) come nella tabella data.
+     */
+    static Map<String, Integer> forMode(SATier tier, String kind, Map<String, Integer> table) {
+        Map<String, Integer> out = new HashMap<>(table);
+        for (var e : table.entrySet()) {
+            if (SAEnchantLevels.plainBase(kind, e.getKey()).isPresent())
+                out.put(e.getKey(), SAEnchantLevels.main(SAEnchantLevels.apothic(), tier, kind, e.getKey()));
+        }
+        return out;
+    }
+
     private static Map<String, Integer> enchMap(ItemStack stack) {
         Map<String, Integer> out = new HashMap<>();
         stack.getEnchantments().entrySet().forEach(e -> out.put(e.getKey().unwrapKey().orElseThrow().location().getPath(), e.getIntValue()));
@@ -264,10 +354,13 @@ public final class SACraftTests {
             if (Math.abs(r.getExperience() - spec.xp()) > 1e-4) problems.add(id + ": xp " + r.getExperience() + " invece di " + spec.xp());
             if (!r.areYieldAndEfficiencyUpgradesDisabled()) problems.add(id + ": upgrade Yield non disabilitati");
             var got = enchMap(r.getResultItem(access));
-            if (!got.equals(spec.enchantments())) problems.add(id + ": incantesimi del risultato " + got + " invece di " + spec.enchantments());
+            // Il result salvato non scrive i livelli (dipendono da Apothic; il craft vero è craft_chain_all), ma getResultItem
+            // (guidebook, EMI/JEI/REI) mostra i preimpostati della modalità (FusionShrineResultMixin).
+            Map<String, Integer> wantResult = forMode(SATier.T7, kind, spec.enchantments());
+            if (!got.equals(wantResult)) problems.add(id + ": incantesimi del risultato " + got + " invece di " + wantResult);
             Map<String, Integer> dflt = new HashMap<>();
             SAItems.defaultEnchantments(t7).forEach((k, v) -> dflt.put(k.location().getPath(), v));
-            if (!dflt.equals(spec.enchantments())) problems.add(id + ": gli incantesimi di default dell'oggetto sono " + dflt);
+            if (!dflt.equals(forMode(SATier.T7, kind, spec.enchantments()))) problems.add(id + ": gli incantesimi di default dell'oggetto sono " + dflt + " invece di " + forMode(SATier.T7, kind, spec.enchantments()));
             report.add(id + " " + got);
         }
         for (var e : T6_FIXED.entrySet()) {
@@ -278,7 +371,11 @@ public final class SACraftTests {
                 continue;
             }
             var got = enchMap(((FusionShrineRecipe) holder.get().value()).getResultItem(access));
-            if (!got.equals(e.getValue())) problems.add(id(t6) + ": incantesimi del risultato " + got + " invece di " + e.getValue());
+            Map<String, Integer> dflt6 = new HashMap<>();
+            SAItems.defaultEnchantments(t6).forEach((k, v) -> dflt6.put(k.location().getPath(), v));
+            if (!dflt6.equals(forMode(SATier.T6, e.getKey(), e.getValue()))) problems.add(id(t6) + ": incantesimi di default " + dflt6 + " invece di " + forMode(SATier.T6, e.getKey(), e.getValue()));
+            // getResultItem mostra i preimpostati della modalità (FusionShrineResultMixin).
+            if (!got.equals(dflt6)) problems.add(id(t6) + ": il result mostrato ha " + got + " invece di " + dflt6);
         }
         finish(helper, "ricette T7 e T6 corrette", problems, report);
     }
@@ -317,10 +414,12 @@ public final class SACraftTests {
             if (Math.abs(r.getExperience() - spec.xp()) > 1e-4) problems.add(id + ": xp " + r.getExperience() + " invece di " + spec.xp());
             if (!r.areYieldAndEfficiencyUpgradesDisabled()) problems.add(id + ": upgrade Yield non disabilitati");
             var got = enchMap(r.getResultItem(access));
-            if (!got.equals(spec.enchantments())) problems.add(id + ": incantesimi del risultato " + got + " invece di " + spec.enchantments());
+            // getResultItem mostra i preimpostati della modalità (FusionShrineResultMixin); il craft vero è craft_chain_all.
+            Map<String, Integer> wantResult = forMode(SATier.T8, kind, spec.enchantments());
+            if (!got.equals(wantResult)) problems.add(id + ": incantesimi del risultato " + got + " invece di " + wantResult);
             Map<String, Integer> dflt = new HashMap<>();
             SAItems.defaultEnchantments(t8).forEach((k, v) -> dflt.put(k.location().getPath(), v));
-            if (!dflt.equals(spec.enchantments())) problems.add(id + ": gli incantesimi di default dell'oggetto sono " + dflt);
+            if (!dflt.equals(forMode(SATier.T8, kind, spec.enchantments()))) problems.add(id + ": gli incantesimi di default dell'oggetto sono " + dflt + " invece di " + forMode(SATier.T8, kind, spec.enchantments()));
             report.add(id + " " + got);
         }
         finish(helper, "ricette T8", problems, report);
@@ -377,10 +476,12 @@ public final class SACraftTests {
             if (Math.abs(r.getExperience() - spec.xp()) > 1e-4) problems.add(id + ": xp " + r.getExperience() + " invece di " + spec.xp());
             if (!r.areYieldAndEfficiencyUpgradesDisabled()) problems.add(id + ": upgrade Yield non disabilitati");
             var got = enchMap(r.getResultItem(access));
-            if (!got.equals(spec.enchantments())) problems.add(id + ": incantesimi del risultato " + got + " invece di " + spec.enchantments());
+            // getResultItem mostra i preimpostati della modalità (FusionShrineResultMixin); il craft vero è craft_chain_all.
+            Map<String, Integer> wantResult = forMode(SATier.ALLOY, kind, spec.enchantments());
+            if (!got.equals(wantResult)) problems.add(id + ": incantesimi del risultato " + got + " invece di " + wantResult);
             Map<String, Integer> dflt = new HashMap<>();
             SAItems.defaultEnchantments(t9).forEach((k, v) -> dflt.put(k.location().getPath(), v));
-            if (!dflt.equals(spec.enchantments())) problems.add(id + ": gli incantesimi di default dell'oggetto sono " + dflt);
+            if (!dflt.equals(forMode(SATier.ALLOY, kind, spec.enchantments()))) problems.add(id + ": gli incantesimi di default dell'oggetto sono " + dflt + " invece di " + forMode(SATier.ALLOY, kind, spec.enchantments()));
             report.add(id + " " + got);
         }
         finish(helper, "ricette T9", problems, report);

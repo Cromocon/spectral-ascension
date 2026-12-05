@@ -9,6 +9,7 @@ Poi: python3 -I tools/validate.py
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -363,6 +364,84 @@ T9_ENCHANTMENTS = {
     "leggings": {"minecraft:blast_protection": 11},
     "boots": {"minecraft:fire_protection": 11},
 }
+
+# ---------- Livelli senza Apothic Enchanting (ricerca/03) ----------
+# Le tabelle sopra (T6 in OBJECTS, T7_SPEC, T8_SPEC, T9_ENCHANTMENTS) sono i livelli CON Apothic (tetto ATM10 - 2 / - 1 / 0 / + 2):
+# invariate. Senza Apothic l'incantesimo principale parte dal livello che ha sul pezzo di Spectrum da cui si fa l'oggetto T6
+# (+1), poi T7 = T6 + 1, T8 = T7 + 1, T9 = T8 + 2; il tetto di un incantesimo principale è il livello T8 più alto fra i nostri oggetti.
+# Livelli sui pezzi di Spectrum 1.13.0 (jar Gradle: ricetta data/spectrum/recipe/fusion_shrine/bedrock/<pezzo>.json, result
+# components; glass crest: getDefaultEnchantments di MalachiteCrossbowItem, GreatswordItem, WorkstaffItem, MalachiteBidentItem, che
+# le ricette malachite/glass_crest_*.json ereditano con copy_components). La mazza parte dalla NOSTRA mazza di bedrock
+# (BEDROCK_MACE, Wind Burst IV). Dove il pezzo non ha l'incantesimo vale il massimo vanilla (workstaff: Efficiency V).
+# DEVE coincidere con SAEnchantLevels.PLAIN_BASE (lo controlla validate.py; il GameTest enchant_base_levels_match_spectrum
+# confronta questi numeri con gli oggetti veri di Spectrum).
+SPECTRUM_BASE_LEVELS = {
+    "workstaff": {"fortune": 4},
+    "ultra_greatsword": {"sweeping_edge": 4},
+    "crossbow": {"piercing": 5},
+    "bident": {"impaling": 6},
+    "axe": {"efficiency": 6},
+    "shovel": {"efficiency": 6},
+    "hoe": {"fortune": 4},
+    "sword": {"sharpness": 6},
+    "bow": {"power": 6},
+    "fishing_rod": {"luck_of_the_sea": 4},
+    "shears": {"efficiency": 6},
+    "mace": {"wind_burst": 4},
+    "helmet": {"projectile_protection": 5},
+    "chestplate": {"protection": 5},
+    "leggings": {"blast_protection": 5},
+    "boots": {"fire_protection": 5},
+}
+# Incantesimi principali per oggetto (quelli a cui si applica la regola del tetto; i secondari restano come sono).
+MAIN_ENCHANTMENTS = {
+    "workstaff": ["fortune", "efficiency"], "ultra_greatsword": ["sweeping_edge"], "crossbow": ["piercing"],
+    "bident": ["impaling"], "axe": ["efficiency"], "shovel": ["efficiency"], "hoe": ["fortune"],
+    "sword": ["sharpness"], "bow": ["power"], "fishing_rod": ["luck_of_the_sea"], "shears": ["efficiency"],
+    "mace": ["wind_burst"], "helmet": ["projectile_protection"], "chestplate": ["protection"],
+    "leggings": ["blast_protection"], "boots": ["fire_protection"],
+}
+PLAIN_STEP = {"t6": 1, "t7": 2, "t8": 3, "t9": 5}      # senza Apothic: livello base + scarto
+APOTHIC_STEP = {"t6": -2, "t7": -1, "t8": 0, "t9": 2}  # con Apothic: tetto ATM10 + scarto
+
+
+def plain_base(kind, ench):
+    """Livello di partenza senza Apothic: quello del pezzo di Spectrum, o il massimo vanilla se non ce l'ha."""
+    return SPECTRUM_BASE_LEVELS[kind].get(ench, VANILLA_MAX[ench])
+
+
+def plain_level(kind, ench, tier):
+    return plain_base(kind, ench) + PLAIN_STEP[tier]
+
+
+def plain_caps():
+    """Tetto senza Apothic per ogni incantesimo principale: il livello T8 più alto fra gli oggetti che lo hanno principale."""
+    caps = {}
+    for kind, enchs in MAIN_ENCHANTMENTS.items():
+        for ench in enchs:
+            caps[ench] = max(caps.get(ench, 0), plain_level(kind, ench, "t8"))
+    return caps
+
+
+def atm10_max():
+    """La tabella ATM10 di SAEnchantCap.java (Map.entry("nome", n)): unica fonte, qui solo letta."""
+    path = os.path.join(ROOT, "src", "main", "java", "cromocon", "spectralascension", "item", "SAEnchantCap.java")
+    with open(path, encoding="utf-8") as f:
+        return {k: int(v) for k, v in re.findall(r'Map\.entry\("(\w+)", (\d+)\)', f.read())}
+
+
+def check_levels():
+    """I livelli CON Apothic scritti nelle tabelle devono essere tetto ATM10 + scarto (come fa SAEnchantLevels in Java)."""
+    atm = atm10_max()
+    # OBJECTS contiene tutti e quattro i tier (T7-T9 derivati da T7_SPEC, T8_SPEC, T9_ENCHANTMENTS).
+    per_tier = {t: {o["kind"]: o["enchantments"] for o in OBJECTS if o["tier"] == t} for t in ("t6", "t7", "t8", "t9")}
+    for tier, by_kind in per_tier.items():
+        for kind, enchs in MAIN_ENCHANTMENTS.items():
+            for ench in enchs:
+                got = by_kind[kind][f"minecraft:{ench}"]
+                want = atm[ench] + APOTHIC_STEP[tier]
+                assert got == want, f"{tier} {kind} {ench}: {got} nelle tabelle, tetto ATM10 + scarto = {want}"
+
 
 # ---------- T7 Umbral ----------
 # Un pezzo per ogni pezzo T6, un tier sopra: stessa macchina, con il pezzo T6 come base (primo
@@ -987,8 +1066,9 @@ def gen_fusion_recipe(obj):
     # Senza, l'upgrade Yield della struttura potrebbe duplicare l'oggetto (checklist D2).
     recipe["disable_yield_upgrades"] = True
     recipe["ingredients"] = ingredients
-    recipe["result"] = {"id": f"{MOD}:{item_id(obj)}", "count": 1,
-                        "components": {"minecraft:enchantments": {"levels": obj["enchantments"]}}}
+    # Niente `minecraft:enchantments` nel result: i livelli dipendono da Apothic Enchanting (SAEnchantLevels) e li mette il
+    # codice dai preimpostati dell'oggetto dopo la copia (GatedSpectrumRecipeMixin). Un JSON solo vale in entrambe le modalità.
+    recipe["result"] = {"id": f"{MOD}:{item_id(obj)}", "count": 1}
     recipe["required_advancement"] = f"{MOD}:{unlock_path(obj)}"
     write_json(f"data/{MOD}/recipe/{recipe_path(obj)}.json", recipe)
 
@@ -1667,8 +1747,51 @@ OVERCHANTING_PAGES = {
 }
 
 
+def spectrum_upgrade_caps():
+    """Livello massimo delle ricette spectrum:enchantment_upgrade dei vanilla nel jar di Spectrum (levels + 1)."""
+    import zipfile
+    caps = {}
+    with zipfile.ZipFile(JAR) as z:
+        for name in z.namelist():
+            if name.startswith("data/spectrum/recipe/enchantment_upgrade/minecraft/") and name.endswith(".json"):
+                d = json.loads(z.read(name))
+                caps[d["enchantment"].split(":")[1]] = len(d["levels"]) + 1
+    return caps
+
+
+# Nomi abbreviati nell'elenco del guidebook -> id dell'incantesimo vanilla.
+OVERCHANTING_SHORT_NAMES = {"Bane of Arthrop.": "bane_of_arthropods", "Proj. Protection": "projectile_protection"}
+
+
+def overchanting_pages():
+    """Testi del guidebook: i valori sono quelli CON Apothic (come prima); dove il massimo mostrato senza Apothic è diverso
+    si aggiunge fra parentesi (es. «Thorns: 3 -> 5 (6)»), e la prima riga della pagina 1 spiega la parentesi. Massimo mostrato
+    = min(tetto della ricetta di Spectrum, tetto nostro della modalità, se c'è). Per i vanilla il valore scritto a mano deve
+    coincidere con quello calcolato con Apothic: altrimenti il generatore si ferma."""
+    spectrum, atm, plain = spectrum_upgrade_caps(), atm10_max(), plain_caps()
+    pages = {}
+    for key, text in OVERCHANTING_PAGES.items():
+        lines = []
+        for line in text.split("\n"):
+            m = re.fullmatch("- (.+): (\\d+) \u2192 (\\d+)", line)
+            ench = m and OVERCHANTING_SHORT_NAMES.get(m.group(1), m.group(1).lower().replace(" ", "_"))
+            if m and ench in VANILLA_MAX:
+                # La ricetta non abbassa mai sotto il massimo vanilla (Bane of Arthropods: ricetta 4, massimo 5).
+                recipe_cap = max(spectrum[ench], VANILLA_MAX[ench])
+                shown = int(m.group(3))
+                assert shown == min(recipe_cap, atm[ench]), f"guidebook {line!r}: calcolato {min(recipe_cap, atm[ench])} con Apothic"
+                without = min(recipe_cap, plain.get(ench, recipe_cap))
+                if without != shown:
+                    line += f" ({without})"
+            lines.append(line)
+        if key.endswith("page1.text"):
+            lines.insert(0, "(n): without Apothic Enchanting")
+        pages[key] = "\n".join(lines)
+    return pages
+
+
 def gen_overchanting_guidebook():
-    write_json("assets/spectrum/lang/en_us.json", OVERCHANTING_PAGES)
+    write_json("assets/spectrum/lang/en_us.json", overchanting_pages())
 
 
 # Minerali di Spectrum nella Mining Dimension di Allthemodium (ricerca/12 §3). Quote assolute: la dimensione e' a strati
@@ -1744,6 +1867,7 @@ def gen_about_entry(lang):
 
 
 def main():
+    check_levels()
     lang = {}
     for code in ("en_us", "it_it"):
         with open(os.path.join(RES, f"assets/{MOD}/lang/{code}.json"), encoding="utf-8") as f:

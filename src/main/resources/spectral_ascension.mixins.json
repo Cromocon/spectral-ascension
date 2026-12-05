@@ -4,7 +4,7 @@
   "package": "cromocon.spectralascension.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "AnvilMenuMixin", "AzureDikeAttachmentTypeMixin", "BedrockAnvilScreenHandlerMixin", "EnchanterBlockEntityMixin", "EnchantmentUpgradeRecipeMixin", "EntityMixin", "ExplodeEffectMixin", "FloatBlockEntityMixin", "FusionShrineRecipeMixin", "GatedSpectrumRecipeMixin", "GrindstoneMenuMixin", "RecipeManagerMixin", "ServerEntityMixin", "ServerLevelMixin", "ServerPlayerGameModeMixin", "ShootingStarVariantMixin", "SpectrumEnchantmentHelperMixin", "WindChargeMixin"
+    "AnvilMenuMixin", "AzureDikeAttachmentTypeMixin", "BedrockAnvilScreenHandlerMixin", "EnchanterBlockEntityMixin", "EnchantmentUpgradeRecipeMixin", "EntityMixin", "ExplodeEffectMixin", "FloatBlockEntityMixin", "FusionShrineRecipeMixin", "FusionShrineResultMixin","GatedSpectrumRecipeMixin", "GrindstoneMenuMixin", "RecipeManagerMixin", "ServerEntityMixin", "ServerLevelMixin", "ServerPlayerGameModeMixin", "ShootingStarVariantMixin", "SpectrumEnchantmentHelperMixin", "WindChargeMixin"
   ],
   "client": [
     "client.ClientLevelAccessor", "client.MultiPlayerGameModeMixin"

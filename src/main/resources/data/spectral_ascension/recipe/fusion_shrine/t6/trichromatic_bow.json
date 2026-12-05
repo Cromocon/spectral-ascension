@@ -39,14 +39,7 @@
   ],
   "result": {
     "id": "spectral_ascension:trichromatic_bow",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:power": 7
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t6/trichromatic_bow"
 }
