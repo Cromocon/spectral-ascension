@@ -376,7 +376,7 @@ public final class SACraftTests {
                 if (diamond.getCount() != spec.pureDiamond() || diamond.getItems().noneMatch(i -> i.is(SpectrumItems.PURE_DIAMOND.get())))
                     problems.add(id + ": Pure Diamond " + diamond.getCount() + " invece di " + spec.pureDiamond());
             }
-            totalStars += ing.stream().filter(i -> i.getItems().anyMatch(x -> x.is(star))).count();
+            totalStars += (int) ing.stream().filter(i -> i.getItems().anyMatch(x -> x.is(star))).count();
             totalDiamond += ing.stream().filter(i -> i.getItems().anyMatch(x -> x.is(SpectrumItems.PURE_DIAMOND.get()))).mapToInt(i -> i.getCount()).sum();
             var dust = ing.get(next);
             if (dust.getCount() != spec.stardust() || dust.getItems().noneMatch(i -> i.is(SpectrumItems.STARDUST.get())))
