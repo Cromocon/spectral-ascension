@@ -30,18 +30,22 @@ TIERS = {
         "name_it": {"m": "tricromatico", "f": "tricromatica", "mp": "tricromatici", "fp": "tricromatiche"},
         "entry": {"x": 0, "y": 3, "parent": "spectrum:equipment/tools_and_armor/bedrock_tools"},
         "entry_name_en": "Trichromatic Equipment", "entry_name_it": "Equipaggiamento tricromatico",
-        "page0_en": "Bedrock was only the beginning. Deep in the ancient cities I found a golden metal, Allthemodium, "
-                    "and in a **Fusion Shrine** filled with **Dragonrot** it drank in the three pigments as if it had been "
-                    "waiting for them.\\\n\\\n"
-                    "I joined the **unbreakability of Bedrock** with the **magical properties of Allthemodium**: "
-                    "what was born of it knows no wear, and no enchantment needs to guard it any longer.\\\n\\\n"
-                    "*Three colors, one metal.*",
-        "page0_it": "La bedrock era solo l'inizio. Nelle profondità delle ancient city ho trovato un metallo dorato, "
-                    "l'allthemodium, e in una **Fusion Shrine** piena di **Dragonrot** ha assorbito i tre pigmenti come se "
-                    "li stesse aspettando.\\\n\\\n"
-                    "Ho unito l'**indistruttibilità della bedrock** alle **proprietà magiche dell'allthemodium**: "
-                    "ciò che ne è nato non conosce usura, nessun incanto deve più proteggerlo.\\\n\\\n"
-                    "*Tre colori, un solo metallo.*",
+        "page0_en": "Bedrock was only the beginning. Deep in the ancient cities I found a golden metal, "
+                    "[#](bb00bb)Allthemodium[#](), and I could not leave it alone. In a [Fusion "
+                    "Shrine](entry://general/fusion_shrine) filled with "
+                    "[Dragonrot](entry://dimension/dragonrot) it drank in the three pigments as if it "
+                    "had been waiting for them.\\\n\\\nBedrock's stubbornness and the magic of "
+                    "[#](bb00bb)Allthemodium[#]() in the same piece: it knows no wear, and no "
+                    "enchantment has to guard it any more. I may have outdone myself.\\\n\\\n*Three "
+                    "colors, one metal.*",
+        "page0_it": "La bedrock era solo l'inizio. Nelle profondità delle ancient city ho trovato un "
+                    "metallo dorato, l'[#](bb00bb)allthemodium[#](), e non riuscivo a lasciarlo stare. "
+                    "In una [Fusion Shrine](entry://general/fusion_shrine) piena di "
+                    "[Dragonrot](entry://dimension/dragonrot) ha assorbito i tre pigmenti come se li "
+                    "stesse aspettando.\\\n\\\nLa testardaggine della bedrock e la magia "
+                    "dell'[#](bb00bb)allthemodium[#]() nello stesso pezzo: non conosce usura, e nessun "
+                    "incanto deve più proteggerlo. Forse mi sono superato.\\\n\\\n*Tre colori, un solo "
+                    "metallo.*",
     },
     # T7: tema nero (onice).
     # Ogni pezzo si fa dal pezzo T6 corrispondente (base) più vibranium, con la stessa macchina e lo stesso schema.
@@ -55,14 +59,14 @@ TIERS = {
         "requires_tier": "t6",
         # Nome e prima pagina della voce. Diario in prima persona.
         "entry_name_en": "Umbral Equipment", "entry_name_it": "Equipaggiamento umbrale",
-        "page0_en": "I thought the three pigments had nothing left to teach me. Then, in the Nether, I found a green metal, "
-                    "Vibranium, and when I held it up to the light it *drank* it, the way Onyx does: a metal that keeps a "
-                    "little of the dark inside.\\\n\\\n"
-                    "*Whatever it had learned, it kept.*",
-        "page0_it": "Credevo che i tre pigmenti non avessero più niente da insegnarmi. Poi nel nether ho trovato un "
-                    "metallo verde, il vibranium, e quando l'ho alzato verso la luce l'ha *bevuta*, come fa l'onice: un "
-                    "metallo che trattiene dentro un po' di buio.\\\n\\\n"
-                    "*Quello che aveva imparato, l'ha tenuto.*",
+        "page0_en": "Allthemodium has relatives. In the Nether I found a green one, "
+                    "[#](bb00bb)Vibranium[#](), and when I held it up to the light it *drank* it, the "
+                    "way [Onyx](entry://general/onyx_shards) does: a metal that keeps a little of the "
+                    "dark inside.\\\n\\\n*Whatever it drinks, it keeps.*",
+        "page0_it": "L'allthemodium ha dei parenti. Nel nether ne ho trovato uno verde, il "
+                    "[#](bb00bb)vibranium[#](), e quando l'ho alzato verso la luce l'ha *bevuta*, come "
+                    "fa l'[onice](entry://general/onyx_shards): un metallo che trattiene dentro un po' "
+                    "di buio.\\\n\\\n*Quello che beve, lo tiene.*",
     },
     # T8: tema bianco (moonstone). Dal 2026-11-19 tutti i pezzi alla Fusion Shrine.
     # Ogni pezzo si fa dal pezzo T7 corrispondente (base) più unobtainium e polvere di moonstone.
@@ -76,14 +80,16 @@ TIERS = {
         "requires_tier": "t7",
         "extra_unlocks": ["spectrum:unlocks/malachite/glass_crest_tools"],
         "entry_name_en": "Argent Equipment", "entry_name_it": "Equipaggiamento argenteo",
-        "page0_en": "The dark kept everything I gave it, but gave nothing back. Then, in the End, I found a violet metal, "
-                    "Unobtainium, and it does the opposite: hold it under the moon and it *returns* the light, pale and "
-                    "whole, the way Moonstone does.\\\n\\\n"
-                    "*The shadow is still in there. Now it shines.*",
-        "page0_it": "Il buio teneva tutto quello che gli davo, ma non restituiva niente. Poi nell'end ho trovato un "
-                    "metallo viola, l'unobtainium, che fa il contrario: tenuto sotto la luna *restituisce* la luce, "
-                    "pallida e intera, come fa la moonstone.\\\n\\\n"
-                    "*L'ombra è ancora lì dentro. Adesso brilla.*",
+        "page0_en": "The dark kept everything I gave it, but gave nothing back. Then, in the End, I "
+                    "found a violet metal, [#](bb00bb)Unobtainium[#](), and it does the opposite: hold "
+                    "it under the moon and it *returns* the light, pale and whole, the way "
+                    "[Moonstone](entry://general/moonstone_shards) does.\\\n\\\n*The shadow is still in "
+                    "there. Now it shines.*",
+        "page0_it": "Il buio teneva tutto quello che gli davo, ma non restituiva niente. Poi nell'end "
+                    "ho trovato un metallo viola, l'[#](bb00bb)unobtainium[#](), che fa il contrario: "
+                    "tenuto sotto la luna *restituisce* la luce, pallida e intera, come fa la "
+                    "[moonstone](entry://general/moonstone_shards).\\\n\\\n*L'ombra è ancora lì dentro. "
+                    "Adesso brilla.*",
     },
     # T9 = tier Alloy «Prismatic» (SATier.ALLOY in Java; qui "t9" come nelle cartelle delle texture). Tema prismatico:
     # Ogni pezzo si fa alla Fusion Shrine (dal 2026-11-19) dal pezzo T8 (base) più 1 lingotto di
@@ -142,27 +148,30 @@ OBJECTS = [
      "copy_components": True, "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:efficiency": 7, "minecraft:fortune": 6},
      "en": "Workstaff", "it": "Workstaff",
-     "guide_en": "My Glass Crest Workstaff went into the fusion and came out as the pickaxe of this metal, "
-                 "without losing anything I had given it. Every vein I open gives me more than before.",
-     "guide_it": "La mia workstaff glass crest è entrata nella fusione ed è uscita come il piccone di questo metallo, "
-                 "senza perdere niente di quello che le avevo dato. Ogni vena che apro mi rende più di prima."},
+     "guide_en": "My Glass Crest Workstaff went into the fusion and came out greedier: every vein I "
+                 "open gives me more than I expected. I have stopped counting what I carry home.",
+     "guide_it": "La mia workstaff glass crest è entrata nella fusione ed è uscita più avida: ogni vena "
+                 "che apro mi rende più di quanto mi aspettassi. Ho smesso di contare quello che porto "
+                 "a casa."},
     # Oggetti speciali: upgrade alla Fusion Shrine delle versioni glass crest, come la workstaff.
     {"tier": "t6", "kind": "ultra_greatsword", "machine": "fusion", "base": "spectrum:glass_crest_ultra_greatsword",
      "copy_components": True, "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:sweeping_edge": 6},
      "en": "Ultra Greatsword", "it": "Ultra spadone",
-     "guide_en": "The Glass Crest Ultra Greatsword kept its enchantments and gained reach: it strikes farther, "
-                 "and when I slam it into the ground it throws back everything around me harder than before.",
-     "guide_it": "Lo spadone glass crest ha tenuto i suoi incantesimi e ha guadagnato portata: colpisce più lontano, "
-                 "e il suo schianto a terra respinge tutto quello che ho intorno più forte di prima."},
+     "guide_en": "The Glass Crest Ultra Greatsword gained reach. Enemies I used to call out of range "
+                 "are not any more, and when I slam it into the ground, everything around me goes "
+                 "flying. I should warn the neighbors.",
+     "guide_it": "Lo spadone glass crest ha guadagnato portata. I nemici che prima ritenevo fuori tiro "
+                 "ora non lo sono più, e quando lo abbatto a terra tutto quello che ho intorno vola "
+                 "via. Dovrei avvisare i vicini."},
     {"tier": "t6", "kind": "crossbow", "machine": "fusion", "base": "spectrum:glass_crest_crossbow",
      "copy_components": True, "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:quick_charge": 3, "minecraft:piercing": 6},
      "en": "Crossbow", "it": "Balestra",
-     "guide_en": "The Glass Crest Crossbow came out of the fusion more willing in my hands: it loads faster, "
-                 "and its bolts fly faster and straighter.",
-     "guide_it": "La balestra glass crest è uscita dalla fusione più docile fra le mie mani: si carica più in fretta, "
-                 "e i dardi volano più veloci e più dritti."},
+     "guide_en": "The Glass Crest Crossbow came out of the fusion docile: it loads in no time, and the "
+                 "bolts fly so straight that I almost feel sorry for whatever is at the end of them.",
+     "guide_it": "La balestra glass crest è uscita dalla fusione docile: si carica in un attimo, e i "
+                 "dardi volano così dritti che quasi mi dispiace per chi si trova dall'altra parte."},
     # Bident: fonde i due glass crest (decisione di design). Il Ferocious è il primo ingrediente (copy_components copia
     # da lì), il Fractal il secondo (fusion_extras, letto da FusionShrineRecipeMixin). Modalità scelte dal menu (SABident, BidentMenu).
     {"tier": "t6", "kind": "bident", "machine": "fusion", "base": "spectrum:ferocious_glass_crest_bident",
@@ -170,23 +179,26 @@ OBJECTS = [
      "copy_components": True, "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:impaling": 8},
      "en": "Bident", "it": "Bidente",
-     "guide_en": "I fused a Ferocious and a Fractal Bident into one: it reaches farther, and now I am the one who chooses the power "
-                 "I need in the moment.",
-     "guide_it": "Ho fuso un bidente Ferocious e uno Fractal in uno solo: arriva più lontano, e ora scelgo io l'abilità che mi serve nel momento."},
+     "guide_en": "I melted a Ferocious Bident and a Fractal Bident into one. No more choosing which of "
+                 "the two to carry before I leave: I choose on the spot.",
+     "guide_it": "Ho fuso un bidente Ferocious e uno Fractal in uno solo. Non devo più scegliere quale "
+                 "dei due portarmi prima di partire: scelgo sul momento."},
     {"tier": "t6", "kind": "axe", "machine": "fusion", "base": "spectrum:bedrock_axe",
      "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:efficiency": 7},
      "en": "Axe", "it": "Ascia",
-     "guide_en": "My Bedrock Axe, reborn. Trees and foes alike go down before I have finished the swing.",
-     "guide_it": "La mia ascia di bedrock, rinata. Alberi e nemici vanno giù prima che io finisca il colpo."},
+     "guide_en": "My Bedrock Axe, reborn. Trees and foes alike go down before I have finished the "
+                 "swing, and I am slowly running out of forests to try it on.",
+     "guide_it": "La mia ascia di bedrock, rinata. Alberi e nemici vanno giù prima che io finisca il "
+                 "colpo, e le foreste su cui provarla stanno finendo."},
     {"tier": "t6", "kind": "shovel", "machine": "fusion", "base": "spectrum:bedrock_shovel",
      "allthemodium": 4, "bedrock_dust": 4,
      "enchantments": {"minecraft:efficiency": 7},
      "en": "Shovel", "it": "Pala",
-     "guide_en": "I barely push it into the ground and whole mountains of earth are already gone. "
-                 "I should be careful where I point it.",
-     "guide_it": "La spingo appena nel terreno e intere montagne di terra sono già sparite. "
-                 "Dovrei stare attento a dove la punto."},
+     "guide_en": "I barely push it into the ground and whole mountains of earth are already gone. Note "
+                 "to self: never point it toward my own house.",
+     "guide_it": "La spingo appena nel terreno e intere montagne di terra sono già sparite. Appunto per "
+                 "me: mai puntarla verso casa mia."},
     {"tier": "t6", "kind": "hoe", "machine": "fusion", "base": "spectrum:bedrock_hoe",
      "allthemodium": 4, "bedrock_dust": 4,
      "enchantments": {"minecraft:fortune": 6},
@@ -205,22 +217,28 @@ OBJECTS = [
      "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:power": 7},
      "en": "Bow", "it": "Arco",
-     "guide_en": "It keeps the steady aim and the long sight of the Bedrock Bow, but now its arrows strike "
-                 "with a force that surprises even me.",
-     "guide_it": "Tiene la mira salda e la vista lunga dell'arco di bedrock, ma ora le frecce colpiscono con una "
-                 "forza che sorprende anche me."},
+     "guide_en": "It keeps the steady aim and the long sight of the Bedrock Bow, but now its arrows "
+                 "strike with a force that surprises even me. The skeletons have stopped looking so "
+                 "sure of themselves.",
+     "guide_it": "Tiene la mira salda e la vista lunga dell'arco di bedrock, ma ora le frecce "
+                 "colpiscono con una forza che sorprende anche me. Gli scheletri hanno smesso di "
+                 "sembrare così sicuri di sé."},
     {"tier": "t6", "kind": "fishing_rod", "machine": "fusion", "base": "spectrum:bedrock_fishing_rod",
      "allthemodium": 4, "bedrock_dust": 4,
      "enchantments": {"minecraft:luck_of_the_sea": 6, "minecraft:lure": 3},
      "en": "Fishing Rod", "it": "Canna da pesca",
-     "guide_en": "Like the Bedrock one it fishes even in lava, and the sea has become far more generous with me.",
-     "guide_it": "Come quella di bedrock pesca anche nella lava, e il mare è diventato molto più generoso con me."},
+     "guide_en": "Like the Bedrock one it fishes even in [#](bb00bb)Lava[#](), and the sea has become "
+                 "far more generous with me. I am less sure about the Lava's motives.",
+     "guide_it": "Come quella di bedrock pesca anche nella [#](bb00bb)lava[#](), e il mare è diventato "
+                 "molto più generoso con me. Sulle intenzioni della lava ho qualche dubbio."},
     {"tier": "t6", "kind": "shears", "machine": "fusion", "base": "spectrum:bedrock_shears",
      "allthemodium": 2, "bedrock_dust": 2,
      "enchantments": {"minecraft:efficiency": 7},
      "en": "Shears", "it": "Cesoie",
-     "guide_en": "Wool, leaves, cobwebs: they cut through everything as if it were not there.",
-     "guide_it": "Lana, foglie, ragnatele: tagliano tutto come se non fossero lì."},
+     "guide_en": "Wool, leaves, cobwebs: they cut through everything as if it were not there. The sheep "
+                 "have not noticed yet.",
+     "guide_it": "Lana, foglie, ragnatele: tagliano tutto come se non fossero lì. Le pecore non se ne "
+                 "sono ancora accorte."},
     # Mazza (2026-11-25, 16° oggetto del tier): upgrade della NOSTRA mazza di bedrock (BEDROCK_MACE qui sotto: Spectrum
     # non ne ha una). Oggetto pesante: tempo/xp della classe "heavy" e quantità come lo spadone e il bident (8 + 8).
     # Wind Burst: bedrock IV, poi la regola del tetto ATM10 VIII (2026-11-27): T6 VI, T7 VII, T8 VIII, T9 X. TESTI: BOZZE da far
@@ -229,47 +247,54 @@ OBJECTS = [
      "copy_components": True, "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:wind_burst": 6},
      "en": "Mace", "it": "Mazza",
-     "guide_en": "My Bedrock Mace drank in the three pigments too. It falls heavier than before, and the wind it "
-                 "raises lifts me higher.",
-     "guide_it": "Anche la mia mazza di bedrock ha assorbito i tre pigmenti. Cade più pesante di prima, e il vento "
-                 "che solleva mi porta più in alto."},
+     "guide_en": "My Bedrock Mace drank in the three pigments too. It falls heavier than before, and "
+                 "the wind it raises lifts me higher. My knees are not so sure about this.",
+     "guide_it": "Anche la mia mazza di bedrock ha assorbito i tre pigmenti. Cade più pesante di prima, "
+                 "e il vento che solleva mi porta più in alto. Le mie ginocchia non sono troppo "
+                 "convinte."},
     # Armatura: gli accessori Azure Dike della ricetta tornano come Dike del set completo (SAArmorSet).
     {"tier": "t6", "kind": "helmet", "machine": "fusion", "base": "spectrum:bedrock_helmet",
      "fusion_extras": ["spectrum:puff_circlet"], "allthemodium": 5, "bedrock_dust": 5,
      "enchantments": {"minecraft:projectile_protection": 9},
      "en": "Helmet", "it": "Elmo",
-     "guide_en": "I set a Puff Circlet into the Bedrock Helmet. Together with the rest of the armor, the trinkets "
-                 "inside seem to work again.",
-     "guide_it": "Ho incastonato un Puff Circlet nell'elmo di bedrock. Sembra che insieme al resto dell'armatura "
-                 "riprendano a funzionare."},
+     "guide_en": "I set a [Puff Circlet](entry://equipment/trinkets/puff_circlet) into the Bedrock "
+                 "Helmet, and it looks as if it was always meant to be there.",
+     "guide_it": "Ho incastonato un [Puff Circlet](entry://equipment/trinkets/puff_circlet) nell'elmo "
+                 "di bedrock, e sembra che sia sempre stato destinato a stare lì."},
     {"tier": "t6", "kind": "chestplate", "machine": "fusion", "base": "spectrum:bedrock_chestplate",
      "fusion_extras": ["spectrum:azure_dike_ring"], "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:protection": 6},
      "en": "Chestplate", "it": "Corazza",
-     "guide_en": "An Azure Dike Ring went into this one. It shields me from every kind of harm, and the bedrock "
-                 "cape still falls from its shoulders. Together with the rest of the armor, the trinkets inside "
-                 "seem to work again.",
-     "guide_it": "In questa è finito un Azure Dike Ring. Mi protegge da ogni tipo di danno, e dalle spalle scende "
-                 "ancora il mantello di bedrock. Sembra che insieme al resto dell'armatura riprendano a funzionare."},
+     "guide_en": "An [Azure Dike Ring](entry://equipment/trinkets/azure_dike_equipment) went into this "
+                 "one. It shields me from every kind of harm, and the bedrock cape still falls from my "
+                 "shoulders.",
+     "guide_it": "In questa è finito un [Azure Dike "
+                 "Ring](entry://equipment/trinkets/azure_dike_equipment). Mi protegge da ogni tipo di "
+                 "danno, e dalle mie spalle scende ancora il mantello di bedrock."},
     {"tier": "t6", "kind": "leggings", "machine": "fusion", "base": "spectrum:bedrock_leggings",
      "fusion_extras": ["spectrum:azure_dike_belt"], "allthemodium": 7, "bedrock_dust": 7,
      "enchantments": {"minecraft:blast_protection": 7},
      "en": "Leggings", "it": "Gambali",
-     "guide_en": "With an Azure Dike Belt inside, explosions have lost almost all their bite against me.\\\n"
-                 "Together with the rest of the armor, the trinkets inside seem to work again.",
-     "guide_it": "Con dentro un Azure Dike Belt, le esplosioni contro di me hanno perso quasi tutta la loro forza.\\\n"
-                 "Sembra che insieme al resto dell'armatura riprendano a funzionare."},
+     "guide_en": "With an [Azure Dike Belt](entry://equipment/trinkets/azure_dike_equipment) inside, "
+                 "explosions have lost almost all their bite. I have caught myself standing a little "
+                 "too close to things that go bang, just to check.",
+     "guide_it": "Con dentro un [Azure Dike Belt](entry://equipment/trinkets/azure_dike_equipment), le "
+                 "esplosioni hanno perso quasi tutta la loro forza. Mi sono sorpreso a stare un po' "
+                 "troppo vicino a cose che fanno bum, giusto per controllare."},
     # Stivali: niente Shattered Bedrock, al suo posto lo Shieldgrasp Amulet e l'Azuresque Dike Core (1 + 2 + 1 + 3 = 7).
     {"tier": "t6", "kind": "boots", "machine": "fusion", "base": "spectrum:bedrock_boots",
      "fusion_extras": ["spectrum:shieldgrasp_amulet", "spectrum:azuresque_dike_core"], "allthemodium": 4, "bedrock_dust": 0,
      "enchantments": {"minecraft:fire_protection": 7},
      "en": "Boots", "it": "Stivali",
-     "guide_en": "A Shieldgrasp Amulet and an Azuresque Dike Core went into these. Fire and lava hardly frighten "
-                 "me anymore.\\\nTogether with the rest of the armor, the trinkets inside seem to work again.\\\n"
-                 "The Shieldgrasp Amulet's Ink stayed in the boots, and for now I can keep filling them up.",
-     "guide_it": "Qui dentro sono finiti uno Shieldgrasp Amulet e un Azuresque Dike Core. Fuoco e lava non mi fanno "
-                 "quasi più paura.\\\nSembra che insieme al resto dell'armatura riprendano a funzionare.\\\n"
-                 "L'Ink dello Shieldgrasp Amulet è rimasto negli stivali, e posso continuare a riempirli per ora."},
+     "guide_en": "A [Shieldgrasp Amulet](entry://equipment/trinkets/azure_dike_equipment) and an "
+                 "[Azuresque Dike Core](entry://equipment/trinkets/azuresque_dike_core) went into "
+                 "these. Fire and [#](bb00bb)Lava[#]() hardly frighten me anymore.\\\nThe Shieldgrasp "
+                 "Amulet's Ink stayed in the boots, and for now I can keep filling them up.",
+     "guide_it": "Qui dentro sono finiti uno [Shieldgrasp "
+                 "Amulet](entry://equipment/trinkets/azure_dike_equipment) e un [Azuresque Dike "
+                 "Core](entry://equipment/trinkets/azuresque_dike_core). Fuoco e [#](bb00bb)lava[#]() "
+                 "non mi fanno quasi più paura.\\\nL'Ink dello Shieldgrasp Amulet è rimasto negli "
+                 "stivali, e posso continuare a riempirli per ora."},
 ]
 
 # Incantesimo principale di ogni oggetto (2026-11-27, regola utente): T6 tetto ATM10 - 2, T7 tetto - 1, T8 tetto, T9 tetto + 2
@@ -391,7 +416,7 @@ SPECTRUM_BASE_LEVELS = {
     "helmet": {"projectile_protection": 5},
     "chestplate": {"protection": 5},
     "leggings": {"blast_protection": 5},
-    "boots": {"fire_protection": 5},
+    "boots": {"fire_protection": 5},  # Feather Falling (T7+): gli stivali bedrock non ce l'hanno, parte dal massimo vanilla (IV)
 }
 # Incantesimi principali per oggetto (quelli a cui si applica la regola del tetto; i secondari restano come sono).
 MAIN_ENCHANTMENTS = {
@@ -457,40 +482,62 @@ def check_levels():
 # Workstaff T7+: menu nostro (2026-11-19, ricerca/13) con Foundry (T7), area 7x7 a 9 White Ink per blocco (T7/T8),
 # Inventory Insertion (T8) e area 9x9 gratis (Alloy). Lingua del menu in main() (gui.<mod>.workstaff_menu.*).
 T7_GUIDE = {
-    "workstaff": ("Now even stone seems to give way to it out of fear, and whatever it tears from the rock comes out still warm.",
-                  "Ora anche la pietra sembra cederle per paura, e quello che strappa alla roccia ne esce ancora caldo."),
-    "ultra_greatsword": ("Heavier and longer than the last one: it strikes farther, and when I slam it into the ground it hits harder still.",
-                         "Più pesante e più lungo del precedente: colpisce più lontano, e il suo schianto a terra è ancora più forte."),
-    "crossbow": ("It loads faster than ever, and its bolts fly faster and truer. I barely have to aim anymore.",
-                 "Si carica più in fretta che mai, e i dardi volano più veloci e più precisi. Quasi non devo più prendere la mira."),
-    "bident": ("It kept everything it was; its reach has grown, and its strikes slip deeper through armor and protection.",
-               "Ha tenuto tutto quello che era; la sua portata è cresciuta, e i colpi passano più a fondo armature e protezioni."),
+    "workstaff": ("Stone gives way to it as if it were afraid, and whatever I pull out of the rock "
+                  "comes out still warm. I have burned my fingers twice already, and I keep forgetting.",
+                  "La pietra le cede come se avesse paura, e quello che estraggo dalla roccia esce "
+                  "ancora caldo. Mi sono già scottato le dita due volte, e continuo a dimenticarmene."),
+    "ultra_greatsword": ("Lighter than the last one, and yet it reaches farther still. When I slam it "
+                         "into the ground, everything near me remembers it was standing too close.",
+                         "Più leggero del precedente, eppure arriva ancora più lontano. Quando lo "
+                         "abbatto a terra, tutto quello che mi sta intorno si ricorda di essere stato "
+                         "troppo vicino."),
+    "crossbow": ("It loads faster than ever, and the bolts fly truer. I barely have to aim anymore, "
+                 "which is a little worrying: I am no longer sure who is aiming.",
+                 "Si carica più in fretta che mai, e i dardi volano più precisi. Quasi non devo più "
+                 "prendere la mira, ed è un po' preoccupante: non sono più sicuro di chi stia mirando."),
+    "bident": ("Its strikes slip deeper through armor and protection. Whatever my enemies hide behind, "
+               "it hardly notices.",
+               "I suoi colpi passano più a fondo armature e protezioni. Qualunque cosa i miei nemici "
+               "usino per ripararsi, quasi non se ne accorge."),
     "axe": ("It falls like a shadow, and the tree is down before I hear it.",
             "Cade come un'ombra, e l'albero è a terra prima che io lo senta."),
     "shovel": ("The earth opens before it as if it remembered the dark below.",
                "La terra le si apre davanti come se ricordasse il buio di sotto."),
-    "hoe": ("The soil it turns gives back more than I ever gave it.",
-            "Il terreno che rivolta mi restituisce più di quanto gli abbia mai dato."),
+    "hoe": ("The soil it turns gives back more than I ever gave it. I am starting to feel I owe it "
+            "something.",
+            "Il terreno che rivolta mi restituisce più di quanto gli abbia mai dato. Comincio a sentire "
+            "di dovergli qualcosa."),
     "sword": ("Its edge is so dark it seems to cut the light itself. I try not to stare at it.",
               "Il filo è così scuro che sembra tagliare la luce stessa. Cerco di non fissarlo troppo."),
     "bow": ("Its arrows leave the string like shadows, and hit harder than any before them.",
             "Le frecce lasciano la corda come ombre, e colpiscono più forte di tutte quelle di prima."),
-    "fishing_rod": ("Water and lava give up their treasures to it, a little more willingly each time.",
-                    "Acqua e lava le cedono i loro tesori, ogni volta un po' più volentieri."),
+    "fishing_rod": ("Water and [#](bb00bb)Lava[#]() give up their treasures to it, a little more "
+                    "willingly each time.",
+                    "Acqua e [#](bb00bb)lava[#]() le cedono i loro tesori, ogni volta un po' più "
+                    "volentieri."),
     "shears": ("They close without a sound, and the cut is already made.",
                "Si chiudono senza un suono, e il taglio è già fatto."),
     "mace": ("It falls from the sky like a shadow, and the gust that follows carries me even higher.",
              "Cade dal cielo come un'ombra, e la folata che segue mi porta ancora più in alto."),
-    "helmet": ("Arrows and projectiles slide off it like rain off onyx. I also set an Ashen Circlet into it: together "
-               "with the rest of the armor, the flames seem to leave me alone.",
-               "Frecce e proiettili ci scivolano sopra come pioggia sull'onice. Ci ho incastonato anche un Ashen Circlet: "
-               "insieme al resto dell'armatura, le fiamme sembrano lasciarmi in pace."),
-    "chestplate": ("Heavier than it looks, sturdier than before, and the cape still flows from its shoulders.",
-                   "Più pesante di quanto sembri, più robusta di prima, e dalle spalle scende ancora il mantello."),
-    "leggings": ("The blast of an explosion barely reaches me now.",
-                 "Lo scoppio di un'esplosione ormai mi arriva appena."),
-    "boots": ("Fire and lava frighten me even less than before.",
-              "Fuoco e lava mi fanno ancora meno paura di prima."),
+    "helmet": ("Arrows and projectiles slide off it like rain off onyx. I also set an [Ashen "
+               "Circlet](entry://equipment/trinkets/ashen_circlet) into it, curious about what it would "
+               "do.",
+               "Frecce e proiettili ci scivolano sopra come pioggia sull'onice. Ci ho incastonato anche "
+               "un [Ashen Circlet](entry://equipment/trinkets/ashen_circlet), curioso di vedere cosa "
+               "avrebbe fatto."),
+    "chestplate": ("It takes hits I would not have dared to take before, and the cape still flows from "
+                   "my shoulders as if nothing had changed.",
+                   "Regge colpi che prima non avrei osato prendere, e dalle mie spalle scende ancora il "
+                   "mantello come se niente fosse cambiato."),
+    "leggings": ("An explosion barely reaches me now. The Creepers have started to look at me with "
+                 "something like disappointment.",
+                 "Un'esplosione ormai mi arriva appena. I Creeper hanno cominciato a guardarmi con "
+                 "qualcosa che somiglia alla delusione."),
+    "boots": ("After that mistake in the helmet experiment, my boots felt strange. I did not like this "
+              "absence of magic, so I added something I thought fitting: my falls feel gentler.",
+              "Dopo quell'errore nell'esperimento dell'elmo mi sembravano strani. Non mi piaceva questa "
+              "assenza di magia, così ho aggiunto qualcosa che mi pareva adatto: ora le mie cadute sono "
+              "più morbide."),
 }
 
 
@@ -531,42 +578,56 @@ OBJECTS += [_t7_row(o) for o in list(OBJECTS) if o["tier"] == "t6"]
 # Come il T7, un tier sopra: un pezzo per ogni pezzo T7, TUTTI alla Fusion Shrine con Dragonrot (dal 2026-11-19), con
 # il pezzo T7 come base (primo ingrediente), lingotti di unobtainium e polvere di moonstone (T8_SPEC, decisioni dell'utente).
 T8_GUIDE = {
-    "workstaff": ("Stone parts before it like mist in moonlight, and what it digs never even touches the ground: "
-                  "I find it already in my pack.",
-                  "La pietra le si apre davanti come nebbia al chiaro di luna, e quello che scava non tocca nemmeno terra: "
-                  "me lo ritrovo già nello zaino."),
-    "ultra_greatsword": ("Its reach grows longer still, and when I slam it into the ground it hits harder than ever.",
-                         "La sua portata si allunga ancora, e il suo schianto a terra è più forte che mai."),
-    "crossbow": ("It loads faster still, and now its bolts leave so fast they seem to arrive before the sound.",
-                 "Si carica ancora più in fretta, e ora i dardi partono così veloci che sembrano arrivare prima del suono."),
-    "bident": ("It forgot nothing of what it was: it now strikes from even farther away and pierces armor and protection deeper than before.",
-               "Non ha dimenticato niente di quello che era: ora colpisce da ancora più distante, e passa armature e protezioni più a fondo di prima."),
+    "workstaff": ("Stone parts before it like mist in moonlight, and what it digs never even touches "
+                  "the ground: I find it already in my pack. I keep looking at the floor for things I "
+                  "already have.",
+                  "La pietra le si apre davanti come nebbia al chiaro di luna, e quello che scava non "
+                  "tocca nemmeno terra: me lo ritrovo già nello zaino. Continuo a guardare per terra in "
+                  "cerca di cose che ho già."),
+    "ultra_greatsword": ("When I slam it into the ground it hits harder than ever, and few enemies are "
+                         "still standing afterward.",
+                         "Quando lo abbatto a terra colpisce più forte che mai, e dopo restano in piedi "
+                         "pochi nemici."),
+    "crossbow": ("Its bolts leave so fast they seem to arrive before the sound. I have started waiting "
+                 "for the thud, just to be sure it happened.",
+                 "I dardi partono così veloci che sembrano arrivare prima del suono. Ho iniziato ad "
+                 "aspettare il tonfo, solo per essere sicuro che sia successo."),
+    "bident": ("Armor and protection hardly seem to slow it down.",
+               "Armature e protezioni sembrano rallentarlo a stento."),
     "axe": ("A pale flash, and the tree is already down.",
             "Un lampo pallido, e l'albero è già a terra."),
     "shovel": ("The earth opens before it as if the moon had asked.",
                "La terra le si apre davanti come se gliel'avesse chiesto la luna."),
-    "hoe": ("Whatever grows where it passes seems to reach toward the light.",
-            "Ciò che cresce dove passa sembra allungarsi verso la luce."),
+    "hoe": ("Since I started using this hoe, the harvest keeps surprising me. Maybe I miscounted the "
+            "seeds.",
+            "Da quando uso questa zappa, il raccolto continua a sorprendermi. Forse ho contato male i "
+            "semi."),
     "sword": ("Its edge gleams like moonlight on still water, and cuts just as cleanly.",
               "Il filo brilla come la luna sull'acqua ferma, e taglia altrettanto pulito."),
-    "bow": ("Its arrows fly like shards of moonlight, and hit harder than ever.",
-            "Le frecce volano come schegge di luna, e colpiscono più forte che mai."),
-    "fishing_rod": ("Water and lava give up their treasures to it even more willingly, and the bites come sooner.",
-                    "Acqua e lava le cedono i loro tesori ancora più volentieri, e i pesci abboccano prima."),
+    "bow": ("Its arrows fly like shards of moonlight, and where they land, things stay down.",
+            "Le frecce volano come schegge di luna, e dove arrivano le cose restano a terra."),
+    "fishing_rod": ("The bites come sooner now, in water and in [#](bb00bb)Lava[#]() alike; I hardly "
+                    "have time to sit down.",
+                    "I pesci abboccano prima, in acqua come nella [#](bb00bb)lava[#](); non faccio "
+                    "quasi in tempo a sedermi."),
     "shears": ("They close with a glint, and the cut is already made.",
                "Si chiudono con un riflesso, e il taglio è già fatto."),
     "mace": ("A pale flash from above, and the wind throws me back up toward the moon.",
              "Un lampo pallido dall'alto, e il vento mi rilancia su verso la luna."),
-    "helmet": ("Arrows and projectiles glance off it like light off Moonstone.",
-               "Frecce e proiettili ci rimbalzano sopra come la luce sulla moonstone."),
-    "chestplate": ("Lighter than it looks and tougher than before; the cape still flows from its shoulders. With a book "
-                   "of Inexorable melted into it, nothing manages to slow my steps anymore.",
-                   "Più leggera di quanto sembri e più resistente di prima; dalle spalle scende ancora il mantello. Con un "
-                   "libro di Inexorable fuso dentro, niente riesce più a rallentare i miei passi."),
+    "helmet": ("Arrows and projectiles glance off it like light off "
+               "[Moonstone](entry://general/moonstone_shards).",
+               "Frecce e proiettili ci rimbalzano sopra come la luce sulla "
+               "[moonstone](entry://general/moonstone_shards)."),
+    "chestplate": ("Tougher than before, and the cape still flows from my shoulders. I melted a book "
+                   "into it too, and now nothing manages to slow my steps.",
+                   "Più resistente di prima, e dalle mie spalle scende ancora il mantello. Ci ho fuso "
+                   "dentro anche un libro, e ora niente riesce a rallentare i miei passi."),
     "leggings": ("An explosion right beside me now sounds like distant thunder.",
                  "Un'esplosione accanto a me ora sembra un tuono lontano."),
-    "boots": ("I walk through fire as if it were moonlight.",
-              "Cammino nel fuoco come se fosse chiaro di luna."),
+    "boots": ("These are the lightest boots I have ever worn. I keep checking that my feet are still "
+              "there.",
+              "Sono gli stivali più leggeri che abbia mai indossato. Continuo a controllare che i miei "
+              "piedi ci siano ancora."),
 }
 
 
@@ -590,8 +651,9 @@ OBJECTS += [_t8_row(o) for o in list(OBJECTS) if o["tier"] == "t7"]
 T9_GUIDE = {
     "workstaff": ("This version I discovered seems to need no White Ink at all: the alloys carry the light themselves.",
                   "Questa versione che ho scoperto sembra non usare più Ink bianco: la luce la portano le leghe stesse."),
-    "ultra_greatsword": ("My experiments led me to this longer, heavier version that is remarkably powerful.",
-                         "I miei esperimenti mi hanno portato a questa versione più lunga e pesante che è particolarmente potente."),
+    "ultra_greatsword": ("My experiments led me to this longer version that is remarkably powerful.",
+                         "I miei esperimenti mi hanno portato a questa versione più lunga che è "
+                         "particolarmente potente."),
     "crossbow": ("These experiments help me a great deal: this new crossbow loads in a heartbeat and its bolts fly so "
                  "close to the target that it takes real effort to miss.",
                  "Questi esperimenti mi aiutano molto, questa nuova balestra si carica in un battito e i dardi volano "
@@ -604,16 +666,18 @@ T9_GUIDE = {
     "shovel": ("This improvement brought such speed that I seem to see rainbows when I use it. Maybe I should get myself checked…",
                "Questo miglioramento ha portato ad una velocità tale che mi sembra di vedere arcobaleni quando la uso, "
                "forse dovrei farmi controllare..."),
-    "hoe": ("Since I started using this hoe, it seems that whatever I plant takes on every color.",
-            "Da quando utilizzo questa zappa mi sembra che i risultati di ciò che pianto assumano ogni colore."),
+    "hoe": ("Harvest day has turned into moving day.",
+            "Il giorno del raccolto è diventato un giorno di trasloco."),
     "sword": ("This sword is far too light to be called one, yet it seems to have a devastating effect and shows no sign "
               "of breaking despite how thin it is.",
               "Questa spada è fin troppo leggera per esserne considerata una, eppure sembra avere un effetto devastante e "
               "che non si rompa nonostante il suo spessore."),
     "bow": ("The arrows I shoot from this bow strike with a force and precision I did not think possible, and now they seem to leave a trail of shining colors behind them.",
             "Le frecce che lancio da questo arco colpiscono con una forza e precisione che non credevo possibili, e ora sembrano lasciare una fila di colori splendenti."),
-    "fishing_rod": ("The new colors of the hook seem to call everything that lives, and doesn't, in water and lava.",
-                    "Questi nuovi colori dell'amo sembrano chiamare tutto ciò che vive, e non, nell'acqua e lava."),
+    "fishing_rod": ("The new colors of the hook seem to call everything that lives, and doesn't, in "
+                    "water and [#](bb00bb)Lava[#]().",
+                    "Questi nuovi colori dell'amo sembrano chiamare tutto ciò che vive, e non, "
+                    "nell'acqua e [#](bb00bb)lava[#]()."),
     "shears": ("They close in a shimmer, and the cut is already made.",
                "Si chiudono in un luccichio, e il taglio è già fatto."),
     "mace": ("These alloys make it light in my hand and terribly heavy when it lands. The wind it raises now throws "
@@ -626,12 +690,10 @@ T9_GUIDE = {
                    "Più leggera di quanto sembri e più resistente di prima, questi materiali fanno miracoli."),
     "leggings": ("My leggings now keep me from even realizing the danger of an explosion.",
                  "I miei gambali ora non mi fanno neanche realizzare il pericolo di un'esplosione."),
-    "boots": ("Fire and lava? You mean rain and water — this improvement makes me ignore them as if they were nothing. "
-              "A Ring of Aerial Grace went into them too: together with the rest of the armor, my feet no longer need "
-              "the ground.",
-              "Fuoco e lava? Volevi dire pioggia e acqua, questo miglioramento me li fa ignorare come fossero nulla. "
-              "Ci è finito dentro anche un Ring of Aerial Grace: insieme al resto dell'armatura, i miei piedi non hanno "
-              "più bisogno della terra."),
+    "boots": ("A [Ring of Aerial Grace](entry://equipment/trinkets/ring_of_aerial_grace) went into "
+              "these boots, and I keep looking up at the sky with ideas.",
+              "Un [Ring of Aerial Grace](entry://equipment/trinkets/ring_of_aerial_grace) è finito "
+              "dentro questi stivali, e continuo a guardare il cielo con certe idee."),
 }
 
 
@@ -689,26 +751,40 @@ ARMOR_KINDS = ("helmet", "chestplate", "leggings", "boots")
 ARMOR_SET_PAGES = {
     "t6": {
         "title_en": "The Full Set", "title_it": "Il set completo",
-        "text_en": "The Dike trinkets I fused into the armor did not vanish: wearing all four pieces surrounds me with an "
-                   "**Azure Dike** as strong as all of them together, and it recharges just as quickly.\\\n\\\n"
-                   "But once the full set is on, the trinkets I fused into it stop working in my trinket slots: their "
-                   "power already lives in the armor. The other Dike trinkets, like my nectar gloves, still add theirs.",
-        "text_it": "Gli accessori Dike che ho fuso nell'armatura non sono spariti: indossando tutti e quattro i pezzi mi "
-                   "avvolge un **Azure Dike** forte quanto tutti loro insieme, che si ricarica altrettanto in fretta.\\\n\\\n"
-                   "Però, con il set completo addosso, gli accessori che ci ho fuso smettono di funzionare negli slot "
-                   "degli accessori: il loro potere vive già nell'armatura. Gli altri accessori Dike, come i miei guanti "
-                   "di nettare, aggiungono ancora il loro.",
+        "text_en": "The Dike trinkets I fused into the armor did not vanish. With all four pieces on, "
+                   "an [Azure Dike](entry://equipment/trinkets/azure_dike_equipment) surrounds me as "
+                   "strong as all of them together, and it recharges just as quickly.\\\n\\\nThere is a "
+                   "catch: once the set is complete, the trinkets I fused into it stop working in my "
+                   "trinket slots, because their power already lives in the armor. The other Dike "
+                   "trinkets, like my nectar gloves, still add theirs.",
+        "text_it": "Gli accessori Dike che ho fuso nell'armatura non sono spariti. Con tutti e quattro "
+                   "i pezzi addosso mi avvolge un [Azure "
+                   "Dike](entry://equipment/trinkets/azure_dike_equipment) forte quanto tutti loro "
+                   "insieme, che si ricarica altrettanto in fretta.\\\n\\\nC'è un però: con il set "
+                   "completo addosso, gli accessori che ci ho fuso smettono di funzionare negli slot "
+                   "degli accessori, perché il loro potere vive già nell'armatura. Gli altri accessori "
+                   "Dike, come i miei guanti di nettare, aggiungono ancora il loro.",
     },
     "t7": {
         "title_en": "The Full Set", "title_it": "Il set completo",
-        "text_en": "The **Azure Dike** of the trinkets I fused into the first armor is still with me.\\\n\\\n"
-                   "The Ashen Circlet in the helmet has woken up too: wearing all four pieces, fire and lava no longer "
-                   "hurt me, I never catch fire, and in lava I move and see better. It seems to stay with every armor "
-                   "I make from this one.",
-        "text_it": "L'**Azure Dike** degli accessori che ho fuso nella prima armatura è ancora con me.\\\n\\\n"
-                   "Si è risvegliato anche l'Ashen Circlet dell'elmo: con tutti e quattro i pezzi addosso fuoco e lava "
-                   "non mi fanno più male, non prendo mai fuoco, e nella lava mi muovo e vedo meglio. Sembra restare in "
-                   "ogni armatura che ne ricaverò.",
+        "text_en": "While I was working the green metal into the helmet, along with an [Ashen "
+                   "Circlet](entry://equipment/trinkets/ashen_circlet), my boots slipped into the "
+                   "[Fusion Shrine](entry://general/fusion_shrine) too. Nothing got destroyed. "
+                   "Strangely, the experiment went well: the helmet took everything in, even something "
+                   "that was not its own. But the boots have lost some of their magic. I only hope I "
+                   "will not have to start over.\\\n\\\n*My experience ;(*\\\n\\\nWith all four pieces "
+                   "on, fire and [#](bb00bb)Lava[#]() no longer hurt me, I never catch fire, and in "
+                   "[#](bb00bb)Lava[#]() I move and see better. It seems to stay with every armor I "
+                   "make from this one.",
+        "text_it": "Mentre lavoravo il metallo verde sull'elmo, insieme a un [Ashen "
+                   "Circlet](entry://equipment/trinkets/ashen_circlet), anche i miei stivali sono "
+                   "scivolati nella [Fusion Shrine](entry://general/fusion_shrine). Non si è distrutto "
+                   "niente. Stranamente l'esperimento è andato bene: l'elmo ha assorbito tutto, perfino "
+                   "qualcosa che non era suo. Ma gli stivali hanno perso un po' della loro magia. Spero "
+                   "solo di non dover ricominciare da capo.\\\n\\\n*La mia esperienza ;(*\\\n\\\nCon "
+                   "tutti e quattro i pezzi addosso, fuoco e [#](bb00bb)lava[#]() non mi fanno più "
+                   "male, non prendo mai fuoco, e nella [#](bb00bb)lava[#]() mi muovo e vedo meglio. "
+                   "Sembra restare in ogni armatura che ne ricaverò.",
     },
     "t9": {
         "title_en": "The Full Set", "title_it": "Il set completo",
@@ -1106,16 +1182,16 @@ ALLOY_ENTRY = {
     "x": 3, "y": 4, "parent": f"spectrum:equipment/{MOD}_t8_equipment",
     "name_en": "Allthemodium Alloys", "name_it": "Leghe di allthemodium",
     # BOZZA da far approvare all'utente (2026-11-27).
-    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: on their own, these three "
-                "metals would never mix. At the **Fusion Shrine** each pair wanted its own hour. Gold and green came "
-                "together only in daylight under a clear sky, gold and violet only after dark, green and violet only "
-                "in the rain.\\\n\\\n"
-                "*Every pair has its hour.*",
-    "page0_it": "Oro dalle ancient city, verde dal nether, viola dall'end: da soli questi tre metalli non si "
-                "mescolavano mai. Alla **Fusion Shrine** ogni coppia voleva la sua ora. L'oro e il verde si sono uniti "
-                "solo di giorno, col cielo sereno, l'oro e il viola solo col buio, il verde e il viola solo sotto la "
-                "pioggia.\\\n\\\n"
-                "*Ogni coppia ha la sua ora.*",
+    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: on their "
+                "own, these three metals would never mix. At the [Fusion "
+                "Shrine](entry://general/fusion_shrine) each pair wanted its own hour. Gold and green "
+                "came together only in daylight under a clear sky, gold and violet only after dark, "
+                "green and violet only in the rain.\\\n\\\n*Every pair has its hour.*",
+    "page0_it": "Oro dalle ancient city, verde dal nether, viola dall'end: da soli questi tre metalli "
+                "non si mescolavano mai. Alla [Fusion Shrine](entry://general/fusion_shrine) ogni "
+                "coppia voleva la sua ora. L'oro e il verde si sono uniti solo di giorno, col cielo "
+                "sereno, l'oro e il viola solo col buio, il verde e il viola solo sotto la "
+                "pioggia.\\\n\\\n*Ogni coppia ha la sua ora.*",
 }
 
 
@@ -1840,10 +1916,17 @@ ABOUT_MORE = {
 }
 
 
+ABOUT_TEXT = {
+    "text_en": "Spectral Ascension carries Spectrum's equipment into the late game of the [#](bb00bb)Allthemodium[#]() metals: four new tiers, from Trichromatic to Prismatic.<br><br>Perhaps there is a metal out there stronger than bedrock itself, waiting for someone worthy of it.<br><br>This is an **unofficial addon**, made and maintained by its own authors, not by the Spectrum team. Please report its issues to the addon, not to Spectrum.<br><br>Thanks to DaFuqs and the Spectrum team for the permission and for Spectrum itself.",
+    "text_it": "Spectral Ascension porta l'equipaggiamento di Spectrum nel late game dei metalli di [#](bb00bb)Allthemodium[#](): quattro nuovi tier, dal tricromatico al prismatico.<br><br>Forse da qualche parte esiste un metallo più forte della bedrock stessa, in attesa di qualcuno che ne sia degno.<br><br>È un **addon non ufficiale**, creato e mantenuto dai suoi autori, non dal team di Spectrum. Segnala i suoi problemi all'addon, non a Spectrum.<br><br>Grazie a DaFuqs e al team di Spectrum per il permesso e per Spectrum stesso.",
+}
+
+
 def gen_about_entry(lang):
-    """Voce General «Addon: Spectral Ascension»: pagina 1 (about, testo nel lang) + pagina 2 (Descent) + pagina 3 (consiglio)."""
+    """Voce General «Addon: Spectral Ascension»: pagina 1 (about, ABOUT_TEXT) + pagina 2 (Descent) + pagina 3 (consiglio)."""
     base = f"book.{MOD}.guidebook.{MOD}"
     for code, sfx in (("en_us", "en"), ("it_it", "it")):
+        lang[code][f"{base}.about.text"] = ABOUT_TEXT["text_" + sfx].replace("<br>", "\\\n")
         lang[code][f"{base}.more.title"] = ABOUT_MORE["title_" + sfx]
         # `<br>` = a capo del lang di Spectrum: backslash + newline
         lang[code][f"{base}.more.text"] = ABOUT_MORE["text_" + sfx].replace("<br>", "\\\n")
