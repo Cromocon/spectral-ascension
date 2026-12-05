@@ -185,7 +185,7 @@
   "recipeGroup.spectrum.spectral_ascension_t9_tools": "Prismatic Tools",
   "recipeGroup.spectrum.spectral_ascension_t9_armor": "Prismatic Armor",
   "book.spectral_ascension.guidebook.t9_equipment.armor_set.title": "The Full Set",
-  "book.spectral_ascension.guidebook.t9_equipment.armor_set.text": "Wearing all four pieces seems to keep the **Azure Dike** properties I used in the original creation.\\\n\\\nHowever, once the full set is on, the Dike trinkets I fused into it seem to stop working; the others still add their Dike.\\\n\\\nThe Ring of Aerial Grace in the boots lets me fly as I please, but flying drinks the White Ink I carry with me; the more Ink I poured into the boots, the less it drinks, and once they would take no more, it stopped drinking altogether. When the Ink runs dry, I drift slowly back to the ground.",
+  "book.spectral_ascension.guidebook.t9_equipment.armor_set.text": "With all four pieces on, the Ring of Aerial Grace in the boots lets me fly as I please.\\\n\\\nIt drinks the [#](b9bebe)White Ink[#]() I carry with me, though, so I keep an eye on my supply. I found out what happens when it runs dry. The boots soften the landing, but I would rather not test them again.",
   "item.spectral_ascension.workstaff.foundry_paused": "Foundry paused while Silk Touch is selected",
   "item.spectral_ascension.workstaff.foundry_off": "Foundry turned off (Sneak + Use to turn it on)",
   "item.spectral_ascension.workstaff.insertion_off": "Inventory Insertion turned off (Sneak + Use to turn it on)",

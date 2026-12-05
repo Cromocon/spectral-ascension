@@ -148,20 +148,19 @@ public final class SAArmorPowerTests {
         tick(player, 180);
         if (InkPowered.getAvailableInk(player, InkColors.WHITE) != before - used) problems.add("a terra consuma Ink");
 
-        // Senza Ink: il volo si spegne in aria, Slow Falling fino a terra.
+        // Senza Ink: il volo si spegne in aria (modificatore tolto) e si cade: niente Slow Falling, e la caduta non viene azzerata.
         player.getAbilities().flying = true;
+        player.fallDistance = 7;
         player.getInventory().items.clear(); // non clearContent: toglierebbe anche l'armatura
         tick(player, 200);
         if (player.mayFly() || player.getAbilities().flying) problems.add("senza Ink: vola ancora");
-        if (!player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("senza Ink in aria: niente Slow Falling");
-        player.removeEffect(MobEffects.SLOW_FALLING);
+        if (player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT).hasModifier(SpectralAscension.id("prismatic_set_flight"))) problems.add("senza Ink: modificatore di volo ancora presente");
+        if (player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("senza Ink in aria: Slow Falling dato subito");
         tick(player, 205);
-        if (!player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("ancora in aria: Slow Falling non rinnovato");
-        player.setOnGround(true);
-        player.removeEffect(MobEffects.SLOW_FALLING);
-        tick(player, 210);
-        if (player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("a terra: Slow Falling ancora dato");
-        report.add("senza Ink: volo spento, Slow Falling fino a terra");
+        tick(player, 220);
+        if (player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("ancora in aria: Slow Falling dato dopo alcuni tick");
+        if (player.fallDistance != 7) problems.add("senza Ink: fallDistance cambiata dal nostro codice (" + player.fallDistance + ")");
+        report.add("senza Ink: volo spento, niente Slow Falling, si cade");
 
         // Togliendo un pezzo il volo si spegne subito (anche fuori dal secondo).
         player.getInventory().setItem(9, fullPalette()); // fuori dalla hotbar: in mano verrebbe contata due volte da getAvailableInk
@@ -170,7 +169,10 @@ public final class SAArmorPowerTests {
         equip(player, EquipmentSlot.FEET, new ItemStack(SAItems.ARGENT_BOOTS.get()));
         tick(player, 221);
         if (player.mayFly()) problems.add("stivali T8 al posto dei T9: può ancora volare");
-        report.add("tolto un pezzo: volo spento");
+        if (player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("tolto un pezzo in aria: Slow Falling dato");
+        tick(player, 225);
+        if (player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("tolto un pezzo in aria: Slow Falling dato dopo alcuni tick");
+        report.add("tolto un pezzo: volo spento, si cade");
 
         // Un'altra fonte di volo (altra mod, stesso attributo): togliendo un pezzo non la spegniamo noi.
         var foreign = cromocon.spectralascension.SpectralAscension.id("test_other_flight");
