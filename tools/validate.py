@@ -147,7 +147,8 @@ def check_ingredient(where, ing):
 PEDESTAL_KEYS = {"type", "group", "required_advancement", "reveal_secret_advancement",
                  "additional_recipe_viewer_results", "tier", "pattern", "key", "ingredients", "colors", "result",
                  "experience", "time", "skip_recipe_remainders", "disable_yield_upgrades", "neoforge:conditions"}
-FUSION_KEYS = {"type", "group", "required_advancement", "reveal_secret_advancement", "fluid", "ingredients",
+# additional_recipe_viewer_results: verificato nel codec di FusionShrineRecipe$Serializer (Spectrum 1.13.0).
+FUSION_KEYS = {"type", "group", "required_advancement", "reveal_secret_advancement", "additional_recipe_viewer_results", "fluid", "ingredients",
                "result", "experience", "time", "copy_components", "disable_yield_upgrades",
                "play_crafting_finished_effects", "world_conditions", "effects", "description", "neoforge:conditions"}
 COLORS = {"spectrum:cyan", "spectrum:magenta", "spectrum:yellow", "spectrum:black", "spectrum:white"}

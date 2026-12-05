@@ -58,7 +58,7 @@ Wearing a full set of four pieces, from any mix of tiers, grants the Azure Dike 
 
 - **Umbral and up:** a full set is immune to fire and lava, with faster movement and clearer sight in lava.
 - **Argent and up:** the chestplate keeps Inexorable I.
-- **Prismatic:** a full Prismatic set flies like in creative mode, using the White Ink you carry. The boots keep their own White Ink, filled in Spectrum's Color Picker: the more they hold, the cheaper the flight, but it never becomes free.
+- **Prismatic:** a full Prismatic set flies like in creative mode, using the White Ink you carry. The boots keep their own White Ink, filled in Spectrum's Color Picker: the more they hold, the cheaper the flight, but it never becomes free. When the Ink runs out, flight ends and you fall; Feather Falling on the boots cushions the landing.
 
 With Apotheosis installed, every item has gem sockets: 1 on Trichromatic and Umbral, 2 on Argent and Prismatic.
 

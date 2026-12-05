@@ -40,7 +40,10 @@
       "advancement grant @s until spectrum:unlocks/trinkets/azuresque_dike_core",
       "advancement grant @s until spectrum:unlocks/trinkets/ashen_circlet",
       "advancement grant @s until spectrum:unlocks/trinkets/ring_of_aerial_grace",
-      "advancement grant @s until spectrum:unlocks/enchantments/inexorable"
+      "advancement grant @s until spectrum:unlocks/enchantments/inexorable",
+      // stivali T7: libro di Feather Falling V (overenchanting + ricetta di upgrade dell'Enchanter)
+      "advancement grant @s until spectrum:milestones/unlock_overenchanting_with_enchanter",
+      "advancement grant @s until spectrum:unlocks/enchantments/vanilla_quitoxic"
     ]},
     {"action": "command", "command": "give @s allthemodium:allthemodium_ingot"},
     {"action": "wait", "ticks": 20},

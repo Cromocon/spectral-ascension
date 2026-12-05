@@ -49,6 +49,56 @@
           }
         ]
       }
+    },
+    "unlocked_unlock_overenchanting_with_enchanter": {
+      "trigger": "revelationary:advancement_gotten",
+      "conditions": {
+        "advancement_identifier": "spectrum:milestones/unlock_overenchanting_with_enchanter"
+      }
+    },
+    "tick_unlocked_unlock_overenchanting_with_enchanter": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "spectrum:milestones/unlock_overenchanting_with_enchanter": true
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "unlocked_vanilla_quitoxic": {
+      "trigger": "revelationary:advancement_gotten",
+      "conditions": {
+        "advancement_identifier": "spectrum:unlocks/enchantments/vanilla_quitoxic"
+      }
+    },
+    "tick_unlocked_vanilla_quitoxic": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "advancements": {
+                  "spectrum:unlocks/enchantments/vanilla_quitoxic": true
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -59,6 +109,14 @@
     [
       "unlocked_trichromatic_boots",
       "tick_unlocked_trichromatic_boots"
+    ],
+    [
+      "unlocked_unlock_overenchanting_with_enchanter",
+      "tick_unlocked_unlock_overenchanting_with_enchanter"
+    ],
+    [
+      "unlocked_vanilla_quitoxic",
+      "tick_unlocked_vanilla_quitoxic"
     ]
   ]
 }
