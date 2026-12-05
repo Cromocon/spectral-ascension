@@ -185,7 +185,7 @@
   "recipeGroup.spectrum.spectral_ascension_t9_tools": "Attrezzi prismatici",
   "recipeGroup.spectrum.spectral_ascension_t9_armor": "Armatura prismatica",
   "book.spectral_ascension.guidebook.t9_equipment.armor_set.title": "Il set completo",
-  "book.spectral_ascension.guidebook.t9_equipment.armor_set.text": "Indossare tutti e quattro i pezzi sembra che continui a mantenere le proprietà dell'**Azure Dike** che ho usato nella creazione iniziale.\\\n\\\nTuttavia sembra che una volta indossati gli accessori di Dike che ci ho fuso non facciano più il loro effetto; gli altri aggiungono ancora il loro Dike.\\\n\\\nIl Ring of Aerial Grace negli stivali mi lascia volare come voglio, ma il volo beve l'Ink bianco che porto con me; più Ink ho riversato negli stivali, meno ne beve, e quando non ne hanno accettato più ha smesso di berne del tutto. Quando l'Ink finisce, scendo piano piano a terra.",
+  "book.spectral_ascension.guidebook.t9_equipment.armor_set.text": "Indossare tutti e quattro i pezzi sembra che continui a mantenere le proprietà dell'**Azure Dike** che ho usato nella creazione iniziale.\\\n\\\nTuttavia sembra che una volta indossati gli accessori di Dike che ci ho fuso non facciano più il loro effetto; gli altri aggiungono ancora il loro Dike.\\\n\\\nIl Ring of Aerial Grace negli stivali mi lascia volare come voglio, ma il volo beve l'Ink bianco che porto con me; più Ink ho riversato negli stivali, meno ne beve, ma non ha mai smesso del tutto, nemmeno quando non ne hanno accettato più. Quando l'Ink finisce, scendo piano piano a terra.",
   "item.spectral_ascension.workstaff.foundry_paused": "Foundry in pausa finché è scelto Tocco di velluto",
   "item.spectral_ascension.workstaff.foundry_off": "Foundry spenta (Accovacciati + Usa per accenderla)",
   "item.spectral_ascension.workstaff.insertion_off": "Inventory Insertion spenta (Accovacciati + Usa per accenderla)",
@@ -244,6 +244,5 @@
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.title": "Il set completo",
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.text": "L'**Azure Dike** degli accessori che ho fuso nella prima armatura è ancora con me.\\\n\\\nSi è risvegliato anche l'Ashen Circlet dell'elmo: con tutti e quattro i pezzi addosso fuoco e lava non mi fanno più male, non prendo mai fuoco, e nella lava mi muovo e vedo meglio. Sembra restare in ogni armatura che ne ricaverò.",
   "item.spectral_ascension.armor.tooltip.fire_immune": "Set completo (umbrale o superiore): immune a fuoco e lava",
-  "item.spectral_ascension.armor.tooltip.flight": "Set prismatico completo: volo, consuma %s Ink bianco al secondo",
-  "item.spectral_ascension.armor.tooltip.flight_free": "Set prismatico completo: volo senza Ink"
+  "item.spectral_ascension.armor.tooltip.flight": "Set prismatico completo: volo, consuma %s Ink bianco al secondo"
 }

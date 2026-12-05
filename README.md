@@ -47,7 +47,7 @@ Wearing a full set of four pieces, from any mix of tiers, grants the Azure Dike 
 The higher tiers fuse more of Spectrum's trinkets into the armor:
 - **Umbral and up:** the Ashen Circlet in the Umbral helmet makes a full set (Umbral, Argent or Prismatic pieces, in any mix) immune to fire and lava, with faster movement and clearer sight in lava.
 - **Argent and up:** the Argent chestplate is made with a book of Inexorable and keeps Inexorable I.
-- **Prismatic:** the Ring of Aerial Grace in the Prismatic boots lets a full Prismatic set fly like in creative mode, using White Ink from the boots' own reserve, filled in Spectrum's Color Picker: the more Ink the boots hold, the cheaper the flight, and full boots fly for free. When the Ink runs out, you float down slowly.
+- **Prismatic:** the Ring of Aerial Grace in the Prismatic boots lets a full Prismatic set fly like in creative mode, using the White Ink you carry (an Ink container in your hands, trinket slots or inventory). The boots keep their own White Ink, filled in Spectrum's Color Picker: the more they hold, the cheaper the flight, but it never becomes free. When the Ink runs out, you float down slowly.
 
 With Apotheosis installed, every item of the four tiers has gem sockets: 1 on Trichromatic and Umbral, 2 on Argent and Prismatic. Gems and extra sockets carry over when you upgrade to the next tier.
 

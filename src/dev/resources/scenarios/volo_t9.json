@@ -1,5 +1,5 @@
 // Volo del set T9 (Ring of Aerial Grace negli stivali, SAArmorPowers, 2026-12-02): in SOPRAVVIVENZA, set prismatico
-// completo e una Pigment Palette con poco Ink bianco (1200 = ~5 s di volo a 228 al secondo, stivali senza ring potenziato). Il giocatore vola, poi l'Ink
+// completo e una Pigment Palette con poco Ink bianco (3000 = ~6 s di volo a 456 al secondo, il costo degli stivali senza ring potenziato dal 2026-12-04). Il giocatore vola, poi l'Ink
 // finisce: il volo si spegne e scende con Slow Falling, senza danno da caduta (ultimo screenshot con la HUD: vita piena).
 {
   "description": "Set T9 in sopravvivenza: volo con Ink bianco, poi discesa lenta senza Ink",
@@ -12,7 +12,7 @@
       "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
       "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
       "item replace entity @s armor.feet with spectral_ascension:prismatic_boots",
-      "item replace entity @s inventory.10 with spectrum:pigment_palette[spectrum:ink_storage={max_energy_total:0L,max_per_color:100000L,stored_energy:{\"spectrum:white\":1200L}}]",
+      "item replace entity @s inventory.10 with spectrum:pigment_palette[spectrum:ink_storage={max_energy_total:0L,max_per_color:100000L,stored_energy:{\"spectrum:white\":3000L}}]",
       "tp @s 420.5 -60 300.5 0 0"
     ]},
     {"action": "wait", "ticks": 40},
@@ -26,7 +26,7 @@
     {"action": "third_person", "view": "back"},
     {"action": "wait", "ticks": 10},
     {"action": "screenshot", "name": "volo_dietro"},
-    {"action": "log", "text": "aspetto che l'Ink bianco finisca (1200 Ink, 228 al secondo)"},
+    {"action": "log", "text": "aspetto che l'Ink bianco finisca (3000 Ink, 456 al secondo)"},
     {"action": "wait", "ticks": 300},
     {"action": "screenshot", "name": "senza_ink_scende"},
     {"action": "wait", "ticks": 200},

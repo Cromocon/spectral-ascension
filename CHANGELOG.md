@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+- **Prismatic flight:** flying costs more at the start and never becomes free: 456 White Ink per second with empty boots (a full Pigment Palette lasts about 15 minutes), then 380, 300, 230, 160 and 100 for levels 1 to 5, and 50 with full boots (about 2 hours and 15 minutes). Spectrum 1.13's Vantaclast makes filling the boots easy, so flying keeps asking for Ink.
+
 ## 1.1.0
 
 ### Changes
