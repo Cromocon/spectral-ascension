@@ -245,5 +245,7 @@
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.text": "Mentre lavoravo il metallo verde sull'elmo, insieme a un [Ashen Circlet](entry://equipment/trinkets/ashen_circlet), anche i miei stivali sono scivolati nella [Fusion Shrine](entry://general/fusion_shrine). Non si è distrutto niente. Stranamente l'esperimento è andato bene: l'elmo ha assorbito tutto, perfino qualcosa che non era suo. Ma gli stivali hanno perso un po' della loro magia. Spero solo di non dover ricominciare da capo.\\\n\\\n*La mia esperienza ;(*\\\n\\\nCon tutti e quattro i pezzi addosso, fuoco e [#](bb00bb)lava[#]() non mi fanno più male, non prendo mai fuoco, e nella [#](bb00bb)lava[#]() mi muovo e vedo meglio. Sembra restare in ogni armatura che ne ricaverò.",
   "item.spectral_ascension.armor.tooltip.fire_immune": "Set completo (umbrale o superiore): immune a fuoco e lava",
   "item.spectral_ascension.armor.tooltip.flight": "Set prismatico completo: volo, consuma %s Ink bianco al secondo",
-  "item.spectral_ascension.armor.tooltip.flight_free": "Set prismatico completo: volo senza Ink"
+  "item.spectral_ascension.armor.tooltip.flight_free": "Set prismatico completo: volo senza Ink",
+  "advancements.spectral_ascension.the_scenic_route.title": "La strada panoramica",
+  "advancements.spectral_ascension.the_scenic_route.description": "Crea un Hoverblock con due blocchi di gemme invece che con i floatblock."
 }

@@ -301,7 +301,7 @@ OBJECTS = [
 # (tetto = SAEnchantCap.ATM10_MAX; workstaff: fortune ed efficiency entrambi principali). Secondari invariati.
 # T7 (2026-11-19): TUTTI e 15 alla Fusion Shrine con Dragonrot (pezzo T6 + vibranium + polvere di onice).
 # T8 (2026-11-19): idem, con pezzo T7 + unobtainium + polvere di moonstone (T8_SPEC).
-# T9 (2026-11-19): idem, con pezzo T8 + un lingotto per lega + Colorful Shooting Star + Stardust (T9_SPEC). Gli
+# T9 (2026-11-19): idem, con pezzo T8 + un lingotto per lega + Colorful Shooting Star o Pure Diamond + Stardust (T9_SPEC). Gli
 # incantesimi del T9 sono in T9_ENCHANTMENTS.
 # kind: (lingotti di vibranium, polvere di onice, incantesimi). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente.
 T7_SPEC = {
@@ -346,24 +346,26 @@ T8_SPEC = {
     "leggings": (7, 64, {"minecraft:blast_protection": 9}),
     "boots": (4, 32, {"minecraft:feather_falling": 11}),
 }
-# kind: (Colorful Shooting Star, Stardust). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente; gli incantesimi sono T9_ENCHANTMENTS.
+# kind: (Colorful Shooting Star, Pure Diamond, Stardust). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente; gli incantesimi sono T9_ENCHANTMENTS.
+# 2026-12-04: stelle variante B (1 sui 5 pezzi speciali e sui 4 d'armatura = 9 in tutto, nessuna sui 7 attrezzi semplici, che
+# usano invece Pure Diamond: 23 in tutto). Per tornare a 2 stelle su un pezzo basta cambiare il primo numero, con due limiti (ogni stella è uno slot, massimo 7 alla Fusion Shrine): gli stivali hanno già 7 slot col Ring of Aerial Grace (niente seconda stella) e gli attrezzi col Pure Diamond ne hanno 6 (al più 1 stella in più).
 T9_SPEC = {
-    "workstaff": (2, 32),
-    "ultra_greatsword": (2, 32),
-    "bident": (2, 32),
-    "crossbow": (1, 24),
-    "axe": (1, 32),
-    "shovel": (1, 16),
-    "hoe": (1, 16),
-    "sword": (1, 24),
-    "bow": (1, 24),
-    "fishing_rod": (1, 16),
-    "shears": (1, 8),
-    "mace": (2, 32),
-    "helmet": (1, 20),
-    "chestplate": (2, 32),
-    "leggings": (2, 28),
-    "boots": (1, 16),
+    "workstaff": (1, 0, 32),
+    "ultra_greatsword": (1, 0, 32),
+    "bident": (1, 0, 32),
+    "crossbow": (1, 0, 24),
+    "axe": (0, 4, 32),
+    "shovel": (0, 3, 16),
+    "hoe": (0, 3, 16),
+    "sword": (0, 4, 24),
+    "bow": (0, 4, 24),
+    "fishing_rod": (0, 3, 16),
+    "shears": (0, 2, 8),
+    "mace": (1, 0, 32),
+    "helmet": (1, 0, 20),
+    "chestplate": (1, 0, 32),
+    "leggings": (1, 0, 28),
+    "boots": (1, 0, 16),
 }
 # Incantesimi del T9 (Alloy): incantesimo principale = tetto ATM10 + 2 (regola utente 2026-11-27, per tutti gli
 # oggetti: T6 tetto - 2, T7 tetto - 1, T8 tetto, T9 tetto + 2; tetto = SAEnchantCap.ATM10_MAX). Gli incantesimi
@@ -477,7 +479,7 @@ def check_levels():
 # bident, modalità e set di incantesimi (FusionShrineRecipeMixin non interviene: il primo ingrediente è già un bident
 # nostro). Incantesimi: regola del tetto ATM10 (tetto - 1, vedi sopra T7_SPEC).
 # TODO Alloy (Prismatic): quando si crea il tier, SATier.ALLOY ha già freeAoE = true (area della workstaff senza Ink,
-# SATools.Workstaff.hasFreeAoE) e il bonus danno +25% per tier (vedi SATier): scrivere nel testo del libro dell'Alloy che
+# SATools.Workstaff.hasFreeAoE) e il bonus danno per tier (vedi SATier): scrivere nel testo del libro dell'Alloy che
 # l'area è gratis (chiave lang item.<mod>.workstaff.aoe_free già presente). T6, T7 e T8 restano a pagamento.
 # Workstaff T7+: menu nostro (2026-11-19, ricerca/13) con Foundry (T7), area 7x7 a 9 White Ink per blocco (T7/T8),
 # Inventory Insertion (T8) e area 9x9 gratis (Alloy). Lingua del menu in main() (gui.<mod>.workstaff_menu.*).
@@ -654,7 +656,7 @@ OBJECTS += [_t8_row(o) for o in list(OBJECTS) if o["tier"] == "t7"]
 # ---------- T9 Alloy «Prismatic» ----------
 # Come il T8, un tier sopra: un pezzo per ogni pezzo T8, TUTTI alla Fusion Shrine con Dragonrot (dal 2026-11-19), con
 # il pezzo T8 come base (primo ingrediente), 1 lingotto per ciascuna delle 3 leghe (TIERS["t9"]["alloys"]), Colorful
-# Shooting Star e Stardust (T9_SPEC, decisioni dell'utente). Niente polveri di gemma.
+# Shooting Star (o Pure Diamond per i 7 attrezzi semplici) e Stardust (T9_SPEC, decisioni dell'utente). Niente polveri di gemma.
 # Incantesimi = tetto ATM10 + 2 (regola 2026-11-27), in T9_ENCHANTMENTS (DEVONO coincidere con SAItems.PRISMATIC_*). Area della workstaff gratis (SATier.ALLOY.freeAoE).
 # Menu della workstaff (9x9 gratis): fatto il 2026-11-19.
 T9_GUIDE = {
@@ -712,7 +714,7 @@ def _t9_row(t8):
            "en": t8["en"], "it": t8["it"],
            "guide_en": T9_GUIDE[t8["kind"]][0], "guide_it": T9_GUIDE[t8["kind"]][1],
            "machine": "fusion", "copy_components": True, "stars": T9_SPEC[t8["kind"]][0],
-           "stardust": T9_SPEC[t8["kind"]][1]}
+           "pure_diamond": T9_SPEC[t8["kind"]][1], "stardust": T9_SPEC[t8["kind"]][2]}
     return _with_extras(row, T9_EXTRAS)
 
 
@@ -935,8 +937,8 @@ FUSION = {
         "ink_colors": {"spectrum:purple": ["allthemodium:unobtainium_ingot", "allthemodium:unobtainium_block"]},
     },
     # T9 Alloy (2026-11-19, indicazioni dell'utente): Dragonrot; ingredienti = pezzo T8 (primo), 1 lingotto per ciascuna
-    # delle 3 leghe, Colorful Shooting Star e Stardust, quantità per oggetto (campi "stars" e "stardust" della riga, vedi
-    # t9_fusion_ingredients): 1 + 3 + 1 + 1 = 6 slot su 7, 7 con 2 stelle (una per slot, si impilano a 1).
+    # delle 3 leghe, Colorful Shooting Star (1) o Pure Diamond (7 attrezzi semplici) e Stardust, quantità per oggetto (campi
+    # "stars", "pure_diamond" e "stardust" della riga, vedi t9_fusion_ingredients): 1 + 3 + 1 + 1 = 6 slot su 7.
     "t9": {
         "fluid": "spectrum:dragonrot",
         # Colori delle leghe (ricerca/14 §6): VA verde-acqua → ciano, UA viola/magenta → magenta, UV viola → viola.
@@ -1114,12 +1116,13 @@ def t8_fusion_ingredients(obj):
 
 
 def t9_fusion_ingredients(obj):
-    """Ingredienti dopo la base per il T9: 1 lingotto per lega, N Colorful Shooting Star e M Stardust."""
+    """Ingredienti dopo la base per il T9: 1 lingotto per lega, N Colorful Shooting Star, Pure Diamond (se > 0) e M Stardust."""
     # La Colorful Shooting Star si impila a 1 (jar: ShootingStarItem, IS.of(1, UNCOMMON)): uno slot della Fusion Shrine non
-    # può tenerne 2, quindi una ricetta con "count": 2 non si completerebbe mai. Ogni stella ha il suo slot (count 1):
-    # 4 slot fissi + stelle + Stardust = 7 al massimo, con 2 stelle.
+    # può tenerne 2, quindi una ricetta con "count": 2 non si completerebbe mai. Ogni stella ha il suo slot (count 1).
+    # Il Pure Diamond invece si impila a 64: un solo slot con count N. Base + 3 leghe + stella o Pure Diamond + Stardust = 6 slot.
     return ([{"tag": tag, "count": 1} for tag in TIERS["t9"]["alloys"]]
             + [{"item": "spectrum:colorful_shooting_star", "count": 1}] * obj["stars"]
+            + ([{"item": "spectrum:pure_diamond", "count": obj["pure_diamond"]}] if obj["pure_diamond"] else [])
             + [{"item": "spectrum:stardust", "count": obj["stardust"]}])
 
 
@@ -1167,6 +1170,7 @@ def gen_fusion_recipe(obj):
 # Lucchetto: il T8 (argent), NON prismatic, che richiede già una lega (stallo).
 # Condizione: solo con Allthemodium. Se un'altra mod sa già fare la lega (ATM10 con KubeJS, Tinkers), la nostra ricetta di
 # quella lega la toglie il codice dopo il caricamento (AlloyRecipeGate + RecipeManagerMixin): un pack non basta come segnale.
+SCENIC_ROUTE_ADV = "hidden/the_scenic_route"  # dato dal codice (FloatBlockEntityMixin)
 ALLOY_ACTIVE_ADV = "hidden/alloy_recipes_active"  # dato dal codice se resta attiva almeno una nostra ricetta
 ALLOY_GATE = "t8"
 ALLOY_TIME, ALLOY_XP = 1200, 32.0
@@ -1262,6 +1266,23 @@ def gen_compact_blocks(lang):
 
 def alloy_recipe_path(alloy):
     return f"fusion_shrine/alloys/{alloy['id']}_ingot"
+
+
+def gen_scenic_route(lang):
+    """Advancement nascosto spectral_ascension:hidden/the_scenic_route, «The Scenic Route» (issue #12): lo dà FloatBlockEntityMixin ai giocatori vicini a un Hoverblock
+    nato dai nostri blocchi di gemme. Sta sotto hidden/ (il sanity di Spectrum non vuole il suo gotten_previous) e il
+    genitore serve solo a metterlo nella scheda di Spectrum: l'Hoverblock nasce prima che lo si raccolga."""
+    write_json(f"data/{MOD}/advancement/{SCENIC_ROUTE_ADV}.json", {
+        "parent": "spectrum:lategame/collect_hover_block",
+        "display": {"icon": {"id": f"{MOD}:stratine_gem_block"}, "hidden": True,
+                    "title": {"translate": f"advancements.{MOD}.the_scenic_route.title"},
+                    "description": {"translate": f"advancements.{MOD}.the_scenic_route.description"}},
+        "criteria": {"collided": {"trigger": "minecraft:impossible"}}, "requirements": [["collided"]]})
+    for code, title, description in (
+            ("en_us", "The Scenic Route", "Make a Hoverblock from two blocks of gems instead of floatblocks."),
+            ("it_it", "La strada panoramica", "Crea un Hoverblock con due blocchi di gemme invece che con i floatblock.")):
+        lang[code][f"advancements.{MOD}.the_scenic_route.title"] = title
+        lang[code][f"advancements.{MOD}.the_scenic_route.description"] = description
 
 
 def gen_alloys(lang):
@@ -1652,6 +1673,8 @@ SPECTRUM_BASE_UNLOCKS = [
     ("spectrum:create_onyx_shard", "rivela la Onyx Powder (T7+)"),
     ("spectrum:lategame/collect_moonstone", "rivela la Moonstone Powder (T8+); esplicito per sicurezza"),
     ("spectrum:milestones/unlock_shooting_stars", "rivela la Stardust (T9: camuffata da tintura viola da Revelationary)"),
+    # Pure Diamond (T9, attrezzi semplici): nessuna riga, non è camuffato (jar 1.13: SpectrumItems.PURE_DIAMOND è un Item normale,
+    # nessun milestones/reveal_*). Lo ottiene chi ha già fuso la workstaff glass crest del T6 (8 Pure Diamond).
 ]
 
 
@@ -2009,6 +2032,7 @@ def main():
     gen_about_entry(lang)
     gen_bedrock_mace(lang)
     gen_alloys(lang)
+    gen_scenic_route(lang)
     gen_compact_blocks(lang)
     for obj in OBJECTS:
         gen_object(obj, lang)
@@ -2123,8 +2147,6 @@ def main():
     lang["it_it"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set completo (umbrale o superiore): immune a fuoco e lava"
     lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Full Prismatic set: flight, uses %s White Ink per second"
     lang["it_it"][f"item.{MOD}.armor.tooltip.flight"] = "Set prismatico completo: volo, consuma %s Ink bianco al secondo"
-    lang["en_us"][f"item.{MOD}.armor.tooltip.flight_free"] = "Full Prismatic set: flight, no Ink needed"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.flight_free"] = "Set prismatico completo: volo senza Ink"
     for code in ("en_us", "it_it"):  # tooltip rimosso (protezione a Ink dell'armatura eliminata)
         lang[code].pop(f"item.{MOD}.armor.tooltip.ink_protection", None)
     lang["en_us"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \

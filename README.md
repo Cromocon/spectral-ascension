@@ -47,7 +47,8 @@ Wearing a full set of four pieces, from any mix of tiers, grants the Azure Dike 
 The higher tiers fuse more of Spectrum's trinkets into the armor:
 - **Umbral and up:** the Ashen Circlet in the Umbral helmet makes a full set (Umbral, Argent or Prismatic pieces, in any mix) immune to fire and lava, with faster movement and clearer sight in lava.
 - **Argent and up:** the Argent chestplate is made with a book of Inexorable and keeps Inexorable I.
-- **Prismatic:** the Ring of Aerial Grace in the Prismatic boots lets a full Prismatic set fly like in creative mode, using White Ink from the boots' own reserve, filled in Spectrum's Color Picker: the more Ink the boots hold, the cheaper the flight, and full boots fly for free. When the Ink runs out, or a piece of the set is taken off, flight ends and you fall normally; the Prismatic boots' Feather Falling cushions the landing.
+- **Prismatic:** the Ring of Aerial Grace in the Prismatic boots lets a full Prismatic set fly like in creative mode, using the White Ink you carry (an Ink container in your hands, trinket slots or inventory). The boots keep their own White Ink, filled in Spectrum's Color Picker: the more they hold, the cheaper the flight, but it never becomes free. When the Ink runs out, or a piece of the set is taken off, flight ends and you fall normally; the Prismatic boots' Feather Falling cushions the landing.
+
 
 With Apotheosis installed, every item of the four tiers has gem sockets: 1 on Trichromatic and Umbral, 2 on Argent and Prismatic. Gems and extra sockets carry over when you upgrade to the next tier.
 
@@ -123,12 +124,13 @@ Tested setup:
 | Apothic Enchanting, Apotheosis (optional) | any | yes |
 | SpectrumJEI (optional) | any | no |
 | Overloaded Armor Bar (optional) | any | yes |
+| AttributeFix (optional, recommended) | 21.1.x | yes |
 
 Spectrum also needs Modonomicon, and Allthemodium needs GeckoLib: ATM10 includes both.
 
 Spectrum and Allthemodium are required and must be installed separately, together with their own dependencies. **Spectrum is not part of ATM10**: add Spectrum and Revelationary to the pack yourself. Allthemodium, Modonomicon, Curios and GeckoLib are already included in ATM10.
 
-The addon also works with Apothic Enchanting and Apotheosis, which are part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10). Our higher tiers go past a full armor bar: Overloaded Armor Bar (optional, part of ATM10) shows the extra armor points on the bar.
+The addon also works with Apothic Enchanting and Apotheosis, which are part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10). Our higher tiers go past a full armor bar: Overloaded Armor Bar (optional, part of ATM10) shows the extra armor points on the bar. Vanilla stops the armor attribute at 30 points, so Umbral, Argent and Prismatic armor only count in full with AttributeFix (part of ATM10, optional but recommended: without it every tier gives 30 armor at most).
 
 This release targets NeoForge, not Forge or Fabric.
 

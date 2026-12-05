@@ -51,3 +51,12 @@ type = "required"
 versionRange = "${curios_version_range}"
 ordering = "AFTER"
 side = "BOTH"
+
+# Opzionale: senza AttributeFix l'armatura vanilla si ferma a 30 punti, quindi i set oltre 30 (T7-T9) non valgono di più.
+# In ATM10 c'è già (versioni 21.1.x per Minecraft 1.21.1; Bookshelf, che gli serve, lo porta lui).
+[[dependencies.${mod_id}]]
+modId = "attributefix"
+type = "optional"
+versionRange = "${attributefix_version_range}"
+ordering = "NONE"
+side = "BOTH"

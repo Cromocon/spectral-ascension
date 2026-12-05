@@ -7,6 +7,8 @@ Ricerca di design, 2026-11-16. Obiettivo: dare al **set completo Alloy** un'immu
 1. L'immunità la dà l'**Ink** di Spectrum. Le proposte sono quindi tutte varianti basate sull'Ink. Le alternative senza Ink restano solo come nota (§6).
 2. I **punti armatura dell'addon arrivano al massimo a 50** (set Alloy). Il resto della protezione viene dall'Ink.
 
+> Nota 2026-12-04: i punti armatura di questo file (50 al massimo) sono quelli di allora. Oggi l'armatura è 36 / 46 / 58 / 72 (Dike del set invariato: 40 di base in tutti i tier, fino a 60 con l'Ink degli stivali T6).
+
 Legenda: **[V]** verificato su file o codice letto, **[D]** dedotto, da provare in gioco.
 Percorsi abbreviati:
 - `S/` = `scratchpad/src/spectrum-1.12.9/src/main/java/de/dafuqs/spectrum/`

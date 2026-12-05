@@ -245,5 +245,7 @@
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.text": "While I was working the green metal into the helmet, along with an [Ashen Circlet](entry://equipment/trinkets/ashen_circlet), my boots slipped into the [Fusion Shrine](entry://general/fusion_shrine) too. Nothing got destroyed. Strangely, the experiment went well: the helmet took everything in, even something that was not its own. But the boots have lost some of their magic. I only hope I will not have to start over.\\\n\\\n*My experience ;(*\\\n\\\nWith all four pieces on, fire and [#](bb00bb)Lava[#]() no longer hurt me, I never catch fire, and in [#](bb00bb)Lava[#]() I move and see better. It seems to stay with every armor I make from this one.",
   "item.spectral_ascension.armor.tooltip.fire_immune": "Full set (Umbral or better): immune to fire and lava",
   "item.spectral_ascension.armor.tooltip.flight": "Full Prismatic set: flight, uses %s White Ink per second",
-  "item.spectral_ascension.armor.tooltip.flight_free": "Full Prismatic set: flight, no Ink needed"
+  "item.spectral_ascension.armor.tooltip.flight_free": "Full Prismatic set: flight, no Ink needed",
+  "advancements.spectral_ascension.the_scenic_route.title": "The Scenic Route",
+  "advancements.spectral_ascension.the_scenic_route.description": "Make a Hoverblock from two blocks of gems instead of floatblocks."
 }
