@@ -1816,7 +1816,7 @@ def gen_overenchanting_unlock():
 # sotto il massimo vanilla 5, quindi non si alza) e Thorns (6 -> 5, tetto ATM10). Tutto il resto è copiato da Spectrum 1.13.0
 # (in 1.13 la ricetta di Sniping ha un livello in meno: massimo 4, come scrive Spectrum).
 # Le chiavi vanno in assets/spectrum/lang/en_us.json (stesso file di Spectrum, il nostro pack si carica dopo): nel
-# namespace della mod i namespace sono caricati in ordine alfabetico e «spectrum» vincerebbe. Spectrum non ha it_it.
+# namespace della mod i namespace sono caricati in ordine alfabetico e «spectrum» vincerebbe. Spectrum non ha it_it (il nostro it_it ha solo page2/3, vedi OVERCHANTING_IT).
 OVERCHANTING_PAGES = {
     "book.spectrum.guidebook.overchanting.page1.text": "- Clovers' Favor: 3 \u2192 6\n- Disarming: 2 \u2192 4\n- Exuberance: 5 \u2192 8\n- First Strike: 2 \u2192 5\n- Improved Critical: 2 \u2192 4\n- Inertia: 2 \u2192 5\n- Tight Grip: 2 \u2192 4\n- Trophy Hunter: 3 \u2192 5\n- Sniping: 2 \u2192 4",
     "book.spectrum.guidebook.overchanting.page2.text": "- Bane of Arthrop.: 5 \u2192 5\n- Blast Protection: 4 \u2192 8\n- Depth Strider: 3 \u2192 3\n- Efficiency: 5 \u2192 8\n- Feather Falling: 4 \u2192 6\n- Fire Aspect: 2 \u2192 4\n- Fire Protection: 4 \u2192 8\n- Fortune: 3 \u2192 5\n- Frost Walker: 2 \u2192 4\n- Impaling: 5 \u2192 8\n- Knockback: 2 \u2192 5\n- Looting: 3 \u2192 6\n- Loyalty: 3 \u2192 4",
@@ -1867,8 +1867,48 @@ def overchanting_pages():
     return pages
 
 
+# Pagine 2 e 3 in italiano (design/traduzioni/it_overenchanting.md, approvate il 2026-12-04): (nome italiano abbreviato,
+# nome inglese della riga di OVERCHANTING_PAGES), in ordine alfabetico italiano. I livelli «N → M» NON sono scritti qui:
+# si prendono dalla tabella inglese. La page1 (incantesimi di Spectrum) resta inglese: la lingua italiana ricade sull'inglese.
+OVERCHANTING_IT = {
+    "book.spectrum.guidebook.overchanting.page2.text": [
+        ("Affilatezza", "Sharpness"), ("Anatema", "Smite"), ("Aspetto di fuoco", "Fire Aspect"),
+        ("Atterr. morbido", "Feather Falling"), ("Carica rapida", "Quick Charge"), ("Contraccolpo", "Knockback"),
+        ("Efficienza", "Efficiency"), ("Esca", "Lure"), ("Flagello artrop.", "Bane of Arthrop."),
+        ("Fortuna", "Fortune"), ("Fortuna del mare", "Luck of the Sea"), ("Impalamento", "Impaling"),
+        ("Impatto", "Punch"), ("Indistruttib.", "Unbreaking")],
+    "book.spectrum.guidebook.overchanting.page3.text": [
+        ("Lama sferzante", "Sweeping Edge"), ("Lealtà", "Loyalty"), ("Passo anfibio", "Depth Strider"),
+        ("Passo gelato", "Frost Walker"), ("Perforazione", "Piercing"), ("Potenza", "Power"),
+        ("Protezione", "Protection"), ("Prot. proiettili", "Proj. Protection"), ("Prot. fuoco", "Fire Protection"),
+        ("Prot. esplosioni", "Blast Protection"), ("Respirazione", "Respiration"), ("Risacca", "Riptide"),
+        ("Saccheggio", "Looting"), ("Spine", "Thorns"), ("Velocità anime", "Soul Speed")],
+}
+
+
+def overchanting_pages_it():
+    """Pagine 2 e 3 italiane: stessi livelli della tabella inglese (OVERCHANTING_PAGES), nomi dalla traduzione. Si ferma se
+    un incantesimo inglese non ha la riga italiana (o viceversa), o se una riga (senza il «- ») supera i 23 caratteri (proxy del a-capo)."""
+    levels = {}
+    english = overchanting_pages()  # il testo inglese già finito: i livelli e l'eventuale « (n)» (massimo senza Apothic) passano uguali
+    for key in ("book.spectrum.guidebook.overchanting.page2.text", "book.spectrum.guidebook.overchanting.page3.text"):
+        for line in english[key].split("\n"):
+            m = re.fullmatch("- (.+): (\\d+ \u2192 \\d+(?: \\(\\d+\\))?)", line)
+            levels[m.group(1)] = m.group(2)
+    mapped = [en for rows in OVERCHANTING_IT.values() for _, en in rows]
+    assert sorted(mapped) == sorted(levels) and len(mapped) == 29, \
+        f"guidebook it: incantesimi senza riga italiana {sorted(set(levels) - set(mapped))}, in più {sorted(set(mapped) - set(levels))}"
+    pages = {}
+    for key, rows in OVERCHANTING_IT.items():
+        lines = [f"- {it}: {levels[en]}" for it, en in rows]
+        assert all(len(l) - 2 <= 23 for l in lines), f"guidebook it: riga oltre 23 caratteri in {key}"
+        pages[key] = "\n".join(lines)
+    return pages
+
+
 def gen_overchanting_guidebook():
     write_json("assets/spectrum/lang/en_us.json", overchanting_pages())
+    write_json("assets/spectrum/lang/it_it.json", overchanting_pages_it())
 
 
 # Minerali di Spectrum nella Mining Dimension di Allthemodium (ricerca/12 §3). Quote assolute: la dimensione e' a strati
@@ -2049,18 +2089,18 @@ def main():
             "larger_area.tooltip_9x9": "Aree 7x7 e 9x9",
             "7x7": "Seleziona la modalità di scavo 7x7",
             "9x9": "Seleziona la modalità di scavo 9x9",
-            "drops": "Drop",
+            "drops": "Bottino",
             "drops.tooltip_t7": "Foundry",
             "drops.tooltip_t8": "Foundry e Inventory Insertion",
             "enable_foundry": "Accendi Foundry",
             "disable_foundry": "Spegni Foundry",
-            "foundry.tooltip": "Fonde i drop, come una fornace",
+            "foundry.tooltip": "Fonde il bottino, come una fornace",
             "foundry.tooltip_paused": "In pausa finché è scelto Tocco di velluto",
             "foundry.tooltip_to_fortune": "È scelto Tocco di velluto: accendere Foundry passa a Fortuna",
             "silk_touch.tooltip_pauses_foundry": "Mette in pausa Foundry finché non torni a Fortuna o Resonance",
             "enable_insertion": "Accendi Inventory Insertion",
             "disable_insertion": "Spegni Inventory Insertion",
-            "insertion.tooltip": "I drop finiscono dritti nell'inventario",
+            "insertion.tooltip": "Il bottino finisce dritto nell'inventario",
             "back": "Indietro"})):
         for key, value in text.items():
             lang[code][f"gui.{MOD}.workstaff_menu.{key}"] = value
@@ -2101,7 +2141,7 @@ def main():
                                   "fractal": "Throws a Mirror Image and stays in your hand (White Ink)"}),
                        ("it_it", {"": "Modalità del bidente", "active": "%s (attiva)",
                                   "off": "Un bidente normale: nessuna abilità, niente Ink",
-                                  "ferocious": "Riptide anche fuori dall'acqua, ferendo chi tocchi (Ink bianco)",
+                                  "ferocious": "Risacca anche fuori dall'acqua, ferendo tutto ciò che tocchi (Ink bianco)",
                                   "fractal": "Lancia un'immagine speculare e resta in mano (Ink bianco)"})):
         for key, value in text.items():
             lang[code][f"gui.{MOD}.bident_menu" + (f".{key}" if key else "")] = value
