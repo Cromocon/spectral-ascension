@@ -206,15 +206,26 @@ public final class SACraftTests {
         return book;
     }
 
+    /** Libro incantato con Feather Falling al livello dato (l'ingrediente degli stivali T7 vuole esattamente V). */
+    static ItemStack featherFallingBook(GameTestHelper helper, int level) {
+        var reg = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var stored = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+        stored.set(reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING), level);
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+        return book;
+    }
+
     /**
-     * Ingredienti fusi dopo il T6 (2026-12-02), subito dopo la base: Ashen Circlet nell'elmo T7, libro di Inexorable nella
-     * corazza T8, Ring of Aerial Grace negli stivali T9. Controlla l'ingrediente e lo toglie, così il resto dei controlli
+     * Ingredienti fusi dopo il T6 (2026-12-02), subito dopo la base: Ashen Circlet nell'elmo T7, libro di Feather Falling V
+     * negli stivali T7, libro di Inexorable nella corazza T8, Ring of Aerial Grace negli stivali T9. Controlla l'ingrediente e lo toglie, così il resto dei controlli
      * resta quello di prima (base, metalli, polveri).
      */
     private static List<de.dafuqs.spectrum.api.recipe.IngredientStack> withoutExtra(GameTestHelper helper, String tierKind,
             List<de.dafuqs.spectrum.api.recipe.IngredientStack> ing, List<String> problems) {
         ItemStack want = switch (tierKind) {
             case "t7/helmet" -> new ItemStack(SpectrumItems.ASHEN_CIRCLET.get());
+            case "t7/boots" -> featherFallingBook(helper, 5);
             case "t8/chestplate" -> inexorableBook(helper);
             case "t9/boots" -> new ItemStack(SpectrumItems.RING_OF_AERIAL_GRACE.get());
             default -> ItemStack.EMPTY;
@@ -226,6 +237,11 @@ public final class SACraftTests {
         }
         if (want.is(Items.ENCHANTED_BOOK) && ing.get(1).test(new ItemStack(Items.ENCHANTED_BOOK)))
             problems.add(tierKind + ": la ricetta accetta un libro senza Inexorable");
+        // Stivali T7: esattamente V (min e max), né IV (sotto il vanilla, nessun overenchanting) né VI.
+        if (tierKind.equals("t7/boots")) {
+            for (int wrong : new int[]{1, 4, 6, 7})
+                if (ing.get(1).test(featherFallingBook(helper, wrong))) problems.add(tierKind + ": la ricetta accetta Feather Falling " + wrong);
+        }
         List<de.dafuqs.spectrum.api.recipe.IngredientStack> out = new ArrayList<>(ing);
         out.remove(1);
         // Elmo T7 (2026-12-04): anche 1 paio di stivali T6, restituito senza Fire Protection (umbral_helmet_returns_boots).
@@ -963,6 +979,74 @@ public final class SACraftTests {
         finish(helper, "elmo T7 restituisce gli stivali T6", problems, report);
     }
 
+    /**
+     * Stivali T7 col libro di Feather Falling V (2026-12-04, G1), dal vero path del craft ({@link #shrineTick}). Ricetta: stivali T6
+     * primi, libro stored_enchantments Feather Falling esattamente V, al massimo 7 ingredienti. (a) con il libro V escono gli
+     * stivali T7 con Feather Falling al livello preimpostato di SAEnchantLevels (non quello del libro, non sommato), il libro è
+     * consumato (niente stored_enchantments nel risultato, Shrine vuota). (b) libro IV, VI o senza incantesimi, o senza libro:
+     * la ricetta non parte, tutto resta nella Shrine.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void umbral_boots_need_feather_book(GameTestHelper helper) throws ReflectiveOperationException {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var level = helper.getLevel();
+        var reg = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var fire = reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION);
+        var feather = reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING);
+        @SuppressWarnings("unchecked")
+        var holder = (RecipeHolder<FusionShrineRecipe>) (RecipeHolder<?>) level.getServer().getRecipeManager()
+                .byKey(SpectralAscension.id("fusion_shrine/t7/umbral_boots")).orElseThrow();
+        FusionShrineRecipe recipe = holder.value();
+        Item t6Boots = SAItems.TRICHROMATIC_BOOTS.get();
+        var ingredients = recipe.getIngredientStacks();
+        if (ingredients.size() != 4 || ingredients.size() > 7) problems.add("ingredienti degli stivali T7: " + ingredients.size() + " invece di 4 (massimo 7)");
+        if (!ingredients.get(0).test(new ItemStack(t6Boots))) problems.add("il primo ingrediente non sono gli stivali T6 (copy_components copia da lì)");
+        if (!ingredients.get(1).test(featherFallingBook(helper, 5)) || ingredients.get(1).getCount() != 1) problems.add("il secondo ingrediente non è 1 libro di Feather Falling V");
+        if (ingredients.get(1).getItems().noneMatch(s -> s.is(Items.ENCHANTED_BOOK)
+                && s.getOrDefault(DataComponents.STORED_ENCHANTMENTS, net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).getLevel(feather) == 5))
+            problems.add("l'anteprima (EMI/JEI/guidebook) non mostra il libro con Feather Falling V");
+        int want = SAEnchantLevels.apothic() ? 10 : 6; // preimpostato degli stivali T7 (come in G1: stivali, Feather Falling dal T7)
+
+        ItemStack boots = new ItemStack(t6Boots);
+        boots.enchant(fire, 7);
+        List<ItemStack> inputs = helmetInputs(recipe, boots, boots);
+
+        // (a) libro V
+        List<ItemStack> left = new ArrayList<>();
+        List<ItemStack> drops = shrineTick(helper, holder, inputs, SAFunctionTests.slot(helper, 0), true, left);
+        if (drops.size() != 1 || !drops.get(0).is(SAItems.UMBRAL_BOOTS.get())) problems.add("(a) con il libro V è uscito " + drops);
+        else {
+            ItemStack out = drops.get(0);
+            int got = out.getEnchantments().getLevel(feather);
+            if (got != want) problems.add("(a) Feather Falling " + got + " invece del preimpostato " + want + " (il libro non va né copiato né sommato)");
+            if (out.getEnchantments().getLevel(fire) != 0) problems.add("(a) gli stivali T7 hanno ancora Fire Protection: " + enchList(out));
+            if (out.has(DataComponents.STORED_ENCHANTMENTS)) problems.add("(a) il libro è finito nel risultato: " + out.getComponentsPatch());
+            report.add("(a) stivali T7 " + enchList(out));
+        }
+        if (!left.isEmpty()) problems.add("(a) nella Shrine resta " + left + " (il libro va consumato)");
+
+        // (b) libro sbagliato o assente
+        int pos = 1;
+        Map<String, ItemStack> wrong = new java.util.LinkedHashMap<>();
+        wrong.put("Feather Falling IV", featherFallingBook(helper, 4));
+        wrong.put("Feather Falling VI", featherFallingBook(helper, 6));
+        wrong.put("libro senza incantesimi", new ItemStack(Items.ENCHANTED_BOOK));
+        for (var e : wrong.entrySet()) {
+            List<ItemStack> bad = new ArrayList<>(inputs);
+            bad.set(1, e.getValue());
+            left = new ArrayList<>();
+            drops = shrineTick(helper, holder, bad, SAFunctionTests.slot(helper, pos++), true, left);
+            if (!drops.isEmpty()) problems.add("(b) con " + e.getKey() + " è uscito " + drops);
+            if (left.size() != bad.size()) problems.add("(b) con " + e.getKey() + " nella Shrine resta " + left);
+        }
+        List<ItemStack> none = new ArrayList<>(inputs);
+        none.remove(1);
+        left = new ArrayList<>();
+        drops = shrineTick(helper, holder, none, SAFunctionTests.slot(helper, pos), true, left);
+        if (!drops.isEmpty()) problems.add("(b) senza libro è uscito " + drops);
+        if (left.size() != none.size()) problems.add("(b) senza libro nella Shrine resta " + left);
+        finish(helper, "stivali T7: libro di Feather Falling V", problems, report);
+    }
 
     /** Ingredienti per {@link #shrineTick}: il primo è {@code base}, gli stivali T6 sono {@code boots}, il resto come fusionCraft. */
     private static List<ItemStack> helmetInputs(FusionShrineRecipe recipe, ItemStack base, ItemStack boots) {

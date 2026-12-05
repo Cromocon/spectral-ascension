@@ -551,7 +551,16 @@ INEXORABLE_BOOK = {"item": "minecraft:enchanted_book",
 # Elmo T7: anche gli stivali T6 (decisione utente 2026-12-04): la loro Fire Protection sparisce (l'Ashen Circlet nell'elmo la rende ridondante) e
 # FusionShrineRecipeMixin li restituisce senza; copy_components copia solo dal primo ingrediente (l'elmo T6).
 T6_BOOTS = f"{MOD}:trichromatic_boots"
-T7_EXTRAS = {"helmet": (["spectrum:ashen_circlet", T6_BOOTS], [])}
+# Stivali T7 (decisione utente 2026-12-04): anche un libro di Feather Falling V, esattamente V (min e max): un livello sopra il
+# massimo vanilla (IV), quindi solo con l'overenchanting dell'Enchanter (ricetta spectrum:enchantment_upgrade, tetto VI). Il libro
+# è consumato; Feather Falling lo danno già i preimpostati (SAEnchantLevels). Lucchetti: l'overenchanting (da noi: Enchanter
+# costruito + un oggetto sopra il vanilla, vedi gen_overenchanting_unlock) e la ricetta di upgrade di Feather Falling.
+FEATHER_FALLING_BOOK = {"item": "minecraft:enchanted_book",
+                        "predicates": {"minecraft:stored_enchantments": [{"enchantments": "minecraft:feather_falling", "levels": {"min": 5, "max": 5}}]},
+                        "preview_components": {"minecraft:stored_enchantments": {"levels": {"minecraft:feather_falling": 5}}}}
+T7_EXTRAS = {"helmet": (["spectrum:ashen_circlet", T6_BOOTS], []),
+             "boots": ([FEATHER_FALLING_BOOK], [("unlocked_unlock_overenchanting_with_enchanter", "spectrum:milestones/unlock_overenchanting_with_enchanter"),
+                                                ("unlocked_vanilla_quitoxic", "spectrum:unlocks/enchantments/vanilla_quitoxic")])}
 T8_EXTRAS = {"chestplate": ([INEXORABLE_BOOK], [("unlocked_inexorable", "spectrum:unlocks/enchantments/inexorable")])}
 # T9: negli stivali, gli unici pezzi con uno slot libero (elmo e stivali hanno 6 ingredienti, corazza e gambali 7).
 T9_EXTRAS = {"boots": (["spectrum:ring_of_aerial_grace"], [])}

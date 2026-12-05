@@ -160,7 +160,9 @@ public final class SAGameTests {
             Map.entry("umbral_helmet", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_helmet")),
             Map.entry("umbral_chestplate", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_chestplate")),
             Map.entry("umbral_leggings", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_leggings")),
-            Map.entry("umbral_boots", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_boots")),
+            // + il libro di Feather Falling V: overenchanting (milestone) e ricetta di upgrade dell'Enchanter
+            Map.entry("umbral_boots", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_boots",
+                    "spectrum:milestones/unlock_overenchanting_with_enchanter", "spectrum:unlocks/enchantments/vanilla_quitoxic")),
             Map.entry("argent_helmet", List.of("spectral_ascension:unlocks/equipment/t7/umbral_helmet")),
             Map.entry("argent_chestplate", List.of("spectral_ascension:unlocks/equipment/t7/umbral_chestplate")),
             Map.entry("argent_leggings", List.of("spectral_ascension:unlocks/equipment/t7/umbral_leggings")),
