@@ -1081,6 +1081,7 @@ def gen_fusion_recipe(obj):
 # Lucchetto: il T8 (argent), NON prismatic, che richiede già una lega (stallo).
 # Condizione: solo con Allthemodium. Se un'altra mod sa già fare la lega (ATM10 con KubeJS, Tinkers), la nostra ricetta di
 # quella lega la toglie il codice dopo il caricamento (AlloyRecipeGate + RecipeManagerMixin): un pack non basta come segnale.
+SCENIC_ROUTE_ADV = "hidden/the_scenic_route"  # dato dal codice (FloatBlockEntityMixin)
 ALLOY_ACTIVE_ADV = "hidden/alloy_recipes_active"  # dato dal codice se resta attiva almeno una nostra ricetta
 ALLOY_GATE = "t8"
 ALLOY_TIME, ALLOY_XP = 1200, 32.0
@@ -1176,6 +1177,23 @@ def gen_compact_blocks(lang):
 
 def alloy_recipe_path(alloy):
     return f"fusion_shrine/alloys/{alloy['id']}_ingot"
+
+
+def gen_scenic_route(lang):
+    """Advancement nascosto spectral_ascension:hidden/the_scenic_route, «The Scenic Route» (issue #12): lo dà FloatBlockEntityMixin ai giocatori vicini a un Hoverblock
+    nato dai nostri blocchi di gemme. Sta sotto hidden/ (il sanity di Spectrum non vuole il suo gotten_previous) e il
+    genitore serve solo a metterlo nella scheda di Spectrum: l'Hoverblock nasce prima che lo si raccolga."""
+    write_json(f"data/{MOD}/advancement/{SCENIC_ROUTE_ADV}.json", {
+        "parent": "spectrum:lategame/collect_hover_block",
+        "display": {"icon": {"id": f"{MOD}:stratine_gem_block"}, "hidden": True,
+                    "title": {"translate": f"advancements.{MOD}.the_scenic_route.title"},
+                    "description": {"translate": f"advancements.{MOD}.the_scenic_route.description"}},
+        "criteria": {"collided": {"trigger": "minecraft:impossible"}}, "requirements": [["collided"]]})
+    for code, title, description in (
+            ("en_us", "The Scenic Route", "Make a Hoverblock from two blocks of gems instead of floatblocks."),
+            ("it_it", "La strada panoramica", "Crea un Hoverblock con due blocchi di gemme invece che con i floatblock.")):
+        lang[code][f"advancements.{MOD}.the_scenic_route.title"] = title
+        lang[code][f"advancements.{MOD}.the_scenic_route.description"] = description
 
 
 def gen_alloys(lang):
@@ -1876,6 +1894,7 @@ def main():
     gen_about_entry(lang)
     gen_bedrock_mace(lang)
     gen_alloys(lang)
+    gen_scenic_route(lang)
     gen_compact_blocks(lang)
     for obj in OBJECTS:
         gen_object(obj, lang)

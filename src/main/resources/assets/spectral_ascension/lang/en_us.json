@@ -244,5 +244,7 @@
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.title": "The Full Set",
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.text": "The **Azure Dike** of the trinkets I fused into the first armor is still with me.\\\n\\\nThe Ashen Circlet in the helmet has woken up too: wearing all four pieces, fire and lava no longer hurt me, I never catch fire, and in lava I move and see better. It seems to stay with every armor I make from this one.",
   "item.spectral_ascension.armor.tooltip.fire_immune": "Full set (Umbral or better): immune to fire and lava",
-  "item.spectral_ascension.armor.tooltip.flight": "Full Prismatic set: flight, uses %s White Ink per second"
+  "item.spectral_ascension.armor.tooltip.flight": "Full Prismatic set: flight, uses %s White Ink per second",
+  "advancements.spectral_ascension.the_scenic_route.title": "The Scenic Route",
+  "advancements.spectral_ascension.the_scenic_route.description": "Make a Hoverblock from two blocks of gems instead of floatblocks."
 }
