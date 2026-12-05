@@ -27,14 +27,7 @@
   ],
   "result": {
     "id": "spectral_ascension:argent_ultra_greatsword",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:sweeping_edge": 8
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t8/argent_ultra_greatsword"
 }

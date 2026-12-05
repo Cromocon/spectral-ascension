@@ -27,16 +27,7 @@
   ],
   "result": {
     "id": "spectral_ascension:argent_crossbow",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:piercing": 8,
-          "minecraft:quick_charge": 4,
-          "spectrum:sniping": 1
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t8/argent_crossbow"
 }

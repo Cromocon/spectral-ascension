@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -23,6 +25,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import static cromocon.spectralascension.gametest.SATestUtil.finish;
+import static cromocon.spectralascension.gametest.SATestUtil.mockPlayer;
 
 /**
  * I blocchi di gemme di Stratine e Paltaeria si comportano come i floatblock di Spectrum (FloatBlock +
@@ -189,5 +192,61 @@ public final class SAFloatBlockTests {
         if (x.isPaltaeriaStratineCollision(y)) problems.add("Paltaeria + Paltaeria non deve scontrarsi");
         if (x.isPaltaeriaStratineCollision(new FloatBlockEntity(helper.getLevel(), 0, 0, 0, Blocks.SAND.defaultBlockState()))) problems.add("Paltaeria + sabbia non deve scontrarsi");
         finish(helper, "floatblock, hoverblock", problems, report);
+    }
+
+    /**
+     * Fa scontrare i due blocchi e dice se "The Scenic Route" è andato a un giocatore vicino e a uno lontano (oltre 16
+     * blocchi, ma nella stessa colonna di chunk: i giocatori finti non sono nella lista dei giocatori, ce li mettiamo).
+     */
+    private static boolean[] scenicRoute(GameTestHelper helper, Block s, Block p) {
+        var level = helper.getLevel();
+        var advancement = level.getServer().getAdvancements().get(SpectralAscension.id("hidden/the_scenic_route"));
+        helper.assertTrue(advancement != null, "advancement mancante: hidden/the_scenic_route");
+        BlockPos at = helper.absolutePos(new BlockPos(3, 4, 3));
+        ServerPlayer near = mockPlayer(helper), far = mockPlayer(helper);
+        near.moveTo(at.getX() + 2.5, at.getY(), at.getZ() + .5);
+        far.moveTo(at.getX() + .5, at.getY() + 20, at.getZ() + .5);
+        level.addNewPlayer(near);
+        level.addNewPlayer(far);
+        var a = new FloatBlockEntity(level, at.getX() + .5, at.getY(), at.getZ() + .5, s.defaultBlockState());
+        var b = new FloatBlockEntity(level, at.getX() + .5, at.getY(), at.getZ() + .5, p.defaultBlockState());
+        level.addFreshEntity(a);
+        level.addFreshEntity(b);
+        try {
+            a.moveEntities();
+            return new boolean[]{near.getAdvancements().getOrStartProgress(advancement).isDone(),
+                    far.getAdvancements().getOrStartProgress(advancement).isDone()};
+        } finally {
+            a.discard();
+            b.discard();
+            level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(3)).forEach(ItemEntity::discard);
+            level.removePlayerImmediately(near, Entity.RemovalReason.DISCARDED);
+            level.removePlayerImmediately(far, Entity.RemovalReason.DISCARDED);
+        }
+    }
+
+    /** The Scenic Route: con almeno un nostro blocco di gemme lo ha il giocatore vicino (entro 16 blocchi), non quello lontano. */
+    @GameTest(template = EMPTY)
+    public static void gem_blocks_scenic_route_awarded(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        Block[][] pairs = {{SABlocks.STRATINE_GEM_BLOCK.get(), SABlocks.PALTAERIA_GEM_BLOCK.get()},
+                {SABlocks.STRATINE_GEM_BLOCK.get(), SpectrumBlocks.PALTAERIA_FLOATBLOCK.get()},
+                {SpectrumBlocks.STRATINE_FLOATBLOCK.get(), SABlocks.PALTAERIA_GEM_BLOCK.get()}};
+        for (Block[] pair : pairs) {
+            boolean[] got = scenicRoute(helper, pair[0], pair[1]);
+            report.add(pair[0] + " + " + pair[1] + ": vicino " + got[0] + ", lontano " + got[1]);
+            if (!got[0]) problems.add(pair[0] + " + " + pair[1] + ": advancement non dato al giocatore vicino");
+            if (got[1]) problems.add(pair[0] + " + " + pair[1] + ": advancement dato al giocatore lontano");
+        }
+        finish(helper, "floatblock, scenic route", problems, report);
+    }
+
+    /** Due floatblock di Spectrum fanno l'Hoverblock come sempre, ma non danno "The Scenic Route". */
+    @GameTest(template = EMPTY)
+    public static void spectrum_floatblocks_no_scenic_route(GameTestHelper helper) {
+        boolean[] got = scenicRoute(helper, SpectrumBlocks.STRATINE_FLOATBLOCK.get(), SpectrumBlocks.PALTAERIA_FLOATBLOCK.get());
+        List<String> problems = new ArrayList<>();
+        if (got[0]) problems.add("advancement dato con due floatblock di Spectrum");
+        finish(helper, "floatblock, niente scenic route", problems, List.of("vicino " + got[0]));
     }
 }

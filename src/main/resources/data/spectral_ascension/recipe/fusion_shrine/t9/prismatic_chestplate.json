@@ -39,14 +39,7 @@
   ],
   "result": {
     "id": "spectral_ascension:prismatic_chestplate",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:protection": 10
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t9/prismatic_chestplate"
 }

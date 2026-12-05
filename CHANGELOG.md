@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Changes
+- **Prismatic flight:** flying costs more at the start and never becomes free: 456 White Ink per second with empty boots (a full Pigment Palette lasts about 15 minutes), then 380, 300, 230, 160 and 100 for levels 1 to 5, and 50 with full boots (about 2 hours and 15 minutes). Spectrum 1.13's Vantaclast makes filling the boots easy, so flying keeps asking for Ink.
+- **The Scenic Route:** a hidden advancement for making a Hoverblock from our gem blocks instead of floatblocks.
 - **Weapon damage:** Umbral, Argent and Prismatic weapons hit much harder (the tier bonus goes from 19/25/32 to 35/51/67), and the swords attack at speed 2.0 instead of 1.6. Sword damage is now 19 / 40 / 56 / 72; axes, ultra greatswords, workstaffs, shovels, hoes and maces gain the same bonus. Bident, bows and crossbows are unchanged.
 - **Armor:** total armor is now 36 / 46 / 58 / 72 (Trichromatic / Umbral / Argent / Prismatic; the Argent pieces are 10 / 22 / 16 / 10 and the Prismatic ones 12 / 28 / 20 / 12). Armor points above 30 only count with a mod that raises vanilla's limit (ATM10 has one, AttributeFix). The Azure Dike of the set is unchanged.
 - **Prismatic recipes:** the seven simple Prismatic tools (axe, shovel, hoe, sword, bow, fishing rod, shears) no longer need a Colorful Shooting Star: they use Pure Diamond instead (4 for the axe, sword and bow, 3 for the shovel, hoe and fishing rod, 2 for the shears). The other nine pieces need one star each, 9 for the whole set instead of 22.

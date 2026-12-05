@@ -47,19 +47,29 @@ Wearing a full set of four pieces, from any mix of tiers, grants the Azure Dike 
 The higher tiers fuse more of Spectrum's trinkets into the armor:
 - **Umbral and up:** the Ashen Circlet in the Umbral helmet makes a full set (Umbral, Argent or Prismatic pieces, in any mix) immune to fire and lava, with faster movement and clearer sight in lava.
 - **Argent and up:** the Argent chestplate is made with a book of Inexorable and keeps Inexorable I.
-- **Prismatic:** the Ring of Aerial Grace in the Prismatic boots lets a full Prismatic set fly like in creative mode, using White Ink from the boots' own reserve, filled in Spectrum's Color Picker: the more Ink the boots hold, the cheaper the flight, and full boots fly for free. When the Ink runs out, you float down slowly.
+- **Prismatic:** the Ring of Aerial Grace in the Prismatic boots lets a full Prismatic set fly like in creative mode, using the White Ink you carry (an Ink container in your hands, trinket slots or inventory). The boots keep their own White Ink, filled in Spectrum's Color Picker: the more they hold, the cheaper the flight, but it never becomes free. When the Ink runs out, you float down slowly.
 
 With Apotheosis installed, every item of the four tiers has gem sockets: 1 on Trichromatic and Umbral, 2 on Argent and Prismatic. Gems and extra sockets carry over when you upgrade to the next tier.
 
-## Enchantments and the ATM10 caps
+## Enchantments and caps
 
-Spectral Ascension aligns Spectrum's enchanting with the enchantment caps of ATM10:
+Each piece of Spectral Ascension gear has a main enchantment (the Workstaff has two: Fortune and Efficiency) that grows with every tier. How far it goes depends on whether Apothic Enchanting is installed.
 
-- the Enchanter never copies a vanilla enchantment above the ATM10 cap, from any book or item;
+**With Apothic Enchanting (as in ATM10)**
+- the caps are ATM10's enchantment maxima;
+- the main enchantment is the cap − 2 on Trichromatic gear, the cap − 1 on Umbral, the cap on Argent and the cap + 2 on Prismatic.
+
+**Without Apothic Enchanting**
+- the main enchantment starts from the Spectrum piece you upgrade (Bedrock or Glass Crest gear): Trichromatic gets that piece's level + 1 (the vanilla maximum + 1 if the piece does not have it), Umbral one more, Argent one more and Prismatic two more. For example, the Bedrock Hoe has Fortune IV, so the hoe goes Fortune V, VI, VII, IX;
+- the cap of each of these enchantments is its Argent level; other enchantments follow Spectrum's rules.
+
+**In both cases**
+- the Enchanter never copies an enchantment above its cap, from any book or item;
+- Spectrum's enchantment upgrade recipes stop at the cap;
+- only Prismatic gear goes past the cap: books extracted from our gear come out at the cap;
 - overenchanting at the Enchanter unlocks with an advancement, earned with both an enchanted book or item above the vanilla maximum and a built Enchanter, in either order (Spectral Ascension's own gear does not count);
 - upgrading from one tier to the next keeps your enchantments, and when both pieces share one the higher level wins;
-- neither the vanilla anvil nor Spectrum's Bedrock Anvil lowers the enchantments already on our gear;
-- books extracted from our gear with Apothic Enchanting's tools come out within the ATM10 caps.
+- neither the vanilla anvil nor Spectrum's Bedrock Anvil lowers the enchantments already on our gear.
 
 ## World changes
 
@@ -127,7 +137,7 @@ Spectral Ascension is an unofficial addon. It is not affiliated with or endorsed
 Known limitations:
 
 - Balance is still being tuned, and some values may change between versions.
-- The ATM10 enchantment caps are a fixed table matching ATM10's defaults; they do not follow changes to Apothic Enchanting's configuration.
+- With Apothic Enchanting installed, the ATM10 enchantment caps are a fixed table matching ATM10's defaults; they do not follow changes to Apothic Enchanting's configuration.
 - On a dedicated server, the tooltips of the ultra greatsword and crossbow can fail if another mod asks for them on the server side. The error comes from inside Spectrum and affects Spectrum's own glass crest items too.
 
 ## FAQ

@@ -519,7 +519,12 @@ public final class SAWorkstaffMenuTests {
         var access = helper.getLevel().registryAccess();
         var recipe = (FusionShrineRecipe) helper.getLevel().getServer().getRecipeManager()
                 .byKey(SpectralAscension.id(path)).orElseThrow().value();
-        return recipe.getResultItem(access);
+        // Il result della ricetta non scrive gli incantesimi (dipendono da Apothic): li mette GatedSpectrumRecipeMixin dai
+        // preimpostati. Qui lo stesso passo, per avere lo stack come esce dal craft.
+        ItemStack out = recipe.getResultItem(access).copy();
+        if (out.getItem() instanceof de.dafuqs.spectrum.api.item.Preenchanted p)
+            out.set(DataComponents.ENCHANTMENTS, de.dafuqs.spectrum.api.item.Preenchanted.buildDefaultEnchantments(access, p));
+        return out;
     }
 
     /**

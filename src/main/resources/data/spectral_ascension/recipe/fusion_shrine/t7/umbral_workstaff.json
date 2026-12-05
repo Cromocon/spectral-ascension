@@ -27,16 +27,7 @@
   ],
   "result": {
     "id": "spectral_ascension:umbral_workstaff",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:fortune": 7,
-          "minecraft:efficiency": 8,
-          "spectrum:foundry": 1
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t7/umbral_workstaff"
 }
