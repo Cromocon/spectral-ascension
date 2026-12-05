@@ -228,6 +228,12 @@ public final class SACraftTests {
             problems.add(tierKind + ": la ricetta accetta un libro senza Inexorable");
         List<de.dafuqs.spectrum.api.recipe.IngredientStack> out = new ArrayList<>(ing);
         out.remove(1);
+        // Elmo T7 (2026-12-04): anche 1 paio di stivali T6, restituito senza Fire Protection (umbral_helmet_returns_boots).
+        if (tierKind.equals("t7/helmet")) {
+            if (out.size() < 2 || !out.get(1).test(new ItemStack(SAItems.TRICHROMATIC_BOOTS.get())) || out.get(1).getCount() != 1)
+                problems.add(tierKind + ": il terzo ingrediente non è 1 paio di stivali T6");
+            else out.remove(1);
+        }
         return out;
     }
 
@@ -834,6 +840,146 @@ public final class SACraftTests {
             }
         }
         finish(helper, "G1: Fire Protection solo sugli stivali T6", problems, report);
+    }
+
+    /**
+     * Elmo T7 con gli stivali T6 (2026-12-04), dal vero path del craft ({@link #shrineTick}). (a) elmo T6 + stivali T6 con
+     * Fire Protection, Feather Falling, Ink, dike_bonus, nome e custom_data (al posto di gemme/slot): l'elmo T7 non prende
+     * niente dagli stivali, esce UN paio di stivali uguale ma senza Fire Protection, la Shrine resta vuota. (b) senza
+     * stivali la ricetta non parte. (c) craft non finito: niente di extra. (d) stivali T6 -> T7 (stivali primi): nessuno
+     * stivale restituito. (e) stivali con sola Fire Protection: tornano uguali a quelli di /give.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void umbral_helmet_returns_boots(GameTestHelper helper) throws ReflectiveOperationException {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        var level = helper.getLevel();
+        var reg = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var fire = reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION);
+        var feather = reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FEATHER_FALLING);
+        var respiration = reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.RESPIRATION);
+        var projectile = reg.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROJECTILE_PROTECTION);
+        var manager = level.getServer().getRecipeManager();
+        @SuppressWarnings("unchecked")
+        var helmetHolder = (RecipeHolder<FusionShrineRecipe>) (RecipeHolder<?>) manager.byKey(SpectralAscension.id("fusion_shrine/t7/umbral_helmet")).orElseThrow();
+        @SuppressWarnings("unchecked")
+        var bootsHolder = (RecipeHolder<FusionShrineRecipe>) (RecipeHolder<?>) manager.byKey(SpectralAscension.id("fusion_shrine/t7/umbral_boots")).orElseThrow();
+        FusionShrineRecipe recipe = helmetHolder.value();
+        Item t6Boots = SAItems.TRICHROMATIC_BOOTS.get();
+        var ingredients = recipe.getIngredientStacks();
+        if (ingredients.size() > 7 || !ingredients.get(0).test(new ItemStack(SAItems.TRICHROMATIC_HELMET.get()))
+                || ingredients.stream().filter(i -> i.test(new ItemStack(t6Boots))).count() != 1)
+            problems.add("ingredienti dell'elmo T7: " + ingredients.size() + ", primo o stivali sbagliati");
+        if (recipe.getAdditionalResults().stream().noneMatch(s -> s.is(t6Boots))) problems.add("EMI: stivali non fra gli additional_recipe_viewer_results");
+
+        ItemStack helmet = new ItemStack(SAItems.TRICHROMATIC_HELMET.get());
+        helmet.enchant(respiration, 2);
+        ItemStack boots = new ItemStack(t6Boots);
+        boots.enchant(fire, 7);
+        boots.enchant(feather, 3);
+        ((cromocon.spectralascension.item.SAInkBootsItem) t6Boots).setEnergyStorage(boots, new de.dafuqs.spectrum.api.ink.storage.FixedSingleInkStorage(
+                de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK, de.dafuqs.spectrum.api.ink.color.InkColors.BLUE, 800));
+        boots.set(cromocon.spectralascension.registry.SAComponents.DIKE_BONUS.get(), 3);
+        boots.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Stivali di prova"));
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("sa_test", 1);
+        boots.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+        ItemStack expected = boots.copy();
+        net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(expected, e -> e.removeIf(h -> h.is(net.minecraft.world.item.enchantment.Enchantments.FIRE_PROTECTION)));
+
+        // (a)
+        List<ItemStack> left = new ArrayList<>();
+        List<ItemStack> drops = shrineTick(helper, helmetHolder, helmetInputs(recipe, helmet, boots), SAFunctionTests.slot(helper, 0), true, left);
+        List<ItemStack> outHelmets = drops.stream().filter(s -> s.is(SAItems.UMBRAL_HELMET.get())).toList();
+        List<ItemStack> outBoots = drops.stream().filter(s -> s.is(t6Boots)).toList();
+        if (outHelmets.size() != 1 || outHelmets.get(0).getCount() != 1 || outBoots.size() != 1 || outBoots.get(0).getCount() != 1 || drops.size() != 2)
+            problems.add("(a) uscito " + drops + " invece di 1 elmo T7 e 1 paio di stivali T6");
+        if (!left.isEmpty()) problems.add("(a) nella Shrine resta " + left);
+        if (outHelmets.size() == 1) {
+            ItemStack h = outHelmets.get(0);
+            var e = h.getEnchantments();
+            if (e.getLevel(fire) != 0 || e.getLevel(feather) != 0) problems.add("(a) l'elmo T7 ha incantesimi degli stivali: " + enchList(h));
+            if (e.getLevel(respiration) != 2 || e.getLevel(projectile) == 0) problems.add("(a) l'elmo T7 non ha i suoi incantesimi: " + enchList(h));
+            if (h.has(DataComponents.CUSTOM_NAME) || h.has(DataComponents.CUSTOM_DATA) || h.has(de.dafuqs.spectrum.registries.SpectrumDataComponentTypes.INK_STORAGE)
+                    || h.has(cromocon.spectralascension.registry.SAComponents.DIKE_BONUS.get()))
+                problems.add("(a) l'elmo T7 ha componenti degli stivali: " + h.getComponentsPatch());
+            report.add("(a) elmo T7 " + enchList(h));
+        }
+        if (outBoots.size() == 1) {
+            ItemStack b = outBoots.get(0);
+            if (!ItemStack.isSameItemSameComponents(b, expected)) problems.add("(a) stivali restituiti " + b.getComponentsPatch() + " invece di " + expected.getComponentsPatch());
+            long ink = ((cromocon.spectralascension.item.SAInkBootsItem) t6Boots).ink(b);
+            if (b.getEnchantments().getLevel(fire) != 0 || b.getEnchantments().getLevel(feather) != 3 || ink != 800)
+                problems.add("(a) stivali restituiti: " + enchList(b) + ", " + ink + " Ink");
+            report.add("(a) stivali restituiti " + enchList(b) + ", " + ink + " Ink, nome " + b.getHoverName().getString());
+        }
+
+        // (b) senza stivali: la ricetta non parte, tutto resta nella Shrine
+        List<ItemStack> inputs = helmetInputs(recipe, helmet, boots);
+        inputs.removeIf(s -> s.is(t6Boots));
+        left = new ArrayList<>();
+        drops = shrineTick(helper, helmetHolder, inputs, SAFunctionTests.slot(helper, 1), true, left);
+        if (!drops.isEmpty()) problems.add("(b) senza stivali è uscito " + drops);
+        if (left.size() != inputs.size()) problems.add("(b) senza stivali nella Shrine resta " + left + " invece di " + inputs);
+
+        // (c) craft non finito: niente di extra, gli stivali restano com'erano
+        left = new ArrayList<>();
+        drops = shrineTick(helper, helmetHolder, helmetInputs(recipe, helmet, boots), SAFunctionTests.slot(helper, 2), false, left);
+        if (!drops.isEmpty()) problems.add("(c) craft non finito: è uscito " + drops);
+        if (left.stream().noneMatch(s -> ItemStack.isSameItemSameComponents(s, boots))) problems.add("(c) craft non finito: stivali cambiati o spariti " + left);
+
+        // (d) stivali T6 -> T7: gli stivali sono la base, non tornano
+        drops = shrineTick(helper, bootsHolder, helmetInputs(bootsHolder.value(), boots, boots), SAFunctionTests.slot(helper, 3), true, new ArrayList<>());
+        if (drops.size() != 1 || !drops.get(0).is(SAItems.UMBRAL_BOOTS.get())) problems.add("(d) stivali T6 -> T7: uscito " + drops);
+
+        // (e) sola Fire Protection: niente componente incantesimi rimasto
+        ItemStack onlyFire = new ItemStack(t6Boots);
+        onlyFire.enchant(fire, 7);
+        drops = shrineTick(helper, helmetHolder, helmetInputs(recipe, helmet, onlyFire), SAFunctionTests.slot(helper, 4), true, new ArrayList<>());
+        ItemStack back = drops.stream().filter(s -> s.is(t6Boots)).findFirst().orElse(ItemStack.EMPTY);
+        if (!ItemStack.isSameItemSameComponents(back, new ItemStack(t6Boots))) problems.add("(e) stivali con sola Fire Protection tornati come " + back.getComponentsPatch());
+        finish(helper, "elmo T7 restituisce gli stivali T6", problems, report);
+    }
+
+
+    /** Ingredienti per {@link #shrineTick}: il primo è {@code base}, gli stivali T6 sono {@code boots}, il resto come fusionCraft. */
+    private static List<ItemStack> helmetInputs(FusionShrineRecipe recipe, ItemStack base, ItemStack boots) {
+        List<ItemStack> out = new ArrayList<>();
+        var ingredients = recipe.getIngredientStacks();
+        for (int i = 0; i < ingredients.size(); i++) {
+            ItemStack first = ingredients.get(i).getItems().findFirst().orElse(ItemStack.EMPTY);
+            out.add(i == 0 ? base.copy() : first.is(boots.getItem()) ? boots.copy() : first.copyWithCount(ingredients.get(i).getCount()));
+        }
+        return out;
+    }
+
+    /**
+     * Craft dal vero path di Spectrum: FusionShrineBlockEntity.serverTick (che ricalcola la ricetta dagli slot) all'ultimo
+     * tick del tempo di craft ({@code finish}) o a metà. I campi privati del tempo si impostano per riflessione: senza
+     * struttura e proprietario il controllo dell'avvio fallirebbe. Torna gli oggetti usciti; in {@code left} il resto.
+     */
+    private static List<ItemStack> shrineTick(GameTestHelper helper, RecipeHolder<FusionShrineRecipe> holder, List<ItemStack> items, BlockPos pos,
+                                              boolean finish, List<ItemStack> left) throws ReflectiveOperationException {
+        var level = helper.getLevel();
+        level.setBlockAndUpdate(pos, SpectrumBlocks.FUSION_SHRINE_BASALT.get().defaultBlockState());
+        var shrine = (FusionShrineBlockEntity) level.getBlockEntity(pos);
+        var fluid = holder.value().getFluid().getStacks()[0].getFluid();
+        shrine.getFluidTank().fill(new FluidStack(fluid, shrine.getFluidTank().getCapacity()), IFluidHandler.FluidAction.EXECUTE);
+        for (int i = 0; i < items.size(); i++) shrine.setItem(i, items.get(i).copy());
+        shrine.inventoryChanged();
+        int total = holder.value().getCraftingTime();
+        Object[][] fields = {{"currentRecipe", holder}, {"craftingTimeTotal", total}, {"craftingTime", finish ? total - 1 : 1}};
+        for (Object[] f : fields) {
+            var field = FusionShrineBlockEntity.class.getDeclaredField((String) f[0]);
+            field.setAccessible(true);
+            field.set(shrine, f[1]);
+        }
+        FusionShrineBlockEntity.serverTick(level, pos, level.getBlockState(pos), shrine);
+        List<ItemStack> drops = new ArrayList<>(level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(4)).stream().map(e -> e.getItem().copy()).toList());
+        for (int i = 0; i < shrine.getContainerSize(); i++) if (!shrine.getItem(i).isEmpty()) left.add(shrine.getItem(i).copy());
+        level.getEntitiesOfClass(Entity.class, new AABB(pos).inflate(4), e -> e instanceof ItemEntity || e instanceof ExperienceOrb).forEach(Entity::discard);
+        for (int i = 0; i < shrine.getContainerSize(); i++) shrine.setItem(i, ItemStack.EMPTY);
+        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        return drops;
     }
 
     /** La base di una ricetta: l'oggetto craftato prima o, al T6, quello di Spectrum con un incantesimo extra. */

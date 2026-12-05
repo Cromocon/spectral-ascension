@@ -17,6 +17,7 @@
   "ingredients": [
     "spectral_ascension:trichromatic_helmet",
     "spectrum:ashen_circlet",
+    "spectral_ascension:trichromatic_boots",
     {
       "tag": "c:ingots/vibranium",
       "count": 5
@@ -30,5 +31,11 @@
     "id": "spectral_ascension:umbral_helmet",
     "count": 1
   },
+  "additional_recipe_viewer_results": [
+    {
+      "id": "spectral_ascension:trichromatic_boots",
+      "count": 1
+    }
+  ],
   "required_advancement": "spectral_ascension:unlocks/equipment/t7/umbral_helmet"
 }

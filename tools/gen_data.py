@@ -501,7 +501,10 @@ T7_GUIDE = {
 INEXORABLE_BOOK = {"item": "minecraft:enchanted_book",
                    "predicates": {"minecraft:stored_enchantments": [{"enchantments": "spectrum:inexorable", "levels": {"min": 1}}]},
                    "preview_components": {"minecraft:stored_enchantments": {"levels": {"spectrum:inexorable": 1}}}}
-T7_EXTRAS = {"helmet": (["spectrum:ashen_circlet"], [])}
+# Elmo T7: anche gli stivali T6 (decisione utente 2026-12-04): la loro Fire Protection sparisce (l'Ashen Circlet nell'elmo la rende ridondante) e
+# FusionShrineRecipeMixin li restituisce senza; copy_components copia solo dal primo ingrediente (l'elmo T6).
+T6_BOOTS = f"{MOD}:trichromatic_boots"
+T7_EXTRAS = {"helmet": (["spectrum:ashen_circlet", T6_BOOTS], [])}
 T8_EXTRAS = {"chestplate": ([INEXORABLE_BOOK], [("unlocked_inexorable", "spectrum:unlocks/enchantments/inexorable")])}
 # T9: negli stivali, gli unici pezzi con uno slot libero (elmo e stivali hanno 6 ingredienti, corazza e gambali 7).
 T9_EXTRAS = {"boots": (["spectrum:ring_of_aerial_grace"], [])}
@@ -1071,6 +1074,9 @@ def gen_fusion_recipe(obj):
     # Niente `minecraft:enchantments` nel result: i livelli dipendono da Apothic Enchanting (SAEnchantLevels) e li mette il
     # codice dai preimpostati dell'oggetto dopo la copia (GatedSpectrumRecipeMixin). Un JSON solo vale in entrambe le modalità.
     recipe["result"] = {"id": f"{MOD}:{item_id(obj)}", "count": 1}
+    if T6_BOOTS in obj.get("fusion_extras", []):
+        # Solo per EMI (GatedSpectrumEmiRecipe): gli stivali restituiti dal mixin, mostrati senza incantesimi.
+        recipe["additional_recipe_viewer_results"] = [{"id": T6_BOOTS, "count": 1}]
     recipe["required_advancement"] = f"{MOD}:{unlock_path(obj)}"
     write_json(f"data/{MOD}/recipe/{recipe_path(obj)}.json", recipe)
 

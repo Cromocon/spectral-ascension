@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changes
-- **Boots:** Umbral, Argent and Prismatic boots no longer carry Fire Protection (the Ashen Circlet makes it redundant); fusing Trichromatic boots into Umbral drops it. Boots you already own keep theirs.
+- **Boots:** Umbral, Argent and Prismatic boots no longer carry Fire Protection (the Ashen Circlet makes it redundant); fusing Trichromatic boots into Umbral drops it. Boots you already own keep theirs. The Umbral helmet recipe now also takes a pair of Trichromatic boots and gives them back without Fire Protection (Ink, Dike bonus, gems, name and other enchantments stay). It is best to make the Umbral helmet before upgrading the boots: if you have already upgraded them, you will need to build another pair of Trichromatic boots for the helmet.
 
 ## 1.1.0
 

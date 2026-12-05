@@ -467,3 +467,5 @@ Tetti senza Apothic: efficiency 9, fortune 7, sharpness 9, power 9, luck_of_the_
 projectile/protection/blast/fire_protection 8.
 
 G1 (2026-12-03): Fire Protection è principale solo degli stivali T6; gli stivali T7-T9 non la portano più (la fusione T6 → T7 la toglie). Il tetto senza Apothic resta 8, quello della scala T8.
+
+Elmo T7 (2026-12-04): la ricetta prende anche 1 paio di stivali T6 (terzo ingrediente; l'elmo T6 resta primo per copy_components) e FusionShrineRecipeMixin li restituisce senza Fire Protection. Catena: `unlocks/equipment/t7/umbral_helmet` ora richiede anche `unlocks/equipment/t6/trichromatic_boots` (generato da gen_data, EXTRA_UNLOCKS), che dipende solo da tier T6, bedrock_tools, Shieldgrasp Amulet e Azuresque Dike Core: nessun ciclo, raggiungibile prima dell'elmo T7.
