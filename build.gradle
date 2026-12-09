@@ -165,6 +165,8 @@ dependencies {
     devCompileOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
     // API di JEI per client/SAJeiPlugin (ricette gated in JEI). Opzionale: non è nel mods.toml e senza JEI il plugin non si carica.
     compileOnly    "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    // SpectrumJEI per mixin/jei (config jei.mixins.json, applicata solo se SpectrumJEI è caricato). Non è nel mods.toml.
+    compileOnly    "maven.modrinth:spectrumjei:21.1.11.1+neoforge"
 
     // Librerie che Spectrum include al suo interno (jar-in-jar): servono per compilare se usiamo le loro classi.
     compileOnly "de.dafuqs:Fractal:${fractal_version}"     // CreativeSubTabEvent (sotto-tab del creativo di Spectrum)

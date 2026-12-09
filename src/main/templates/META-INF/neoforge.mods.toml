@@ -15,6 +15,10 @@ credits = """Spectrum by DaFuqs and the Spectrum team; Allthemodium by thevortex
 [[mixins]]
 config = "${mod_id}.mixins.json"
 
+# Solo con SpectrumJEI (il plugin della config la salta se manca): risultati aggiuntivi Fusion Shrine in JEI.
+[[mixins]]
+config = "${mod_id}.jei.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"

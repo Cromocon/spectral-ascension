@@ -14,6 +14,7 @@
 - **Prismatic flight, no slow fall:** when the Ink runs out or a piece of the set is taken off, flight ends and you fall normally instead of drifting down with Slow Falling; the Feather Falling on the Prismatic boots cushions the landing.
 - **Guidebook:** the pages of the Trichromatic, Umbral, Argent and Prismatic tiers are rewritten (English and Italian), with Spectrum's colors and links; the pages of single pieces no longer describe what the full set does.
 - **Italian:** the Ferocious bident option and the workstaff menu («Bottino») have new Italian names, and pages 2 and 3 of Spectrum's Overenchanting entry are translated.
+- **JEI:** with SpectrumJEI, the Fusion Shrine recipe of the Umbral helmet now also shows the Trichromatic boots it gives back, as EMI already did.
 
 ## 1.1.0
 
