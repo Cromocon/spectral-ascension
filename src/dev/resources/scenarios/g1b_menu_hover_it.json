@@ -1,0 +1,145 @@
+// Hover su Bottino (menu workstaff, incantesimi) a GUI scale 3 e 2 e su Ferocious (bident T6). Solo sviluppo.
+{
+ "description": "Menu workstaff/bident: tooltip di Bottino e Ferocious",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "tp @s 0.5 -60 -6.5 180 0"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:umbral_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':7,'minecraft:efficiency':7,'spectrum:foundry':1}}]"
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "bottino_hover_scala3"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "bottino_hover_scala2"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:trichromatic_bident"
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "bident_ferocious_hover"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  }
+ ]
+}

@@ -1,0 +1,449 @@
+// Craft degli stivali Umbral con il libro di Feather Falling: V parte, IV e VI no. Solo sviluppo.
+{
+ "description": "Craft stivali Umbral con libro Feather Falling V (ok), IV e VI (non deve partire)",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=item]",
+    "tp @s 0.5 -60 0.5 0 0",
+    "advancement grant @s everything"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "log",
+   "text": "SHRINE x=0: libro V (deve partire)"
+  },
+  {
+   "action": "build",
+   "preset": "fusion_shrine",
+   "pos": [
+    0,
+    -60,
+    12
+   ]
+  },
+  {
+   "action": "command",
+   "command": "tp @s 0.5 -60 8.5 0 20"
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "minecraft:air"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    0,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectrum:dragonrot_bucket"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    0,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 1,
+   "item": "spectral_ascension:trichromatic_boots"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    0,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 2,
+   "item": "minecraft:enchanted_book[minecraft:stored_enchantments={levels:{\"minecraft:feather_falling\":5}}]"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    0,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 3,
+   "item": "allthemodium:vibranium_ingot 4"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    0,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 4,
+   "item": "spectrum:onyx_powder 32"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    0,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get block 0 -60 12"
+  },
+  {
+   "action": "command",
+   "command": "clear @s"
+  },
+  {
+   "action": "log",
+   "text": "SHRINE x=24: libro IV (non deve partire)"
+  },
+  {
+   "action": "build",
+   "preset": "fusion_shrine",
+   "pos": [
+    24,
+    -60,
+    12
+   ]
+  },
+  {
+   "action": "command",
+   "command": "tp @s 24.5 -60 8.5 0 20"
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "minecraft:air"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    24,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectrum:dragonrot_bucket"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    24,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 1,
+   "item": "spectral_ascension:trichromatic_boots"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    24,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 2,
+   "item": "minecraft:enchanted_book[minecraft:stored_enchantments={levels:{\"minecraft:feather_falling\":4}}]"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    24,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 3,
+   "item": "allthemodium:vibranium_ingot 4"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    24,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 4,
+   "item": "spectrum:onyx_powder 32"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    24,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get block 24 -60 12"
+  },
+  {
+   "action": "command",
+   "command": "clear @s"
+  },
+  {
+   "action": "log",
+   "text": "SHRINE x=48: libro VI (non deve partire)"
+  },
+  {
+   "action": "build",
+   "preset": "fusion_shrine",
+   "pos": [
+    48,
+    -60,
+    12
+   ]
+  },
+  {
+   "action": "command",
+   "command": "tp @s 48.5 -60 8.5 0 20"
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "minecraft:air"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    48,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectrum:dragonrot_bucket"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    48,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 1,
+   "item": "spectral_ascension:trichromatic_boots"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    48,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 2,
+   "item": "minecraft:enchanted_book[minecraft:stored_enchantments={levels:{\"minecraft:feather_falling\":6}}]"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    48,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 3,
+   "item": "allthemodium:vibranium_ingot 4"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    48,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "hold",
+   "slot": 4,
+   "item": "spectrum:onyx_powder 32"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    48,
+    -60,
+    12
+   ],
+   "face": "north"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get block 48 -60 12"
+  },
+  {
+   "action": "command",
+   "command": "clear @s"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 24.5 -57 6.5"
+  },
+  {
+   "action": "fly"
+  },
+  {
+   "action": "look",
+   "at": [
+    24,
+    -59,
+    12
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 100
+  },
+  {
+   "action": "screenshot",
+   "name": "shrine_dopo_100_tick"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get block 24 -60 12 CraftingTime"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get block 48 -60 12 CraftingTime"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get block 0 -60 12 CraftingTime"
+  },
+  {
+   "action": "wait",
+   "ticks": 1650
+  },
+  {
+   "action": "assert_item",
+   "pos": [
+    0,
+    -59,
+    12
+   ],
+   "radius": 4,
+   "within": 300,
+   "dump": true,
+   "item": "spectral_ascension:umbral_boots"
+  },
+  {
+   "action": "assert_item",
+   "pos": [
+    24,
+    -59,
+    12
+   ],
+   "radius": 4,
+   "present": false,
+   "item": "spectral_ascension:umbral_boots"
+  },
+  {
+   "action": "assert_item",
+   "pos": [
+    48,
+    -59,
+    12
+   ],
+   "radius": 4,
+   "present": false,
+   "item": "spectral_ascension:umbral_boots"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get block 24 -60 12"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get block 48 -60 12"
+  },
+  {
+   "action": "screenshot",
+   "name": "shrine_fine"
+  },
+  {
+   "action": "fly",
+   "value": false
+  }
+ ]
+}

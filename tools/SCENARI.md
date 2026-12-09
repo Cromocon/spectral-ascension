@@ -62,7 +62,7 @@ Gli scenari si cercano in due cartelle, in quest'ordine:
 1. `run/client/scenarios/*.json`: scenari locali, non versionati. Vincono in caso di nome uguale.
 2. `src/dev/resources/scenarios/*.json`: scenari del progetto. Si leggono direttamente dai sorgenti, quindi una modifica vale subito, senza ricompilare.
 
-Nel JSON sono ammessi i commenti `//`.
+Nel JSON sono ammessi i commenti `//` e le virgole finali (il runner legge JSON «lenient»: un validatore JSON rigoroso li segnala come errori, per esempio `balestra.json` e `progressione_t6.json`, ma sono validi).
 
 ```json
 {
@@ -96,6 +96,7 @@ Le coordinate sono `[x, y, z]` assolute. Il mondo `sa_test` è superflat: il ter
 | `fly` | `value` (true) | Volo creativo, da usare **dopo** il `tp` in aria per le inquadrature dall'alto |
 | `hide_hud` | `value` (true/false), `hand` (true) | Nasconde hotbar, mirino e chat, ma lascia la mano. Con `hand: false` nasconde anche la mano, come F1 |
 | `fov` | `value` (gradi, 30-110), `effects` (0: scala degli effetti FOV di volo e scatto) | Campo visivo per le inquadrature «da foto prodotto»: FOV stretto da lontano, fuori dalla portata del giocatore (niente contorno del blocco mirato). Non tocca `options.txt`: a fine scenario torna il valore di prima (il client di sviluppo ha FOV 110) |
+| `gui_scale` | `value` (scala della GUI, default 2; 0 = automatica) | Cambia la scala della GUI (`options.guiScale`) e ridisegna la finestra, per controllare tooltip e menu a scale diverse (per esempio il menu della workstaff a scala 3 su 1280x720). Non tocca `options.txt`: a fine scenario torna la scala di prima |
 | `first_person`, `third_person` | `view`: `back` (default) o `front` | `front` mostra il giocatore di fronte, utile per l'armatura indossata |
 | `open_screen` | `screen`: `inventory`, `guidebook`, `recipes` o `none`; per il guidebook: `book` (`spectrum:guidebook`), `entry` (es. `spectrum:general/fusion_shrine`), `category`, `page` (numero della pagina nel JSON della voce); per `recipes`: `recipe` (id) oppure `item` | Apre la voce anche se è bloccata. `recipes` apre EMI (per riflessione: EMI è solo `runtimeOnly`) sulla ricetta o sulle ricette dell'oggetto |
 | `book_focus` | `entry`, `book`, `hover` (true) | Apre la mappa della categoria della voce, la porta al centro e ci mette sopra il mouse: lo screenshot mostra il tooltip della voce (nome e descrizione). Con `hover: false` centra soltanto |
@@ -211,6 +212,16 @@ Esempi completi in `craft_t6.json`.
   - arco teso in terza persona;
   - `assert_log`;
   - comando `/sa scenario`.
+- `g1_stivali_elmo_umbral` (2026-12-04): Fusion Shrine dell'elmo Umbral con Ashen Circlet e gli stivali T6: gli stivali tornano senza Fire Protection, con Ink, nome e `dike_bonus` conservati.
+- `g1b_stivali_umbral_libro`: craft degli stivali Umbral con il libro di Feather Falling: V parte, IV e VI no.
+- `g1b_jei_stivali_umbral`: ricetta degli stivali Umbral con il libro Feather Falling V in JEI (tooltip). Con `--jei`.
+- `g1_caduta_ff9`: cadute da 21 blocchi col set T9 e stivali con Feather Falling IX (il livello dei veri stivali T9 craftati): caduta libera, elmo tolto in volo, Ink finito in volo.
+- `g1_caduta_pezzo_tolto`: T9 in volo con Ink abbondante: tolto l'elmo si cade da circa 20 blocchi senza Slow Falling, e Feather Falling degli stivali attutisce.
+- `g1b_libro_lingua`: il libro (le nostre voci e l'Overchanting di Spectrum) nella lingua di `options.txt`.
+- `g1b_menu_hover_it`: hover su «Bottino» (menu della workstaff, pagina Incantesimi) a GUI scale 3 e 2 (azione `gui_scale`) e su «Ferocious» (bident T6).
+- `bilanciamento_tooltip`: hover sugli slot 0-3 della hotbar (T6-T9) per ogni tipo di attrezzo e arma: tooltip di danno e velocità (bilanciamento del 2026-12-04).
+- `bilanciamento_armatura`: set di armatura T6-T9 indossato, attributi con `/attribute` e tooltip dei quattro pezzi (bilanciamento del 2026-12-04).
+- `jei_t9_ingredienti`: ricette T9 in JEI (Colorful Shooting Star o Pure Diamond). Dopo `sblocchi`: `tools/run_auto.sh --jei --scenario sblocchi,jei_t9_ingredienti`.
 
 ## Scenario `sblocchi`: tutte le ricette visibili
 

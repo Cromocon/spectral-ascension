@@ -1,0 +1,1150 @@
+// Hover sugli slot hotbar 0-3 (T6-T9) per ogni tipo di attrezzo/arma: tooltip di danno e velocità. Solo sviluppo.
+{
+ "description": "Tooltip di danno e velocit\u00e0 degli attrezzi/armi T6-T9 (bilanciamento 2026-12-04)",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "time set 6000",
+    "weather clear",
+    "tp @s 700.5 -60 700.5 0 0"
+   ]
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_sword",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_sword",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_sword",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_sword"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_sword_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_sword_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_sword_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_sword_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_axe",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_axe",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_axe",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_axe"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_axe_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_axe_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_axe_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_axe_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_ultra_greatsword",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_ultra_greatsword",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_ultra_greatsword",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_ultra_greatsword"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ultra_greatsword_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ultra_greatsword_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ultra_greatsword_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ultra_greatsword_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_mace",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_mace",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_mace",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_mace"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_mace_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_mace_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_mace_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_mace_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_workstaff",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_workstaff",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_workstaff",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_workstaff"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_shovel",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_shovel",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_shovel",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_shovel"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_shovel_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_shovel_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_shovel_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_shovel_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_hoe",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_hoe",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_hoe",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_hoe"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_hoe_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_hoe_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_hoe_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_hoe_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_bident",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_bident",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_bident",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_bident"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_bow",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_bow",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_bow",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_bow"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bow_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bow_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bow_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bow_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_crossbow",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_crossbow",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_crossbow",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_crossbow"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_crossbow_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_crossbow_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_crossbow_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_crossbow_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_fishing_rod",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_fishing_rod",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_fishing_rod",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_fishing_rod"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_fishing_rod_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_fishing_rod_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_fishing_rod_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_fishing_rod_prismatic"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_shears",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_shears",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_shears",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_shears"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_shears_trichromatic"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_shears_umbral"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_shears_argent"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_shears_prismatic"
+  },
+  {
+   "action": "close_screen"
+  }
+ ]
+}

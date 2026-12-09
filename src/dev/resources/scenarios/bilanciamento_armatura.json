@@ -1,0 +1,463 @@
+// Set intero di armatura per tier, attributi con /attribute e tooltip dei 4 pezzi. Solo sviluppo.
+{
+ "description": "Armatura T6-T9 indossata: attributi e tooltip (bilanciamento 2026-12-04)",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "time set 6000",
+    "weather clear",
+    "tp @s 700.5 -60 700.5 0 0",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use"
+   ]
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s armor.head with spectral_ascension:trichromatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:trichromatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:trichromatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "log",
+   "text": "armatura trichromatic: attributi letti dai comandi qui sotto"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "attribute @s minecraft:generic.armor get",
+    "attribute @s minecraft:generic.armor_toughness get",
+    "attribute @s minecraft:generic.knockback_resistance get"
+   ]
+  },
+  {
+   "action": "screenshot",
+   "name": "hud_trichromatic"
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_trichromatic_elmo"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -49
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_trichromatic_corazza"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -31
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_trichromatic_gambali"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -13
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_trichromatic_stivali"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s armor.head with spectral_ascension:umbral_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:umbral_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:umbral_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:umbral_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "log",
+   "text": "armatura umbral: attributi letti dai comandi qui sotto"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "attribute @s minecraft:generic.armor get",
+    "attribute @s minecraft:generic.armor_toughness get",
+    "attribute @s minecraft:generic.knockback_resistance get"
+   ]
+  },
+  {
+   "action": "screenshot",
+   "name": "hud_umbral"
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_umbral_elmo"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -49
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_umbral_corazza"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -31
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_umbral_gambali"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -13
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_umbral_stivali"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s armor.head with spectral_ascension:argent_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:argent_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:argent_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:argent_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "log",
+   "text": "armatura argent: attributi letti dai comandi qui sotto"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "attribute @s minecraft:generic.armor get",
+    "attribute @s minecraft:generic.armor_toughness get",
+    "attribute @s minecraft:generic.knockback_resistance get"
+   ]
+  },
+  {
+   "action": "screenshot",
+   "name": "hud_argent"
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_argent_elmo"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -49
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_argent_corazza"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -31
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_argent_gambali"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -13
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_argent_stivali"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s armor.head with spectral_ascension:prismatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "log",
+   "text": "armatura prismatic: attributi letti dai comandi qui sotto"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "attribute @s minecraft:generic.armor get",
+    "attribute @s minecraft:generic.armor_toughness get",
+    "attribute @s minecraft:generic.knockback_resistance get"
+   ]
+  },
+  {
+   "action": "screenshot",
+   "name": "hud_prismatic"
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_prismatic_elmo"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -49
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_prismatic_corazza"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -31
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_prismatic_gambali"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    -13
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_prismatic_stivali"
+  },
+  {
+   "action": "close_screen"
+  }
+ ]
+}
