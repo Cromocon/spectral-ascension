@@ -73,7 +73,13 @@ public final class SAFloatBlockTests {
     private static String nearby(GameTestHelper helper, BlockPos rel) {
         BlockPos abs = helper.absolutePos(rel);
         var all = helper.getLevel().getEntitiesOfClass(FloatBlockEntity.class, new AABB(abs).inflate(4, 4, 4));
-        if (all.isEmpty()) return "nessuna FloatBlockEntity nei dintorni (slot a " + abs.toShortString() + ")";
+        if (all.isEmpty()) {
+            // diagnostica: dov'è finita? (chunk che non tickano, entità rimosse da un altro test, o altrove nel mondo)
+            long anywhere = 0;
+            for (var e : helper.getLevel().getAllEntities()) if (e instanceof FloatBlockEntity) anywhere++;
+            return "nessuna FloatBlockEntity nei dintorni (slot a " + abs.toShortString() + "; nel mondo " + anywhere + ", chunk dello slot tick "
+                    + helper.getLevel().isPositionEntityTicking(abs) + ")";
+        }
         StringBuilder sb = new StringBuilder("slot a " + abs.toShortString() + ", entità vicine:");
         for (var e : all) sb.append(' ').append(e.getBlockState().getBlock()).append(" a ").append(e.position());
         return sb.toString();
@@ -171,7 +177,7 @@ public final class SAFloatBlockTests {
         List<String> problems = new ArrayList<>(), report = new ArrayList<>();
         Block[] strat = {SABlocks.STRATINE_GEM_BLOCK.get(), SpectrumBlocks.STRATINE_FLOATBLOCK.get()};
         Block[] palt = {SABlocks.PALTAERIA_GEM_BLOCK.get(), SpectrumBlocks.PALTAERIA_FLOATBLOCK.get()};
-        BlockPos at = helper.absolutePos(new BlockPos(3, 4, 3));
+        BlockPos at = SATestUtil.inOriginChunk(helper, 4); // nel chunk caldo dell'origine: le FloatBlockEntity si vedono sempre
         for (Block s : strat) for (Block p : palt) {
             var a = new FloatBlockEntity(helper.getLevel(), at.getX() + .5, at.getY(), at.getZ() + .5, s.defaultBlockState());
             var b = new FloatBlockEntity(helper.getLevel(), at.getX() + .5, at.getY(), at.getZ() + .5, p.defaultBlockState());
@@ -202,7 +208,7 @@ public final class SAFloatBlockTests {
         var level = helper.getLevel();
         var advancement = level.getServer().getAdvancements().get(SpectralAscension.id("hidden/the_scenic_route"));
         helper.assertTrue(advancement != null, "advancement mancante: hidden/the_scenic_route");
-        BlockPos at = helper.absolutePos(new BlockPos(3, 4, 3));
+        BlockPos at = SATestUtil.inOriginChunk(helper, 4); // nel chunk caldo dell'origine: le FloatBlockEntity si vedono sempre
         ServerPlayer near = mockPlayer(helper), far = mockPlayer(helper);
         near.moveTo(at.getX() + 2.5, at.getY(), at.getZ() + .5);
         far.moveTo(at.getX() + .5, at.getY() + 20, at.getZ() + .5);

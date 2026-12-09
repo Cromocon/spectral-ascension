@@ -168,6 +168,19 @@ public final class SATestUtil {
         return new java.util.ArrayList<>(found);
     }
 
+    /**
+     * Il centro del chunk dell'origine del test, all'altezza relativa {@code relY}. Per i test sincroni che mettono
+     * entità attorno a un punto e le cercano nel mondo (zombie colpiti da un'onda, FloatBlockEntity che si scontrano):
+     * l'origine sta a 0-15 blocchi dal bordo del chunk, e il chunk accanto per qualche tick (molti su un runner lento) è
+     * "freddo": le entità appena nate lì non si vedono con getEntitiesOfClass. Nel chunk dell'origine, che il GameTest tiene
+     * caldo, si vedono sempre. Due test sincroni nello stesso punto non si disturbano (un corpo sincrono non si
+     * interpola con un altro e ripulisce le entità che crea): non vale per i test con attese (runAfterDelay).
+     */
+    public static BlockPos inOriginChunk(GameTestHelper helper, int relY) {
+        BlockPos o = helper.absolutePos(new BlockPos(0, relY, 0));
+        return new BlockPos((o.getX() & ~15) + 8, o.getY(), (o.getZ() & ~15) + 8);
+    }
+
     /** Fallisce con tutti i problemi (uno per riga nel log) oppure riesce scrivendo il riassunto. */
     public static void finish(GameTestHelper helper, String name, List<String> problems, List<String> report) {
         report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] {}: {}", name, r));

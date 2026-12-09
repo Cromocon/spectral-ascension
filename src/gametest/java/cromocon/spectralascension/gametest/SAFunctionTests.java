@@ -112,7 +112,15 @@ public final class SAFunctionTests {
      * (le frecce del test della balestra le attraversano).
      */
     static BlockPos slot(GameTestHelper helper, int row) {
-        BlockPos base = helper.absolutePos(new BlockPos(0, 110 + 8 * row, 0));
+        return clearSlot(helper, helper.absolutePos(new BlockPos(0, 110 + 8 * row, 0)));
+    }
+
+    /** Come {@link #slot}, ma al centro del chunk dell'origine (vedi {@link SATestUtil#inOriginChunk}): per i test sincroni sensibili ai chunk. */
+    static BlockPos centeredSlot(GameTestHelper helper, int row) {
+        return clearSlot(helper, inOriginChunk(helper, 110 + 8 * row));
+    }
+
+    private static BlockPos clearSlot(GameTestHelper helper, BlockPos base) {
         for (BlockPos p : BlockPos.betweenClosed(base.offset(-2, -1, -2), base.offset(2, 5, 2))) {
             helper.getLevel().setBlockAndUpdate(p, p.getY() == base.getY() - 1 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
         }
@@ -399,7 +407,7 @@ public final class SAFunctionTests {
         for (SATier tier : TIERS) {
             var sword = (SATools.UltraGreatsword) item(tier, "ultra_greatsword");
             String id = id(sword);
-            BlockPos base = slot(helper, row++);
+            BlockPos base = centeredSlot(helper, row++); // lo zombie a 2 blocchi deve stare nel chunk caldo dell'origine
             ServerPlayer player = mockPlayer(helper);
             aim(player, base, 0, 0);
             unlockInk(helper, player);
