@@ -142,6 +142,32 @@ public final class SATestUtil {
         });
     }
 
+    /** Gli ItemEntity appena nati (EntityJoinLevelEvent), per {@link #itemsIn}; si pulisce da sé dei rimossi. Solo thread del server. */
+    private static final List<net.minecraft.world.entity.item.ItemEntity> JOINED = new java.util.ArrayList<>();
+
+    static {
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
+                net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, e -> {
+                    if (e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item && !e.getLevel().isClientSide()) {
+                        JOINED.removeIf(Entity::isRemoved);
+                        JOINED.add(item);
+                    }
+                });
+    }
+
+    /**
+     * Gli oggetti a terra in un'area, per i test che li cercano subito dopo un'azione (lana, grano, lingotti). Un
+     * ItemEntity nato in un chunk ancora "freddo" (appena piazzato, o quello accanto al test: il test sta spesso a cavallo
+     * di due chunk) non lo trova getEntitiesOfClass finché il chunk non diventa accessibile: su un runner lento il test
+     * controllava troppo presto. Qui si aggiungono quelli registrati alla nascita, che ci sono sempre; i discard()
+     * (clearAround) li tolgono da entrambe le liste.
+     */
+    public static List<net.minecraft.world.entity.item.ItemEntity> itemsIn(net.minecraft.server.level.ServerLevel level, AABB area) {
+        var found = new java.util.LinkedHashSet<>(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area));
+        for (var item : JOINED) if (!item.isRemoved() && item.level() == level && area.contains(item.position())) found.add(item);
+        return new java.util.ArrayList<>(found);
+    }
+
     /** Fallisce con tutti i problemi (uno per riga nel log) oppure riesce scrivendo il riassunto. */
     public static void finish(GameTestHelper helper, String name, List<String> problems, List<String> report) {
         report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] {}: {}", name, r));

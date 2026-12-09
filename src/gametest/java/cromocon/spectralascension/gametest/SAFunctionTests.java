@@ -95,7 +95,7 @@ public final class SAFunctionTests {
     }
 
     private static List<ItemEntity> drops(GameTestHelper helper, BlockPos pos) {
-        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2));
+        return itemsIn(helper.getLevel(), new AABB(pos).inflate(2));
     }
 
     private static boolean dropped(GameTestHelper helper, BlockPos pos, Predicate<ItemStack> what) {

@@ -456,7 +456,7 @@ public final class SAWorkstaffMenuTests {
     // ---------- drop: Foundry e Inventory Insertion ----------
 
     private static int ground(GameTestHelper helper, Wall wall, Item item) {
-        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(wall.center()).inflate(12)).stream()
+        return SATestUtil.itemsIn(helper.getLevel(), new AABB(wall.center()).inflate(12)).stream()
                 .filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
     }
 
