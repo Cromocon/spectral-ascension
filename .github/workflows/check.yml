@@ -1,6 +1,6 @@
 name: Check
 
-# Runs on pull requests, on pushes to development and release/* (NOT on tags: v* tags are handled by release.yml,
+# Runs on pull requests and on every branch push (NOT on tags: v* tags are handled by release.yml,
 # which calls this workflow first through workflow_call, so a release can only come from a green check).
 # Three jobs in parallel: `check` (below), `server` (smoke test on a dedicated server, tools/smoke_server.py) and `compat`
 # (GameTests with real ATM10 mods, one matrix entry per Gradle profile; not a required check, and skipped when release.yml calls this file).
@@ -10,8 +10,7 @@ name: Check
 on:
   push:
     branches:
-      - development
-      - 'release/**'
+      - '**'
   pull_request:
   workflow_call:
 
