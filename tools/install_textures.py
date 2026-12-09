@@ -43,6 +43,10 @@ TIERS = {
     # T9 Alloy «Prismatic» (approvato dall'utente): set t9-m3, 40 fotogrammi da 5 tick (ciclo di 10 s).
     "t9": ("t9-m3", "t9", "prismatic", 40),
 }
+# Armatura indossata coi cubi dei dettagli (SAArmorDetails, approvata il 2026-12-09): T6-T8 la prendono da armor_look,
+# non dalla cartella armatura del set. Un solo fotogramma, uguale per <prefisso>_armor.png e _armor_0.png.
+ARMOR_LOOK = {t: os.path.join(PROPOSTE, "armor_look", d, f"{t}_armor.png")
+              for t, d in (("t6", "approvato_t6_base"), ("t7", "approvato_t7"), ("t8", "approvato_t8"))}
 
 # Icone del set base (gli stati di arco e canna compresi).
 ICONS = ["sword", "axe", "shovel", "hoe", "shears", "bow", "bow_pulling_0", "bow_pulling_1", "bow_pulling_2",
@@ -70,10 +74,11 @@ def pairs_for(tier):
             for ext in ((".png",) if frames == 1 else (".png", ".png.mcmeta")):
                 pairs.append((os.path.join(base, sub, f"{src_prefix}_{n}_anim{ext}"),
                               os.path.join(MOD_TEX, "item", f"{prefix}_{n}{ext}")))
-    pairs.append((os.path.join(base, "armatura", f"{src_prefix}_armor.png"),
+    look = ARMOR_LOOK.get(tier)
+    pairs.append((look or os.path.join(base, "armatura", f"{src_prefix}_armor.png"),
                   os.path.join(MOD_TEX, "armor", f"{prefix}_armor.png")))
     for i in range(frames):
-        pairs.append((os.path.join(base, "armatura", f"{src_prefix}_armor_{i}.png"),
+        pairs.append((look or os.path.join(base, "armatura", f"{src_prefix}_armor_{i}.png"),
                       os.path.join(MOD_TEX, "armor", f"{prefix}_armor_{i}.png")))
     return pairs
 
