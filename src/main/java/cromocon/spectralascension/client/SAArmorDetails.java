@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.item.SAArmorItem;
-import cromocon.spectralascension.item.SATier;
 import de.dafuqs.spectrum.items.armor.BedrockArmorItem;
 import de.dafuqs.spectrum.render.RenderingContext;
 import de.dafuqs.spectrum.render.armor.BedrockArmorModel;
@@ -39,10 +38,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * Dettagli dell'armatura indossata T6-T8 (approvati il 2026-12-09, misure in
+ * Dettagli dell'armatura indossata (approvati il 2026-12-09, misure in
  * design/texture/proposte/armor_look/approvato_t6_base/FINALI.md): il modello bedrock di Spectrum più 8 cubetti
  * (gemme dell'elmo, occhio della corazza, fibbia e gemme dei gambali, anello e punte degli stivali) e una gemma in
- * rilievo sul mantello. L'Alloy (T9) resta col modello di Spectrum.
+ * rilievo sul mantello. Vale per tutti i tier (T6-T9): la geometria è la stessa, cambia la texture (il T9 è animato e la
+ * gemma del mantello ne segue i fotogrammi, perché prende la texture da getArmorTexture come l'armatura).
  */
 @EventBusSubscriber(modid = SpectralAscension.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class SAArmorDetails {
@@ -53,11 +53,6 @@ public final class SAArmorDetails {
     private static final Tuple<Float, Float> DEFAULT_CAPE_ROTATION = new Tuple<>(0F, 0F);
 
     private SAArmorDetails() {
-    }
-
-    /** I tier coi dettagli: T6, T7, T8 (stessa geometria, cambia solo la texture). */
-    public static boolean hasDetails(SATier tier) {
-        return tier != SATier.ALLOY;
     }
 
     @SubscribeEvent
@@ -131,7 +126,7 @@ public final class SAArmorDetails {
                            float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
             ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
             // Col volo dell'elitra Spectrum non disegna il mantello: niente gemma.
-            if (!(chest.getItem() instanceof SAArmorItem armor) || !hasDetails(armor.tier()) || RenderingContext.isElytraRendered) return;
+            if (!(chest.getItem() instanceof SAArmorItem armor) || RenderingContext.isElytraRendered) return;
             Tuple<Float, Float> rotation = entity instanceof Player player
                     ? BedrockArmorModel.computeFrontClothRotation(player, partialTick) : DEFAULT_CAPE_ROTATION;
             float side = rotation.getB();

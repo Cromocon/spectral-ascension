@@ -8,12 +8,10 @@ import cromocon.spectralascension.registry.SAMenus;
 import de.dafuqs.spectrum.items.tools.MalachiteCrossbowItem;
 import de.dafuqs.spectrum.items.tools.SpectrumFishingRodItem;
 import de.dafuqs.spectrum.registries.SpectrumItems;
-import de.dafuqs.spectrum.registries.client.SpectrumModelLayerLocations;
 import de.dafuqs.spectrum.registries.client.SpectrumModelPredicateProviders;
 import de.dafuqs.spectrum.render.armor.BedrockArmorModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -101,27 +99,22 @@ public final class SAClient {
     }
 
     /**
-     * Armatura: usa il modello 3D dell'armatura bedrock di Spectrum (con la nostra texture, da
-     * SAArmorItem.getArmorTexture), come fa Spectrum in SpectrumClientEventListeners. Il mantello lo aggiunge
-     * già Spectrum (BedrockCapeRenderer) a ogni BedrockArmorItem. T6-T8 usano il nostro strato coi dettagli
-     * (SAArmorDetails.LAYER), l'Alloy quello di Spectrum.
+     * Armatura: il modello 3D dell'armatura bedrock di Spectrum più i nostri cubi dei dettagli (SAArmorDetails.LAYER,
+     * stessa geometria per T6-T9), con la nostra texture (da SAArmorItem.getArmorTexture), come fa Spectrum in
+     * SpectrumClientEventListeners. Il mantello lo aggiunge già Spectrum (BedrockCapeRenderer) a ogni BedrockArmorItem;
+     * la gemma in rilievo è di SAArmorDetails.
      */
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        registerArmorModel(event, SAArmorDetails.LAYER, true);
-        registerArmorModel(event, SpectrumModelLayerLocations.BEDROCK_LAYER, false);
-    }
-
-    private static void registerArmorModel(RegisterClientExtensionsEvent event, ModelLayerLocation layer, boolean details) {
         event.registerItem(new IClientItemExtensions() {
             private final Map<EquipmentSlot, HumanoidModel<LivingEntity>> models = new EnumMap<>(EquipmentSlot.class);
 
             @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
                 return models.computeIfAbsent(slot, s -> new BedrockArmorModel(
-                        Minecraft.getInstance().getEntityModels().bakeLayer(layer), s));
+                        Minecraft.getInstance().getEntityModels().bakeLayer(SAArmorDetails.LAYER), s));
             }
-        }, SAItems.armor().stream().map(DeferredItem::get).filter(a -> SAArmorDetails.hasDetails(a.tier()) == details).toArray(Item[]::new));
+        }, SAItems.armor().stream().map(DeferredItem::get).toArray(Item[]::new));
     }
 
     private static void registerBow(Item bow) {
