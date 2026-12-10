@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
@@ -77,7 +78,10 @@ public final class SAArmorDetails {
         detail(root.getChild("head"), "sa_helmet_gems", 32, 76, 1, -7.5F, -5.95F, 3, 3, 1);
         PartDefinition body = root.getChild("body");
         detail(body, "sa_eye_frame", 32, 94, -3, 0.05F, -3.95F, 6, 4, 1);
-        detail(body, "sa_eye_pupil", 49, 95, -2, 2, -3.5F, 4, 1, 0); // piano di profondità 0, rientrato nella cornice
+        // Piano di profondità 0 rientrato nella cornice, con la SOLA faccia davanti (NORTH): con le due facce sullo stesso
+        // punto lottano (z-fighting) e da accovacciati la faccia dietro, che campiona i pixel specchiati u 53-56, ogni tanto vince.
+        body.addOrReplaceChild("sa_eye_pupil", CubeListBuilder.create().texOffs(49, 95)
+                .addBox(-2, 2, -3.5F, 4, 1, 0, java.util.EnumSet.of(Direction.NORTH)), PartPose.ZERO);
         detail(rightLegArmor, "sa_buckle", 52, 76, -3.55F, 2, -1, 1, 3, 2);
         detail(leftLeg.getChild("left_leg_armor"), "sa_waist_gems", 60, 76, -2, 0, -3.4F, 3, 2, 1);
         PartDefinition leftBoot = leftLeg.getChild("left_boot");
