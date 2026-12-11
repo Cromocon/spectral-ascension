@@ -800,10 +800,10 @@ ARMOR_SET_PAGES = {
     "t9": {
         "title_en": "The Full Set", "title_it": "Il set completo",
         "text_en": "With all four pieces on, the Ring of Aerial Grace in the boots lets me fly as I please.\\\n\\\n"
-                   "It drinks the [#](b9bebe)White Ink[#]() I carry with me, though, so I keep an eye on my supply. I found "
+                   "It drinks the [#](7f8585)White Ink[#]() I carry with me, though, so I keep an eye on my supply. I found "
                    "out what happens when it runs dry. The boots soften the landing, but I would rather not test them again.",
         "text_it": "Con tutti e quattro i pezzi addosso, il Ring of Aerial Grace negli stivali mi lascia volare come voglio.\\\n\\\n"
-                   "Beve però l'[#](b9bebe)Ink bianco[#]() che porto con me, quindi tengo d'occhio le scorte. Ho scoperto "
+                   "Beve però l'[#](7f8585)Ink bianco[#]() che porto con me, quindi tengo d'occhio le scorte. Ho scoperto "
                    "cosa succede quando finisce. Gli stivali attutiscono l'atterraggio, ma preferirei non rimetterli alla prova.",
     },
 }

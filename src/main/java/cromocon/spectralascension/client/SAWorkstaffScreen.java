@@ -205,12 +205,20 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
         int cx = leftPos + imageWidth / 2, cy = topPos + imageHeight / 2;
         // sotto resta posto per le due righe dei comandi (3 px sotto le etichette, y e y + 10, alte 9); se non c'è (finestra bassa, es. 1280×720
         // a GUI 3 = 240 px), le voci stanno almeno nella finestra e i comandi si stringono in fondo
-        int r = WorkstaffMenuLayout.radius(labels, centerLabel, new int[]{-cx, -cy, width - cx - 1, height - cy - 22});
-        if (r < 0) r = WorkstaffMenuLayout.radius(labels, centerLabel, new int[]{-cx, -cy, width - cx - 1, height - cy - 1});
+        int[] bounds = {-cx, -cy, width - cx - 1, height - cy - 22};
+        int r = WorkstaffMenuLayout.radius(labels, centerLabel, bounds);
+        if (r < 0) {
+            bounds = new int[]{-cx, -cy, width - cx - 1, height - cy - 1};
+            r = WorkstaffMenuLayout.radius(labels, centerLabel, bounds);
+        }
         // shortcut: finestra minuscola, nessun raggio va bene: si sovrappone al raggio minimo, come la griglia di Spectrum
         if (r < 0) r = WorkstaffMenuLayout.MIN_RADIUS;
+        else r = WorkstaffMenuLayout.breathe(r, labels, centerLabel, bounds); // etichette vicine (es. «Indietro» e «Spegni Inventory Insertion») non quasi attaccate
         int bottom = WorkstaffMenuLayout.bottom(WorkstaffMenuLayout.rects(r, labels, centerLabel));
         int controlsY = Math.min(Math.max(topPos + 228, cy + bottom + 3), height - 19);
+        // finestra bassa (1280×720 a GUI 3): sotto le etichette non c'è posto per le due righe, che coprirebbero la più bassa; se sopra le voci ce n'è, vanno lì
+        int above = cy + WorkstaffMenuLayout.top(WorkstaffMenuLayout.rects(r, labels, centerLabel)) - 22;
+        if (cy + bottom + 3 > height - 19 && above >= -3) controlsY = Math.max(above, 0); // fino a 3 px di meno: la riga ha 1-2 px d'aria sopra le lettere
         return new Layout(cx, cy, WorkstaffMenuLayout.vertices(labels.length, r), controlsY);
     }
 

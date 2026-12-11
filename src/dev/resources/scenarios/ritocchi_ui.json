@@ -1,0 +1,281 @@
+// Ritocchi UI della release 1.2.0: Bottino, Drop T8, Ink bianco nel libro. Lingua = options.txt. Solo sviluppo.
+{
+ "description": "Tre ritocchi UI: etichetta Bottino (workstaff, Incantesimi), pulsanti del menu Drop T8, Ink bianco nel libro (T9, set completo); GUI scale 3 e 2, nella lingua di options.txt",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "advancement grant @s everything",
+    "tp @s 0.5 -60 -6.5 180 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "hold",
+   "slot": 1,
+   "item": "spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8,'spectrum:foundry':1,'spectrum:inventory_insertion':1}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:umbral_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':7,'minecraft:efficiency':7,'spectrum:foundry':1}}]"
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "1_bottino_scala3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "2_drop_t8_scala3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "1_bottino_scala2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "2_drop_t8_scala2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t9_equipment",
+   "page": 16
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "3_libro_ink_bianco_scala3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t9_equipment",
+   "page": 16
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "3_libro_ink_bianco_scala2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  }
+ ]
+}

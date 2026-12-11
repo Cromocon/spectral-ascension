@@ -43,4 +43,19 @@ class WorkstaffMenuLayoutTest {
                     n + " voci: il raggio " + r + " non è il più piccolo");
         }
     }
+
+    @Test
+    void breathingStaysInBoundsAndOnlyWidens() {
+        int[] bounds = {-213, -120, 212, 98}; // 1280x720 a GUI 3, come in layout()
+        int[] labels = {79, 135}; // «Spegni Foundry», «Spegni Inventory Insertion»
+        int r = WorkstaffMenuLayout.radius(labels, 41, bounds);
+        int b = WorkstaffMenuLayout.breathe(r, labels, 41, bounds);
+        assertTrue(b >= r && b <= r + WorkstaffMenuLayout.BREATHING, "da " + r + " a " + b);
+        assertEquals(r + WorkstaffMenuLayout.BREATHING, b, "qui c'è posto per tutti i 4 px");
+        assertTrue(WorkstaffMenuLayout.rects(b, labels, 41).stream().allMatch(a -> a[0] >= bounds[0] && a[2] <= bounds[2]));
+        int[] tight = {-240, -135, 239, 113}; // 4 etichette da 112 px a GUI 4: r = 83 è già al limite, si allarga di 1 px al massimo
+        int[] wide = {112, 112, 112, 112};
+        int rt = WorkstaffMenuLayout.radius(wide, 41, tight);
+        assertTrue(WorkstaffMenuLayout.breathe(rt, wide, 41, tight) - rt <= 1);
+    }
 }

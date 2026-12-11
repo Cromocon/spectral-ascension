@@ -224,6 +224,7 @@ Esempi completi in `craft_t6.json`.
 - `bilanciamento_tooltip`: hover sugli slot 0-3 della hotbar (T6-T9) per ogni tipo di attrezzo e arma: tooltip di danno e velocità (bilanciamento del 2026-12-04).
 - `bilanciamento_armatura`: set di armatura T6-T9 indossato, attributi con `/attribute` e tooltip dei quattro pezzi (bilanciamento del 2026-12-04).
 - `jei_t9_ingredienti`: ricette T9 in JEI (Colorful Shooting Star o Pure Diamond). Dopo `sblocchi`: `tools/run_auto.sh --jei --scenario sblocchi,jei_t9_ingredienti`.
+- `ritocchi_ui` (2026-12-11): i tre ritocchi UI della release 1.2.0 a GUI scale 3 e 2, nella lingua di `options.txt` (da lanciare una volta per lingua, `lang:` in `run/client/options.txt`; copiare gli screenshot fra una lingua e l'altra, la cartella si svuota): pagina Incantesimi della workstaff T7 (etichetta Bottino e testo dei comandi), pagina Drop della T8 («Indietro» e «Spegni Inventory Insertion»), pagina «Il set completo» del T9 nel libro («Ink bianco»). `tools/run_auto.sh --scenario ritocchi_ui --size 1280x720`.
 
 ## Scenario `sblocchi`: tutte le ricette visibili
 

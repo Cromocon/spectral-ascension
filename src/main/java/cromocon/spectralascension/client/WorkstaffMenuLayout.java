@@ -100,9 +100,28 @@ public final class WorkstaffMenuLayout {
         return -1;
     }
 
+    /** Quanto si allarga al massimo il raggio minimo, se c'è posto: due etichette vicine restano più lontane che «non si toccano». */
+    public static final int BREATHING = 4;
+
+    /** Il raggio r (già buono) più fino a {@link #BREATHING} px, il massimo che sta ancora in bounds {minX, minY, maxX, maxY}. */
+    public static int breathe(int r, int[] labels, int centerLabel, int[] bounds) {
+        for (int k = BREATHING; k > 0; k--) {
+            if (r + k > MAX_RADIUS) continue;
+            if (rects(r + k, labels, centerLabel).stream().allMatch(a -> a[0] >= bounds[0] && a[1] >= bounds[1] && a[2] <= bounds[2] && a[3] <= bounds[3])) {
+                return r + k;
+            }
+        }
+        return r;
+    }
+
     /** Fondo del rettangolo più basso (per mettere il testo dei comandi sotto le etichette). */
     public static int bottom(List<int[]> rects) {
         return rects.stream().mapToInt(a -> a[3]).max().orElse(0);
+    }
+
+    /** Cima del rettangolo più alto (negativa: sopra il centro), per mettere il testo dei comandi sopra le voci. */
+    public static int top(List<int[]> rects) {
+        return rects.stream().mapToInt(a -> a[1]).min().orElse(0);
     }
 
     private static int[] box(int x, int y, int size) {
