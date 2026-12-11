@@ -175,10 +175,10 @@ public class BidentScreen extends QuickNavigationGridScreen<BidentMenu> {
         if (level == null) {
             return;
         }
-        BidentEnchantments data = BidentEnchantments.get(iconStack, level.registryAccess());
-        // La base (sempre attiva): da spento sono gli incantesimi dell'oggetto, altrimenti quelli memorizzati.
-        ItemEnchantments base = active == BidentMode.OFF
-                ? iconStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY) : data.base();
+        // Come sarebbero base e set uscendo ora dalla modalità attuale: conta anche ciò che il giocatore ha aggiunto
+        // all'oggetto e non è ancora stato memorizzato (un bident dato con /give, o incantato dopo l'ultimo cambio).
+        BidentEnchantments data = BidentEnchantments.afterExit(iconStack, level.registryAccess());
+        ItemEnchantments base = data.base();
         ItemEnchantments shown = mode == BidentMode.OFF ? base : data.set(mode);
         lines.add(Component.translatable(prefix + (mode == BidentMode.OFF ? "always" : "added")).withStyle(ChatFormatting.GRAY));
         if (shown.isEmpty()) {

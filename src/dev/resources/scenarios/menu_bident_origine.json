@@ -1,0 +1,640 @@
+// Menu del bident: oggetto da /give e da craft + enchant (design: richiesta Cromocon 2026-12-11). Solo sviluppo.
+{
+ "description": "Menu del bident con un bident dato con /give e uno da craft + enchant: il tooltip dice ci\u00f2 che c'\u00e8 davvero (anche dopo un cambio di modalit\u00e0)",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "tp @s 0.5 -60 -6.5 180 0",
+    "advancement revoke @s only spectrum:milestones/unlock_conflicted_enchanting_with_enchanter"
+   ]
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11,'minecraft:riptide':3,'minecraft:unbreaking':3,'minecraft:mending':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 15
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_1_iniziale_ferocious_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_1_iniziale_fractal_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_1_iniziale_off_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": true
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_2_dopo_fractal_ferocious_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_2_dopo_fractal_fractal_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_2_dopo_fractal_off_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": true
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_3_di_nuovo_ferocious_ferocious_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_3_di_nuovo_ferocious_fractal_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_3_di_nuovo_ferocious_off_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "hold",
+   "slot": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "enchant @s minecraft:riptide 3",
+    "enchant @s minecraft:looting 3"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "assert_item",
+   "item": "spectral_ascension:prismatic_bident",
+   "enchantments": {
+    "minecraft:riptide": 3,
+    "minecraft:looting": 3,
+    "minecraft:impaling": 11
+   },
+   "dump": true
+  },
+  {
+   "action": "hold",
+   "slot": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "craft_1_incantato_in_ferocious_ferocious_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "craft_1_incantato_in_ferocious_fractal_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "craft_1_incantato_in_ferocious_off_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": true
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "craft_2_dopo_off_ferocious_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "craft_2_dopo_off_fractal_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "craft_2_dopo_off_off_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.5 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11,'minecraft:riptide':3,'minecraft:unbreaking':3,'minecraft:mending':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "hold",
+   "slot": 5
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_s2_ferocious_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_s2_fractal_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "give_s2_off_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  }
+ ]
+}

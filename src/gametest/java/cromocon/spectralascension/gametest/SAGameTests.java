@@ -1224,6 +1224,36 @@ public final class SAGameTests {
     }
 
     /**
+     * Il menu del bident mostra ciò che succederebbe uscendo ora dalla modalità (afterExit): un bident dato con /give
+     * o incantato in Ferocious, senza ancora set memorizzati, ha già i suoi incantesimi nel set Ferocious e Impaling
+     * nella base; da spento tutto ciò che c'è sull'oggetto è la base. Non modifica lo stack.
+     */
+    @GameTest(template = EMPTY)
+    public static void bident_menu_preview(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        var registry = access.lookupOrThrow(Registries.ENCHANTMENT);
+        SABident item = SAItems.TRICHROMATIC_BIDENT.get();
+        ItemStack stack = new ItemStack(item); // Ferocious, nessun componente bident_enchantments
+        ItemEnchantments.Mutable on = new ItemEnchantments.Mutable(BidentEnchantments.defaultBase(stack, access)); // Impaling del tier
+        on.set(registry.getOrThrow(Enchantments.RIPTIDE), 3);
+        on.set(registry.getOrThrow(Enchantments.UNBREAKING), 3);
+        on.set(registry.getOrThrow(Enchantments.MENDING), 1);
+        stack.set(DataComponents.ENCHANTMENTS, on.toImmutable());
+        BidentEnchantments before = stack.get(SAComponents.BIDENT_ENCHANTMENTS.get());
+        BidentEnchantments preview = BidentEnchantments.afterExit(stack, access);
+        helper.assertTrue(SABident.getMode(stack) == BidentMode.FEROCIOUS, "il bident nuovo è in Ferocious");
+        helper.assertTrue(preview.set(BidentMode.FEROCIOUS).getLevel(registry.getOrThrow(Enchantments.RIPTIDE)) == 3
+                && preview.set(BidentMode.FEROCIOUS).getLevel(registry.getOrThrow(Enchantments.MENDING)) == 1
+                && preview.set(BidentMode.FEROCIOUS).getLevel(registry.getOrThrow(Enchantments.UNBREAKING)) == 3,
+                "Riptide, Unbreaking e Mending sono nel set Ferocious");
+        helper.assertTrue(preview.base().getLevel(registry.getOrThrow(Enchantments.IMPALING)) > 0
+                && preview.base().getLevel(registry.getOrThrow(Enchantments.MENDING)) == 0, "la base ha Impaling e non Mending");
+        helper.assertTrue(stack.get(SAComponents.BIDENT_ENCHANTMENTS.get()) == before, "l'anteprima non tocca lo stack");
+        SpectralAscension.LOGGER.info("[GameTest] menu del bident: l'anteprima include gli incantesimi non ancora memorizzati");
+        helper.succeed();
+    }
+
+    /**
      * Regola di Spectrum per i conflitti (Sharpness e Impaling): senza l'advancement APPLY_CONFLICTING_ENCHANTMENTS
      * la fusione scarta Sharpness e il cambio di modalità lo lascia memorizzato ma non attivo; con l'advancement
      * (dato al giocatore finto) si attiva insieme a Impaling VIII.
