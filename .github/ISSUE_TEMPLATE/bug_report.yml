@@ -6,7 +6,7 @@ body:
     id: sa_version
     attributes:
       label: Spectral Ascension version
-      placeholder: e.g. 1.1.0-1.21.1-neo
+      placeholder: e.g. 1.2.0-1.21.1-neo
     validations:
       required: true
   - type: input

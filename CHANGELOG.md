@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 ### Changes
 - **Prismatic flight:** flying costs more at the start and never becomes free: 456 White Ink per second with empty boots (a full Pigment Palette lasts about 15 minutes), then 380, 300, 230, 160 and 100 for levels 1 to 5, and 50 with full boots (about 2 hours and 15 minutes). Spectrum 1.13's Vantaclast makes filling the boots easy, so flying keeps asking for Ink.
@@ -21,6 +21,9 @@
 - **White Ink:** its color in the guidebook is a little darker, so it reads better on the page.
 - **Italian removed:** the mod is English-only, like Spectrum (which has no Italian either, so menus mixed both languages). The Italian translation (`it_it.json`) and Italian pages of Spectrum's Overenchanting entry are gone; with the game in Italian you now see English.
 - **JEI:** with SpectrumJEI, the Fusion Shrine recipe of the Umbral helmet now also shows the Trichromatic boots it gives back, as EMI already did.
+
+### Requirements
+Minecraft 1.21.1, NeoForge 21.1.265 or newer, Spectrum 1.13.0 and Revelationary 1.5.2 (not part of ATM10), Allthemodium 3.2.1 or newer, Curios 9.5.1 or newer (already required by Spectrum and part of ATM10). Install on both client and server. Optional: AttributeFix (part of ATM10, recommended: without it armor stops at 30 points), Overloaded Armor Bar (part of ATM10) shows the armor points past a full bar, and SpectrumJEI shows Spectrum's recipes in JEI.
 
 ## 1.1.0
 

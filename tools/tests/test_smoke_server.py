@@ -12,7 +12,7 @@ _spec = importlib.util.spec_from_file_location(
 smoke_server = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(smoke_server)
 
-MODS = "\t\tSpectral Ascension 1.1.0-1.21.1-neo (spectral_ascension)"
+MODS = "\t\tSpectral Ascension 1.2.0-1.21.1-neo (spectral_ascension)"
 DONE = "[14:54:22] [Server thread/INFO] [minecraft/DedicatedServer]: Done (5.502s)! For help, type \"help\""
 GIUSTO = [MODS, "[14:54:15] [main/INFO] [cr.sp.SpectralAscension/]: avviata", DONE]
 
