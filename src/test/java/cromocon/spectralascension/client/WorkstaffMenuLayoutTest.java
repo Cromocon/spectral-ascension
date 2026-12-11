@@ -46,7 +46,7 @@ class WorkstaffMenuLayoutTest {
 
     @Test
     void breathingStaysInBoundsAndOnlyWidens() {
-        int[] bounds = {-213, -120, 212, 98}; // 1280x720 a GUI 3, come in layout()
+        int[] bounds = {-213, -120, 212, 95}; // 1280x720 a GUI 3, come in layout()
         int[] labels = {79, 135}; // «Spegni Foundry», «Spegni Inventory Insertion»
         int r = WorkstaffMenuLayout.radius(labels, 41, bounds);
         int b = WorkstaffMenuLayout.breathe(r, labels, 41, bounds);
@@ -76,8 +76,8 @@ class WorkstaffMenuLayoutTest {
             for (int n = 4; n <= 5; n++) {
                 int[] labels = new int[n];
                 Arrays.fill(labels, 48);
-                // come layout(): prima con 22 px per i suggerimenti sotto le etichette, poi senza
-                int[] bounds = {-cx, -cy, w - cx - 1, h - cy - 22};
+                // come layout(): prima con 25 px per i suggerimenti sotto le etichette, poi senza
+                int[] bounds = {-cx, -cy, w - cx - 1, h - cy - 25};
                 int r = WorkstaffMenuLayout.radius(labels, 41, bounds);
                 if (r < 0) {
                     bounds = new int[]{-cx, -cy, w - cx - 1, h - cy - 1};

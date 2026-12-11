@@ -249,9 +249,9 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
         int[] labels = page.options().stream().mapToInt(e -> font.width(e.label())).toArray();
         int centerLabel = page.main() ? -1 : font.width(back.label());
         int cx = leftPos + imageWidth / 2, cy = topPos + imageHeight / 2;
-        // sotto resta posto per le due righe dei comandi (3 px sotto le etichette, y e y + 10, alte 9); se non c'è (finestra bassa, es. 1280×720
+        // sotto resta posto per le due righe dei comandi (6 px sotto le etichette: con 3 «Drops» sfiorava la prima riga; y e y + 10, alte 9); se non c'è (finestra bassa, es. 1280×720
         // a GUI 3 = 240 px), le voci stanno almeno nella finestra e i comandi si stringono in fondo
-        int[] bounds = {-cx, -cy, width - cx - 1, height - cy - 22};
+        int[] bounds = {-cx, -cy, width - cx - 1, height - cy - 25};
         int r = WorkstaffMenuLayout.radius(labels, centerLabel, bounds);
         if (r < 0) {
             bounds = new int[]{-cx, -cy, width - cx - 1, height - cy - 1};
