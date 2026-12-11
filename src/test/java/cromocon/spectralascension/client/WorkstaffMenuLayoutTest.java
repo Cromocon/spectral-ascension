@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WorkstaffMenuLayoutTest {
     private static final String[] WANT = {"[[0, -60]]", "[[-60, 0], [60, 0]]", "[[0, -60], [52, 30], [-52, 30]]",
             "[[0, -60], [60, 0], [0, 60], [-60, 0]]", "[[0, -60], [57, -19], [35, 49], [-35, 49], [-57, -19]]"};
-    private static final String[] WANT_PICK = {"[0, -1, -1, -1]", "[-1, 1, -1, 0]", "[0, 1, -1, 2]", "[0, 1, 2, 3]", "[0, 1, -1, 4]"};
+    private static final String[] WANT_PICK = {"[0, -1, -1, -1]", "[-1, 1, -1, 0]", "[0, 1, 2, 2]", "[0, 1, 2, 3]", "[0, 1, 3, 4]"};
     private static final int[][] DIRS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}; // su, destra, giù, sinistra
 
     @Test
@@ -57,5 +57,48 @@ class WorkstaffMenuLayoutTest {
         int[] wide = {112, 112, 112, 112};
         int rt = WorkstaffMenuLayout.radius(wide, 41, tight);
         assertTrue(WorkstaffMenuLayout.breathe(rt, wide, 41, tight) - rt <= 1);
+    }
+
+    /**
+     * Pagina Area del T9 (5 voci: 1x1, 5x5, 7x7, 9x9, 3x3) e del T7/T8 (4 voci) con le etichette corte «Area 7x7» (≈ 48 px):
+     * a GUI 2, 3 e 4 su 1280x720 trovano un raggio senza sovrapposizioni e dentro la finestra, anche col centro «Indietro»,
+     * e dopo breathe() restano dentro.
+     */
+    @Test
+    void areaPageFitsAtEveryGuiScaleOn720p() {
+        // 1280x720 a GUI 2 e 3 (a 4 non esiste: Minecraft vuole almeno 320x240, e 1280x720 darebbe 320x180, qui provato lo stesso),
+        // 1920x1080 a GUI 4 (480x270)
+        int[][] windows = {{640, 360}, {426, 240}, {320, 180}, {480, 270}};
+        for (int[] win : windows) {
+            int w = win[0], h = win[1], cx = w / 2, cy = h / 2; // imageHeight 256 centrata: il centro è a metà finestra
+            for (int n = 4; n <= 5; n++) {
+                int[] labels = new int[n];
+                Arrays.fill(labels, 48);
+                // come layout(): prima con 22 px per i suggerimenti sotto le etichette, poi senza
+                int[] bounds = {-cx, -cy, w - cx - 1, h - cy - 22};
+                int r = WorkstaffMenuLayout.radius(labels, 41, bounds);
+                if (r < 0) {
+                    bounds = new int[]{-cx, -cy, w - cx - 1, h - cy - 1};
+                    r = WorkstaffMenuLayout.radius(labels, 41, bounds);
+                }
+                assertTrue(r >= 0, n + " voci a " + w + "x" + h + ": nessun raggio");
+                r = WorkstaffMenuLayout.breathe(r, labels, 41, bounds);
+                var rects = WorkstaffMenuLayout.rects(r, labels, 41);
+                assertFalse(WorkstaffMenuLayout.overlap(rects), n + " voci a " + w + "x" + h + ": sovrapposte al raggio " + r);
+                int[] fb = bounds;
+                assertTrue(rects.stream().allMatch(a -> a[0] >= fb[0] && a[1] >= fb[1] && a[2] <= fb[2] && a[3] <= fb[3]),
+                        n + " voci a " + w + "x" + h + ": fuori dalla finestra al raggio " + r);
+            }
+        }
+    }
+
+    /** Col pentagono i tasti di movimento sono 4: su, destra, giù (la voce in basso a sinistra), sinistra; la quarta resta al mouse. */
+    @Test
+    void pentagonKeysReachFourOfFive() {
+        int[][] v = WorkstaffMenuLayout.vertices(5, 60);
+        assertEquals(0, WorkstaffMenuLayout.pick(v, 0, -1));
+        assertEquals(1, WorkstaffMenuLayout.pick(v, 1, 0));
+        assertEquals(3, WorkstaffMenuLayout.pick(v, 0, 1)); // pari merito tra le due voci in basso: l'ultima in senso orario
+        assertEquals(4, WorkstaffMenuLayout.pick(v, -1, 0));
     }
 }

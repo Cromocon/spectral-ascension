@@ -1945,6 +1945,7 @@ def main():
             "larger_area": "Larger Area",
             "larger_area.tooltip_7x7": "7x7 area",
             "larger_area.tooltip_9x9": "7x7 and 9x9 areas",
+            "area": "Area %s",
             "7x7": "Select 7x7 mining mode",
             "9x9": "Select 9x9 mining mode",
             "drops": "Drops",

@@ -37,8 +37,7 @@ import java.util.List;
  * La griglia di Spectrum ha posti fissi (su/destra/giù/sinistra) e metodi di disegno non accessibili: è ridisegnata qui.
  * <pre>
  * principale:  su Area, destra tasto destro on/off, giù proiettili on/off, sinistra Incantesimi; centro (puntino) chiude
- * Area:        su 1x1, destra 5x5, giù "Area più grande", sinistra 3x3
- *   Area più grande: 7x7, 9x9 (solo Alloy; senza, 7x7 da sola in alto)
+ * Area:        tutte le aree del tier sui vertici di un poligono, dall'alto in senso orario: 1x1, 5x5, 7x7, 9x9 (solo Alloy), 3x3
  * Incantesimi: su Silk Touch, destra Resonance, giù "Drop", sinistra Fortune
  *   Drop:        Foundry on/off, Inventory Insertion on/off (solo T8+; senza, Foundry da sola in alto)
  * </pre>
@@ -72,25 +71,18 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
         WorkstaffDrops drops = WorkstaffOption.drops(stack);
         boolean silk = WorkstaffOption.has(stack, Enchantments.SILK_TOUCH);
 
-        // --- Area più grande: 7x7 (T7+), 9x9 (solo Alloy) ---
-        List<Entry> large = new ArrayList<>();
-        large.add(text("7x7", Component.translatable(GUI + "7x7"), () -> select(WorkstaffOption.SELECT_7x7),
-                Component.translatable(GUI + "7x7"), cost(free, 3)));
-        boolean nine = WorkstaffOption.SELECT_9x9.allowedFor(tier);
-        if (nine) {
-            large.add(text("9x9", Component.translatable(GUI + "9x9"), () -> select(WorkstaffOption.SELECT_9x9),
-                    Component.translatable(GUI + "9x9"), cost(true, 4)));
+        // --- Area: tutte le aree del tier in una pagina sola, sui vertici di un poligono (1x1, 5x5, 7x7, 9x9 solo Alloy, 3x3:
+        // con 4 voci stanno dov'erano nella griglia di Spectrum). Etichette corte («Area 7x7»): quelle di Spectrum («Select 7x7
+        // mining mode») con 5 voci non entrano nelle finestre basse (426x240 = GUI 3 su 1280x720).
+        List<Entry> areas = new ArrayList<>();
+        areas.add(area("1x1", () -> select(WorkstaffOption.SELECT_1x1)));
+        areas.add(area("5x5", () -> select(WorkstaffOption.SELECT_5x5)));
+        areas.add(area("7x7", () -> select(WorkstaffOption.SELECT_7x7), cost(free, 3)));
+        if (WorkstaffOption.SELECT_9x9.allowedFor(tier)) {
+            areas.add(area("9x9", () -> select(WorkstaffOption.SELECT_9x9), cost(true, 4)));
         }
-        Page largePage = new Page(large, false);
-
-        // --- Area: come Spectrum, più l'area più grande ---
-        Page rangePage = new Page(List.of(
-                text("1x1", Component.translatable("item.spectrum.workstaff.gui.1x1"), () -> select(WorkstaffOption.SELECT_1x1)),
-                text("5x5", Component.translatable("item.spectrum.workstaff.gui.5x5"), () -> select(WorkstaffOption.SELECT_5x5)),
-                item(Items.DEEPSLATE, Component.translatable(GUI + "larger_area"), () -> open(largePage),
-                        Component.translatable(GUI + "larger_area"),
-                        Component.translatable(GUI + (nine ? "larger_area.tooltip_9x9" : "larger_area.tooltip_7x7")).withStyle(ChatFormatting.GRAY)),
-                text("3x3", Component.translatable("item.spectrum.workstaff.gui.3x3"), () -> select(WorkstaffOption.SELECT_3x3))), false);
+        areas.add(area("3x3", () -> select(WorkstaffOption.SELECT_3x3)));
+        Page rangePage = new Page(areas, false);
 
         // --- Drop: Foundry (T7+), Inventory Insertion (T8+) ---
         List<Component> foundryTip = new ArrayList<>(List.of(
@@ -144,6 +136,11 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
 
     private static Entry item(Item item, Component label, Runnable action, Component... tooltip) {
         return new Entry(item.getDefaultInstance(), null, label, action, List.of(tooltip));
+    }
+
+    /** Una voce dell'area: la misura nella casella, «Area 7x7» sotto, e (7x7, 9x9) il costo nel tooltip. */
+    private static Entry area(String size, Runnable action, Component... tooltip) {
+        return text(size, Component.translatable(GUI + "area", size), action, tooltip);
     }
 
     private static Entry text(String inner, Component label, Runnable action, Component... tooltip) {
@@ -218,7 +215,10 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
         int controlsY = Math.min(Math.max(topPos + 228, cy + bottom + 3), height - 19);
         // finestra bassa (1280×720 a GUI 3): sotto le etichette non c'è posto per le due righe, che coprirebbero la più bassa; se sopra le voci ce n'è, vanno lì
         int above = cy + WorkstaffMenuLayout.top(WorkstaffMenuLayout.rects(r, labels, centerLabel)) - 22;
-        if (cy + bottom + 3 > height - 19 && above >= -3) controlsY = Math.max(above, 0); // fino a 3 px di meno: la riga ha 1-2 px d'aria sopra le lettere
+        if (cy + bottom + 3 > height - 19) {
+            // fino a 3 px di meno: la riga ha 1-2 px d'aria sopra le lettere; né sopra né sotto c'è posto (finestra minuscola, es. 320×180): niente suggerimenti, meglio che coprire le etichette
+            controlsY = above >= -3 ? Math.max(above, 0) : -1;
+        }
         return new Layout(cx, cy, WorkstaffMenuLayout.vertices(labels.length, r), controlsY);
     }
 
@@ -310,8 +310,10 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
             }
             graphics.drawCenteredString(font, e.label(), x + 19, y + 40, color);
         }
-        graphics.drawCenteredString(font, CONTROLS_1, l.cx(), l.controlsY(), color);
-        graphics.drawCenteredString(font, CONTROLS_2, l.cx(), l.controlsY() + 10, color);
+        if (l.controlsY() >= 0) {
+            graphics.drawCenteredString(font, CONTROLS_1, l.cx(), l.controlsY(), color);
+            graphics.drawCenteredString(font, CONTROLS_2, l.cx(), l.controlsY() + 10, color);
+        }
 
         int hovered = hovered(l, mouseX, mouseY);
         if (hovered >= 0 && hovered < l.v().length && !page.options().get(hovered).tooltip().isEmpty()) {

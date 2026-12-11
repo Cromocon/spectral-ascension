@@ -34,25 +34,22 @@ public final class WorkstaffMenuLayout {
 
     /**
      * Voce verso cui punta il tasto di movimento (direzione dx, dy dal centro): quella con l'angolo più piccolo, sotto
-     * i 90°. -1 (si resta fermi) se non ce n'è nessuna o se due sono a pari merito (es. giù nel triangolo).
+     * i 90°. A pari merito (es. «giù» nel triangolo o nel pentagono, che ha due vertici in basso) vince l'ultima in senso
+     * orario: i tasti sono 4, con 5 voci una resta raggiungibile solo col mouse. -1 (si resta fermi) se nessuna è sotto i 90°.
      */
     public static int pick(int[][] v, int dx, int dy) {
         int best = -1;
         double bestAngle = 90;
-        boolean tie = false;
         for (int i = 0; i < v.length; i++) {
             double len = Math.hypot(v[i][0], v[i][1]);
             if (len == 0) continue;
             double angle = Math.toDegrees(Math.acos((v[i][0] * dx + v[i][1] * dy) / len / Math.hypot(dx, dy)));
-            if (angle < bestAngle - 1) {
+            if (angle < bestAngle - 1 || (best >= 0 && Math.abs(angle - bestAngle) <= 1)) {
                 best = i;
-                bestAngle = angle;
-                tie = false;
-            } else if (best >= 0 && Math.abs(angle - bestAngle) <= 1) {
-                tie = true;
+                bestAngle = Math.min(angle, bestAngle);
             }
         }
-        return tie ? -1 : best;
+        return best;
     }
 
     /**
