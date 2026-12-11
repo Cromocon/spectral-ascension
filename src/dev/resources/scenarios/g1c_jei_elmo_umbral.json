@@ -1,0 +1,105 @@
+{
+ "description": "JEI: ricetta elmo Umbral con stivali restituiti, a GUI scale 3/2/4",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "advancement grant @s everything"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:umbral_helmet",
+   "wait": 20
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    300,
+    150
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "elmo_scala3"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    300,
+    150
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "elmo_scala2"
+  },
+  {
+   "action": "gui_scale",
+   "value": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    300,
+    150
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "elmo_scala4"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement revoke @s everything"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+// Proposta (tester, 2026-12-04). Solo sviluppo: componenti reali degli stivali T6-T9 appena dati.
+{
+ "description": "Componenti (incantesimi) degli stivali T6-T9 appena dati",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "clear @s"
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "give @s spectral_ascension:trichromatic_boots"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "assert_item",
+   "item": "spectral_ascension:trichromatic_boots",
+   "dump": true
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Inventory[{Slot:100b}]"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "give @s spectral_ascension:umbral_boots"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "assert_item",
+   "item": "spectral_ascension:umbral_boots",
+   "dump": true
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "item replace entity @s armor.feet with spectral_ascension:umbral_boots"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Inventory[{Slot:100b}]"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "give @s spectral_ascension:argent_boots"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "assert_item",
+   "item": "spectral_ascension:argent_boots",
+   "dump": true
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "item replace entity @s armor.feet with spectral_ascension:argent_boots"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Inventory[{Slot:100b}]"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "give @s spectral_ascension:prismatic_boots"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "assert_item",
+   "item": "spectral_ascension:prismatic_boots",
+   "dump": true
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "item replace entity @s armor.feet with spectral_ascension:prismatic_boots"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Inventory[{Slot:100b}]"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "gamemode creative"
+  }
+ ]
+}

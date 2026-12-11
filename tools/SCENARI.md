@@ -225,6 +225,17 @@ Esempi completi in `craft_t6.json`.
 - `bilanciamento_armatura`: set di armatura T6-T9 indossato, attributi con `/attribute` e tooltip dei quattro pezzi (bilanciamento del 2026-12-04).
 - `jei_t9_ingredienti`: ricette T9 in JEI (Colorful Shooting Star o Pure Diamond). Dopo `sblocchi`: `tools/run_auto.sh --jei --scenario sblocchi,jei_t9_ingredienti`.
 - `ritocchi_ui` (2026-12-11): i tre ritocchi UI della release 1.2.0 a GUI scale 3 e 2, nella lingua di `options.txt` (da lanciare una volta per lingua, `lang:` in `run/client/options.txt`; copiare gli screenshot fra una lingua e l'altra, la cartella si svuota): pagina Incantesimi della workstaff T7 (etichetta Bottino e testo dei comandi), pagina Drop della T8 («Indietro» e «Spegni Inventory Insertion»), pagina «Il set completo» del T9 nel libro («Ink bianco»). `tools/run_auto.sh --scenario ritocchi_ui --size 1280x720`.
+- Scenari del Tester (copiati da `design/test_in_gioco/scenari_proposti/` il 2026-12-11; quelli con lo stesso nome già nel repo sono rimasti com'erano):
+  - `g1_caduta_confronto`: Confronto del danno da caduta (21 blocchi) con e senza set T9 / Feather Falling IV.
+  - `g1_libro`: Pagine del libro (general, T6-T9, leghe, mazza) nella lingua di options.txt: testi, colori, impaginazione.
+  - `g1_stivali_craft_ff`: Craft degli stivali T7/T8/T9: Feather Falling del risultato.
+  - `g1_stivali_dump`: Componenti (incantesimi) degli stivali T6-T9 appena dati.
+  - `g1_stivali_tooltip`: Tooltip degli stivali T6-T9: Fire Protection solo T6, Feather Falling principale T7-T9.
+  - `g1c_jei_elmo_tooltip`: JEI elmo Umbral: tooltip degli stivali restituiti a scala 3 e 2.
+  - `g1c_jei_elmo_umbral`: JEI: ricetta elmo Umbral con stivali restituiti, a GUI scale 3/2/4.
+  - `icone_armatura`: Icone armatura T6/T7/T8 (elmo, gambali, stivali) nella hotbar su sfondo chiaro e scuro.
+  - `jei_armatura_t7_t8`: JEI: ricette con le icone armatura T7/T8 ritoccate.
+  - `pv_*` (armatura in movimento, terza persona davanti, FOV 55, `move` con `keep`; 3 scatti per segmento): `pv_t6`, `pv_t7`, `pv_t8`, `pv_t9` (set completo che cammina, corre, accovacciato), `pv_strafe_t6`-`t9` (passo laterale), `pv_lati_t6`-`t8` (viste laterali), `pv_gambali_t6`-`t8` (solo gambali), `pv_mix1`-`mix4` (pezzi di tier diversi: elmo/corazza/gambali/stivali). A x 300, z 296; vanno lanciati uno alla volta (`--scenario pv_t6`).
 
 ## Scenario `sblocchi`: tutte le ricette visibili
 

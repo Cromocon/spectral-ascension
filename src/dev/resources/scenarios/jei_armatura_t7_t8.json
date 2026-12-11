@@ -1,0 +1,24 @@
+// Proposta (tester, 2026-12-04). Solo sviluppo, da lanciare DOPO sblocchi:
+//   tools/run_auto.sh --jei --scenario sblocchi,jei_armatura_t7_t8
+// Apre JEI sulla ricetta Fusion Shrine di elmo/gambali T7 e di elmo/gambali/stivali T8 (icona risultato e ingredienti del tier sotto).
+{
+  "description": "JEI: ricette con le icone armatura T7/T8 ritoccate",
+  "steps": [
+    {"action": "wait", "ticks": 40},
+    {"action": "open_screen", "screen": "jei", "item": "spectral_ascension:umbral_helmet", "wait": 20},
+    {"action": "screenshot", "name": "jei_umbral_helmet"},
+    {"action": "close_screen"},
+    {"action": "open_screen", "screen": "jei", "item": "spectral_ascension:umbral_leggings", "wait": 20},
+    {"action": "screenshot", "name": "jei_umbral_leggings"},
+    {"action": "close_screen"},
+    {"action": "open_screen", "screen": "jei", "item": "spectral_ascension:argent_helmet", "wait": 20},
+    {"action": "screenshot", "name": "jei_argent_helmet"},
+    {"action": "close_screen"},
+    {"action": "open_screen", "screen": "jei", "item": "spectral_ascension:argent_leggings", "wait": 20},
+    {"action": "screenshot", "name": "jei_argent_leggings"},
+    {"action": "close_screen"},
+    {"action": "open_screen", "screen": "jei", "item": "spectral_ascension:argent_boots", "wait": 20},
+    {"action": "screenshot", "name": "jei_argent_boots"},
+    {"action": "close_screen"}
+  ]
+}

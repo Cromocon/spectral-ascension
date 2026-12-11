@@ -1,0 +1,253 @@
+// Proposta (tester, 2026-12-04), test B su sa-g1. Solo sviluppo.
+{
+ "description": "Pagine del libro (general, T6-T9, leghe, mazza) nella lingua di options.txt: testi, colori, impaginazione",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "advancement grant @s everything"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:general/spectral_ascension",
+   "page": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_general_p0"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:general/spectral_ascension",
+   "page": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_general_p2"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t6_equipment",
+   "page": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t6_p0"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t6_equipment",
+   "page": 16
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t6_p16"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t7_equipment",
+   "page": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t7_p0"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t7_equipment",
+   "page": 12
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t7_p12"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t7_equipment",
+   "page": 16
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t7_p16"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t8_equipment",
+   "page": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t8_p0"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t8_equipment",
+   "page": 12
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t8_p12"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t8_equipment",
+   "page": 16
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t8_p16"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t9_equipment",
+   "page": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t9_p0"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t9_equipment",
+   "page": 12
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t9_p12"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t9_equipment",
+   "page": 16
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_t9_p16"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_alloys",
+   "page": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_leghe_p0"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_alloys",
+   "page": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_leghe_p2"
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_bedrock_mace",
+   "page": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_mazza_p0"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement revoke @s everything"
+   ]
+  }
+ ]
+}
