@@ -1977,8 +1977,7 @@ def main():
     # sono quelle dei bident glass crest di Spectrum (item.spectrum.*_glass_crest_bident.tooltip*).
     for code, text in (("en_us", {"mode": "Mode: %s", "mode.off": "Off", "mode.ferocious": "Ferocious",
                                   "mode.fractal": "Fractal", "switch_hint": "Sneak + Use: mode menu",
-                                  "stored": "Stored for %s: %s", "inactive": "Inactive in %s: %s",
-                                  "enchantments": "%s enchantments", "enchantments.one": "%s enchantment"}),
+                                  "stored": "Stored for %s: %s", "inactive": "Inactive in %s: %s"}),
 ):
         for key, value in text.items():
             lang[code][f"item.{MOD}.bident.{key}"] = value

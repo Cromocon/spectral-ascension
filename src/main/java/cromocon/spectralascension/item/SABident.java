@@ -14,10 +14,12 @@ import de.dafuqs.spectrum.items.tools.FerociousBidentItem;
 import de.dafuqs.spectrum.items.tools.FractalBidentItem;
 import de.dafuqs.spectrum.items.tools.MalachiteBidentItem;
 import de.dafuqs.spectrum.registries.SpectrumAdvancements;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -256,7 +258,7 @@ public class SABident extends MalachiteBidentItem implements SlotBackgroundEffec
                 tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".bident." + key,
                                 Component.translatable("item." + SpectralAscension.MOD_ID + ".bident.mode." + other.getSerializedName())
                                         .withStyle(other.color()),
-                                enchantmentCount(set.size()))
+                                enchantmentList(set))
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
         }
@@ -269,9 +271,18 @@ public class SABident extends MalachiteBidentItem implements SlotBackgroundEffec
         }
     }
 
-    /** "3 enchantments" / "1 enchantment": quanti incantesimi sono memorizzati o non attivi (niente elenco: era troppo lungo). */
-    private static Component enchantmentCount(int count) {
-        return Component.translatable("item." + SpectralAscension.MOD_ID + ".bident.enchantments" + (count == 1 ? ".one" : ""), count);
+    /** "Looting III, Riptide II": nomi degli incantesimi col livello, separati da virgole. */
+    private static Component enchantmentList(ItemEnchantments enchantments) {
+        MutableComponent list = Component.empty();
+        boolean first = true;
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : enchantments.entrySet()) {
+            if (!first) {
+                list.append(", ");
+            }
+            list.append(Enchantment.getFullname(e.getKey(), e.getIntValue()));
+            first = false;
+        }
+        return list;
     }
 
     /** "Modalità: Ferocious", col colore della modalità. Usata dal tooltip e dal messaggio sopra la hotbar. */
