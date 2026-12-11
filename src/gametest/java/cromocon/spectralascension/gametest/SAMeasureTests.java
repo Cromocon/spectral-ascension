@@ -1,6 +1,9 @@
 package cromocon.spectralascension.gametest;
 
 import cromocon.spectralascension.SpectralAscension;
+import cromocon.spectralascension.item.WorkstaffArea;
+import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
+import net.minecraft.core.Direction;
 import de.dafuqs.arrowhead.api.ArrowheadCrossbow;
 import de.dafuqs.spectrum.entity.entity.BedrockFishingHook;
 import net.minecraft.core.BlockPos;
@@ -81,6 +84,53 @@ public final class SAMeasureTests {
             }
         }
         throw new IllegalStateException("campo " + name + " non trovato in " + type);
+    }
+
+    // ---------- 0. Budget: scavo ad area del Workstaff Prismatic ----------
+
+    /** Budget per UN'area 9×9 (mediana di AREA_RUNS scavi): vedi measure_workstaff_area_budget. */
+    private static final long AREA_BUDGET_MS = 500;
+    private static final int AREA_WARMUP = 3, AREA_RUNS = 15;
+
+    /**
+     * Scavo dell'area più grande (Workstaff Prismatic = tier Alloy, AOE 4 = 9×9, gratis) su un muro di pietra, con
+     * destroyBlock sul blocco mirato come fa il gioco. Misura con System.nanoTime la mediana di AREA_RUNS scavi (dopo
+     * AREA_WARMUP di riscaldamento) e fallisce se supera AREA_BUDGET_MS per area, o se l'area non viene scavata tutta.
+     * La soglia (500 ms) è larga di proposito: in locale un'area costa pochi ms (vedi il log, riga "misura:"), i runner
+     * di GitHub sono più lenti e rumorosi; il budget serve a prendere un'esplosione (cento volte più lento), non una
+     * variazione del 30%. Gira solo nel workflow settimanale bounds.yml (-Pmeasure).
+     */
+    @GameTest(template = EMPTY, batch = "sa_measure_area_budget", timeoutTicks = 600)
+    public static void measure_workstaff_area_budget(GameTestHelper helper) {
+        BlockPos feet = helper.absolutePos(new BlockPos(0, 110, 0));
+        BlockPos center = feet.offset(0, 1, 2);
+        ServerPlayer player = mockPlayer(helper);
+        aim(player, feet, 0.0F, 0.0F); // verso +Z, la faccia nord del muro
+        unlockInk(helper, player);
+        ItemStack staff = enchanted(helper, ours("prismatic_workstaff"));
+        staff.set(SpectrumDataComponentTypes.AOE, 4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, staff);
+        List<BlockPos> area = WorkstaffArea.positions(center, Direction.NORTH, 4);
+        List<Long> millis = new ArrayList<>();
+        for (int run = 0; run < AREA_WARMUP + AREA_RUNS; run++) {
+            for (int dx = -5; dx <= 5; dx++)
+                for (int dy = -3; dy <= 9; dy++) helper.getLevel().setBlockAndUpdate(center.offset(dx, dy, 0), Blocks.STONE.defaultBlockState());
+            long start = System.nanoTime();
+            player.gameMode.destroyBlock(center);
+            long ns = System.nanoTime() - start;
+            long left = area.stream().filter(p -> !helper.getLevel().getBlockState(p).isAir()).count();
+            if (left != 0) throw new IllegalStateException("area non scavata del tutto: " + left + "/" + area.size() + " blocchi rimasti");
+            clearAround(helper, center, 14);
+            if (run >= AREA_WARMUP) millis.add(ns / 1_000_000);
+        }
+        for (int dx = -5; dx <= 5; dx++)
+            for (int dy = -3; dy <= 9; dy++) helper.getLevel().removeBlock(center.offset(dx, dy, 0), false);
+        List<Long> sorted = millis.stream().sorted().toList();
+        long median = sorted.get(sorted.size() / 2);
+        log("scavo area 9x9 (Workstaff Prismatic, {} blocchi): mediana {} ms, min {} ms, max {} ms su {} scavi (budget {} ms)",
+                area.size() + 1, median, sorted.getFirst(), sorted.getLast(), AREA_RUNS, AREA_BUDGET_MS);
+        if (median > AREA_BUDGET_MS) helper.fail("scavo ad area oltre il budget: mediana " + median + " ms > " + AREA_BUDGET_MS + " ms");
+        else helper.succeed();
     }
 
     // ---------- 1. Balestra: Quick Charge ----------

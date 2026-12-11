@@ -65,4 +65,13 @@ public class WorkstaffMenu extends QuickNavigationGridScreenHandler {
         WorkstaffOption option = WorkstaffOption.byIndex(optionIndex);
         return option != null && stillValid(player) && WorkstaffOption.apply(player, stack, option);
     }
+
+    /**
+     * Pulsante del menu (client: {@code handleInventoryButtonClick}): l'id è l'ordinale di {@link WorkstaffOption}. Il
+     * server ha già controllato che sia il menu aperto e {@link #stillValid}; il resto lo fa {@link #select}.
+     */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        return select(player, id);
+    }
 }

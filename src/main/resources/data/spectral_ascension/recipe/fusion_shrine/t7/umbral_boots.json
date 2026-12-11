@@ -17,6 +17,27 @@
   "ingredients": [
     "spectral_ascension:trichromatic_boots",
     {
+      "item": "minecraft:enchanted_book",
+      "predicates": {
+        "minecraft:stored_enchantments": [
+          {
+            "enchantments": "minecraft:feather_falling",
+            "levels": {
+              "min": 5,
+              "max": 5
+            }
+          }
+        ]
+      },
+      "preview_components": {
+        "minecraft:stored_enchantments": {
+          "levels": {
+            "minecraft:feather_falling": 5
+          }
+        }
+      }
+    },
+    {
       "tag": "c:ingots/vibranium",
       "count": 4
     },
@@ -27,14 +48,7 @@
   ],
   "result": {
     "id": "spectral_ascension:umbral_boots",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:fire_protection": 8
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t7/umbral_boots"
 }

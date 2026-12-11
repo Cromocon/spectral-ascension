@@ -20,8 +20,9 @@ import java.util.stream.Stream;
 import static cromocon.spectralascension.gametest.SATestUtil.mockPlayer;
 
 /**
- * Le due correzioni della 0.4.0 con le mod VERE di ATM10 (dev: {@code ./gradlew runGameTestServer -Patm}: jar in libs/atm,
- * copiati in sola lettura dall'istanza, e lo script KubeJS delle leghe di ATM10). Senza quelle mod il generatore restituisce
+ * Le due correzioni della 0.4.0 con le mod VERE di ATM10 (dev: {@code ./gradlew runGameTestServer -Patm}: jar da libs/atm,
+ * copiati in sola lettura dall'istanza, oppure da curse.maven se libs/atm manca; lo script KubeJS delle leghe da
+ * libs/atm/kubejs oppure scaricato da fetchAtmScripts a un commit fissato di ATM-10). Senza quelle mod il generatore restituisce
  * una lista vuota: la run normale resta identica. I test leggono il RecipeManager del server appena avviato, SENZA /reload.
  */
 @GameTestHolder(SpectralAscension.MOD_ID)

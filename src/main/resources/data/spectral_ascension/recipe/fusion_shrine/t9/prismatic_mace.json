@@ -33,24 +33,13 @@
       "count": 1
     },
     {
-      "item": "spectrum:colorful_shooting_star",
-      "count": 1
-    },
-    {
       "item": "spectrum:stardust",
       "count": 32
     }
   ],
   "result": {
     "id": "spectral_ascension:prismatic_mace",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:wind_burst": 10
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t9/prismatic_mace"
 }

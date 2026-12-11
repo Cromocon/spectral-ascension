@@ -95,7 +95,7 @@ public final class SAFunctionTests {
     }
 
     private static List<ItemEntity> drops(GameTestHelper helper, BlockPos pos) {
-        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2));
+        return itemsIn(helper.getLevel(), new AABB(pos).inflate(2));
     }
 
     private static boolean dropped(GameTestHelper helper, BlockPos pos, Predicate<ItemStack> what) {
@@ -112,7 +112,15 @@ public final class SAFunctionTests {
      * (le frecce del test della balestra le attraversano).
      */
     static BlockPos slot(GameTestHelper helper, int row) {
-        BlockPos base = helper.absolutePos(new BlockPos(0, 110 + 8 * row, 0));
+        return clearSlot(helper, helper.absolutePos(new BlockPos(0, 110 + 8 * row, 0)));
+    }
+
+    /** Come {@link #slot}, ma al centro del chunk dell'origine (vedi {@link SATestUtil#inOriginChunk}): per i test sincroni sensibili ai chunk. */
+    static BlockPos centeredSlot(GameTestHelper helper, int row) {
+        return clearSlot(helper, inOriginChunk(helper, 110 + 8 * row));
+    }
+
+    private static BlockPos clearSlot(GameTestHelper helper, BlockPos base) {
         for (BlockPos p : BlockPos.betweenClosed(base.offset(-2, -1, -2), base.offset(2, 5, 2))) {
             helper.getLevel().setBlockAndUpdate(p, p.getY() == base.getY() - 1 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
         }
@@ -123,7 +131,7 @@ public final class SAFunctionTests {
 
     /**
      * Danno totale (attributo + 1 della mano) e velocità d'attacco attesi per ogni arma e attrezzo, dalla tabella di
-     * SATier e SAItems (regola +25% per tier); velocità della freccia della balestra 2,0 / 2,5 / 3,1 / 3,9 (× la glass crest
+     * SATier e SAItems (bonus del tier 14 / 35 / 51 / 67, variante B); velocità della freccia della balestra 2,0 / 2,5 / 3,1 / 3,9 (× la glass crest
      * 1,5 come base); incantabilità del tier.
      */
     /** Tipi di shooting star: pesi 10/10/10/35/35 % (mixin ShootingStarVariantMixin), a seed fisso, ±1 punto. */
@@ -181,15 +189,15 @@ public final class SAFunctionTests {
         List<String> problems = new ArrayList<>(), report = new ArrayList<>();
         // tipo → {danno T6, T7, T8, Alloy, velocità d'attacco}
         Map<String, double[]> table = Map.of(
-                "sword", new double[]{19, 24, 30, 37, 1.6},
-                "axe", new double[]{20, 25, 31, 39, 1.0},
-                "shovel", new double[]{16, 20, 25, 31, 1.0},
-                "hoe", new double[]{17, 21, 27, 33, 4.0},
-                "ultra_greatsword", new double[]{20, 25, 31, 39, 1.2},
-                "workstaff", new double[]{16, 20, 25, 31, 1.2},
+                "sword", new double[]{19, 40, 56, 72, 2.0},
+                "axe", new double[]{20, 41, 57, 74, 1.0},
+                "shovel", new double[]{16, 36, 51, 66, 1.0},
+                "hoe", new double[]{17, 37, 53, 68, 4.0},
+                "ultra_greatsword", new double[]{20, 41, 57, 74, 1.2},
+                "workstaff", new double[]{16, 36, 51, 66, 1.2},
                 // mazza (2026-11-25): come lo spadone, velocità vanilla 0,6
-                "mace", new double[]{20, 25, 31, 39, 0.6},
-                // bident: il parametro "danno" di SAItems (15 / 18 / 21 / 24, NON segue il +25%) è l'attributo; col +1 della
+                "mace", new double[]{20, 41, 57, 74, 0.6},
+                // bident: il parametro "danno" di SAItems (15 / 18 / 21 / 24, non usa il bonus del tier) è l'attributo; col +1 della
                 // mano 16 / 19 / 22 / 25
                 "bident", new double[]{16, 19, 22, 25, 1.8});
         int speedCol = TIERS.size();
@@ -399,7 +407,7 @@ public final class SAFunctionTests {
         for (SATier tier : TIERS) {
             var sword = (SATools.UltraGreatsword) item(tier, "ultra_greatsword");
             String id = id(sword);
-            BlockPos base = slot(helper, row++);
+            BlockPos base = centeredSlot(helper, row++); // lo zombie a 2 blocchi deve stare nel chunk caldo dell'origine
             ServerPlayer player = mockPlayer(helper);
             aim(player, base, 0, 0);
             unlockInk(helper, player);
@@ -998,6 +1006,7 @@ public final class SAFunctionTests {
             golem.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
             golem.setHealth(1000);
             ServerPlayer player = mockPlayer(helper);
+            noCrit(player);
             aim(player, helper.absolutePos(new BlockPos(1, 2, 4)), 180, 0);
             var bident = new de.dafuqs.spectrum.entity.entity.BidentEntity(helper.getLevel());
             bident.setPickupItemStack(enchanted(helper, item(tier, "bident")));
@@ -1014,5 +1023,16 @@ public final class SAFunctionTests {
             bident.discard();
         }
         finish(helper, "bident, danno da lancio", problems, report);
+    }
+
+    /**
+     * Apothic Attributes tira un critico (x1,5) sul danno inflitto dal giocatore con la sua probabilità di base (5%):
+     * il danno del lancio misurato diventava casuale. Si azzera il crit_chance del giocatore finto; senza la mod non fa nulla.
+     */
+    private static void noCrit(ServerPlayer player) {
+        net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+                .getHolder(net.minecraft.resources.ResourceLocation.parse("apothic_attributes:crit_chance"))
+                .map(player::getAttribute)
+                .ifPresent(inst -> inst.setBaseValue(0));
     }
 }

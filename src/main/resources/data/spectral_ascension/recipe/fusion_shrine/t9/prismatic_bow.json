@@ -29,8 +29,8 @@
       "count": 1
     },
     {
-      "item": "spectrum:colorful_shooting_star",
-      "count": 1
+      "item": "spectrum:pure_diamond",
+      "count": 4
     },
     {
       "item": "spectrum:stardust",
@@ -39,14 +39,7 @@
   ],
   "result": {
     "id": "spectral_ascension:prismatic_bow",
-    "count": 1,
-    "components": {
-      "minecraft:enchantments": {
-        "levels": {
-          "minecraft:power": 11
-        }
-      }
-    }
+    "count": 1
   },
   "required_advancement": "spectral_ascension:unlocks/equipment/t9/prismatic_bow"
 }

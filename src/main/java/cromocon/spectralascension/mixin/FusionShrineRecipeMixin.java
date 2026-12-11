@@ -8,6 +8,8 @@ import cromocon.spectralascension.item.SABident;
 import cromocon.spectralascension.item.SAEnchantCap;
 import cromocon.spectralascension.registry.SAComponents;
 import cromocon.spectralascension.item.SAInkBootsItem;
+import cromocon.spectralascension.item.SATier;
+import de.dafuqs.spectrum.api.block.MultiblockCrafter;
 import de.dafuqs.spectrum.components.InkStorageComponent;
 import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
 import de.dafuqs.spectrum.items.trinkets.AzureDikeAmuletItem;
@@ -15,7 +17,10 @@ import de.dafuqs.spectrum.items.trinkets.RingOfAerialGraceItem;
 import de.dafuqs.spectrum.api.recipe.IngredientStack;
 import de.dafuqs.spectrum.blocks.fusion_shrine.FusionShrineBlockEntity;
 import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
@@ -48,6 +53,10 @@ import javax.annotation.Nullable;
  * <p>
  * Stesso schema per l'armatura: gli stivali T6/T9 ricevono l'Ink dell'accessorio fuso (SAInkBootsItem); negli upgrade
  * di tier il potenziamento del pezzo di partenza si congela in spectral_ascension:dike_bonus (vedi SAArmorSet).
+ * <p>
+ * Stivali T6 fusi in un altro pezzo (elmo T7, 2026-12-04): la Shrine li consuma e, alla fine di craft (RETURN), ne esce
+ * una copia identica senza Fire Protection, quanti ne sono stati davvero consumati (conteggio letto a HEAD meno quello
+ * dopo craft: senza consumo non esce niente, quindi nessun duplicato).
  */
 @Mixin(value = FusionShrineRecipe.class, remap = false)
 public abstract class FusionShrineRecipeMixin {
@@ -100,11 +109,20 @@ public abstract class FusionShrineRecipeMixin {
     @Unique
     @Nullable
     private InkStorageComponent spectral_ascension$accessoryInk;
+    /** Stivali T6 fra gli ingredienti (non primi): lo stack nello slot della Shrine e una copia com'era a HEAD. */
+    @Unique
+    @Nullable
+    private ItemStack spectral_ascension$bootsSlot;
+    @Unique
+    @Nullable
+    private ItemStack spectral_ascension$bootsBefore;
 
     @Inject(method = "craft", at = @At("HEAD"))
     private void spectral_ascension$readArmorInputs(Level world, FusionShrineBlockEntity shrine, CallbackInfo ci) {
         spectral_ascension$frozenDike = null;
         spectral_ascension$accessoryInk = null;
+        spectral_ascension$bootsSlot = null;
+        spectral_ascension$bootsBefore = null;
         if (!(output.getItem() instanceof SAArmorItem)) {
             return;
         }
@@ -117,9 +135,29 @@ public abstract class FusionShrineRecipeMixin {
                 if (stack.getItem() instanceof AzureDikeAmuletItem || stack.getItem() instanceof RingOfAerialGraceItem) {
                     spectral_ascension$accessoryInk = stack.get(SpectrumDataComponentTypes.INK_STORAGE);
                 }
+                // Primo ingrediente escluso: è l'upgrade T6 -> T7 degli stivali stessi, non va restituito.
+                if (ingredient > 0 && stack.getItem() instanceof SAArmorItem boots && boots.tier() == SATier.T6
+                        && boots.getType() == ArmorItem.Type.BOOTS) {
+                    spectral_ascension$bootsSlot = stack;
+                    spectral_ascension$bootsBefore = stack.copy();
+                }
                 break;
             }
         }
+    }
+
+    @Inject(method = "craft", at = @At("RETURN"))
+    private void spectral_ascension$returnBoots(Level world, FusionShrineBlockEntity shrine, CallbackInfo ci) {
+        ItemStack slot = spectral_ascension$bootsSlot;
+        ItemStack boots = spectral_ascension$bootsBefore;
+        spectral_ascension$bootsSlot = null;
+        spectral_ascension$bootsBefore = null;
+        if (slot == null || boots == null) return;
+        int consumed = boots.getCount() - slot.getCount();
+        if (consumed <= 0) return;
+        // La Fire Protection sparisce (l'Ashen Circlet nell'elmo la rende ridondante, non passa all'elmo); tutto il resto (Ink, dike_bonus, gemme, nome) torna com'era.
+        EnchantmentHelper.updateEnchantments(boots, e -> e.removeIf(h -> h.is(Enchantments.FIRE_PROTECTION)));
+        MultiblockCrafter.spawnItemStackAsEntitySplitViaMaxCount(world, shrine.getBlockPos().above(2), boots, consumed, MultiblockCrafter.RECIPE_STACK_VELOCITY);
     }
 
     @ModifyArg(method = "craft", index = 2, at = @At(value = "INVOKE",

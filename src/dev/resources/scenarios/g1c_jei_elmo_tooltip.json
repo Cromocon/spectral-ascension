@@ -1,0 +1,97 @@
+{
+ "description": "JEI elmo Umbral: tooltip degli stivali restituiti a scala 3 e 2",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "advancement grant @s everything"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:umbral_helmet",
+   "wait": 20
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    57,
+    24
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "tooltip_stivali_scala3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    33,
+    23
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "tooltip_elmo_scala3"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    58,
+    -34
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "tooltip_stivali_scala2"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement revoke @s everything"
+   ]
+  }
+ ]
+}

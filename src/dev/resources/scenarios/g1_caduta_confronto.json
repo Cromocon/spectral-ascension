@@ -1,0 +1,677 @@
+// Proposta (tester, 2026-12-04). Solo sviluppo. Il minimo delle letture Health dopo ogni tp è il danno.
+{
+ "description": "Confronto del danno da caduta (21 blocchi) con e senza set T9 / Feather Falling IV",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty normal",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=!player]",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "log",
+   "text": "CASO senza_armatura: caduta da -40 a -61 (21 blocchi), Health letta ogni ~4 tick"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "effect clear @s",
+    "effect give @s minecraft:instant_health 1 10 true"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "command",
+   "command": "tp @s 420.5 -40 300.5 0 0"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "log",
+   "text": "CASO set_T9_senza_FF: caduta da -40 a -61 (21 blocchi), Health letta ogni ~4 tick"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "effect clear @s",
+    "effect give @s minecraft:instant_health 1 10 true"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s armor.head with spectral_ascension:prismatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "command",
+   "command": "tp @s 420.5 -40 300.5 0 0"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "log",
+   "text": "CASO set_T9_FF_IV: caduta da -40 a -61 (21 blocchi), Health letta ogni ~4 tick"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "effect clear @s",
+    "effect give @s minecraft:instant_health 1 10 true"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s armor.head with spectral_ascension:prismatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots[minecraft:enchantments={levels:{\"minecraft:feather_falling\":4}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "command",
+   "command": "tp @s 420.5 -40 300.5 0 0"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "log",
+   "text": "CASO solo_stivali_FF_IV: caduta da -40 a -61 (21 blocchi), Health letta ogni ~4 tick"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "effect clear @s",
+    "effect give @s minecraft:instant_health 1 10 true"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots[minecraft:enchantments={levels:{\"minecraft:feather_falling\":4}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "command",
+   "command": "tp @s 420.5 -40 300.5 0 0"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  }
+ ]
+}

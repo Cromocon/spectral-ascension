@@ -81,28 +81,26 @@ public class SAArmorItem extends BedrockArmorItem {
         return textures[(int) ((entity.level().getGameTime() / ARMOR_FRAME_TICKS) % armorFrames)];
     }
 
+    /**
+     * Righe nostre del tooltip, sempre tutte: Dike del set (il totale vero, potenziamento degli stivali compreso,
+     * {@link SAArmorSet#tooltipSetDike}); T7 e T8 fuoco, T9 volo e fuoco; poi gli accessori fusi (tutti i pezzi).
+     */
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        String key = "item." + SpectralAscension.MOD_ID + ".armor.tooltip.";
         // Dike reale del set: per gli stivali il loro potenziamento, per gli altri pezzi quello degli stivali indossati.
-        tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.set_dike",
+        tooltip.add(Component.translatable(key + "set_dike",
                 Component.literal(String.valueOf(SAArmorSet.tooltipSetDike(stack))).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
-        int bonus = SAArmorSet.bonus(stack);
-        if (bonus > 0) {
-            tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.dike_bonus",
-                    Component.literal("+" + SAArmorSet.setIncrease(bonus)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
+        if (tier == SATier.ALLOY) {
+            long cost = SAArmorSet.tooltipFlightCost(stack);
+            tooltip.add(Component.translatable(key + "flight",
+                    Component.literal(String.valueOf(cost)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
         }
         // Effetti degli accessori fusi dopo il T6 (SAArmorPowers): set T7+ immune al fuoco, set T9 vola con Ink bianco.
         if (tier.compareTo(SATier.T7) >= 0) {
-            tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.fire_immune").withStyle(ChatFormatting.BLUE));
+            tooltip.add(Component.translatable(key + "fire_immune").withStyle(ChatFormatting.BLUE));
         }
-        if (tier == SATier.ALLOY) {
-            long cost = SAArmorSet.tooltipFlightCost(stack);
-            tooltip.add(cost == 0
-                    ? Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.flight_free").withStyle(ChatFormatting.BLUE)
-                    : Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.flight",
-                    Component.literal(String.valueOf(cost)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
-        }
-        tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.trinkets_disabled").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(key + "trinkets_disabled").withStyle(ChatFormatting.GRAY));
     }
 }

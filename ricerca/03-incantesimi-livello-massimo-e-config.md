@@ -431,3 +431,43 @@ Mod rilevanti trovate con `ls` in `mods/` [V]: `ApothicEnchanting-1.21.1-1.6.4.j
 - Meccanismo esatto di Apothic Enchanting sul max level (mixin su `getMaxLevel` vs modifica del registry) — **[D]**, influisce sulla scelta di `base`.
 - Semantica precisa di `ModConfig.Type.STARTUP` (non sincronizzata, letta alla costruzione) riportata da documentazione NeoForge, non verificata nel bytecode.
 - Indici `@Local`/`ordinal` dei mixin vanno confermati sul bytecode della versione di Spectrum effettivamente usata (variabili locali di `createResult`).
+
+## 7. Regola dei livelli e dei tetti con e senza Apothic Enchanting (2026-12-03)
+
+Decisione del maintainer. Codice: `SAEnchantLevels` (livelli e tetti senza Apothic), `SAEnchantCap` (tabella ATM10 e scelta della tabella attiva),
+`tools/gen_data.py` (`SPECTRUM_BASE_LEVELS`, `MAIN_ENCHANTMENTS`). Apothic rilevato con `ModList.isLoaded("apothic_enchanting")`.
+
+- **Con Apothic**: come prima. Tetto = tabella ATM10 (42 incantesimi); incantesimo principale T6/T7/T8/T9 = tetto -2 / -1 / tetto / +2.
+- **Senza Apothic**, solo incantesimi PRINCIPALI: T6 = livello dell'incantesimo sul pezzo di Spectrum da cui si fa l'oggetto + 1 (se il pezzo non
+  ce l'ha: massimo vanilla + 1, es. Efficiency VI sulla workstaff); T7 = T6 + 1, T8 = T7 + 1, T9 = T8 + 2. Tetto = livello T8 più alto fra gli oggetti
+  che hanno quell'incantesimo come principale (Efficiency: workstaff 8, ascia/pala/cesoie 9 -> 9). Gli altri incantesimi: nessun tetto nostro, regole di Spectrum.
+- Secondari (Quick Charge, Lure, Sniping, Foundry, Inventory Insertion, Inexorable): invariati in entrambe le modalità.
+- Il tetto vale negli stessi tre punti (copia dell'Enchanter, ricette `enchantment_upgrade`, libri estratti all'incudine).
+- Le ricette alla Fusion Shrine non scrivono più `minecraft:enchantments` nel result: i livelli li mette `GatedSpectrumRecipeMixin` (inizio di
+  `copyComponents`) dai preimpostati (`Preenchanted`) dell'oggetto. Spectrum non lo fa da sé (`FusionShrineRecipe.assemble` restituisce solo la copia del result).
+
+Livelli di base verificati sul jar di Spectrum 1.13.0 (ricette `fusion_shrine/bedrock/*.json`, `getDefaultEnchantments` di `MalachiteCrossbowItem`,
+`GreatswordItem`, `WorkstaffItem`, `MalachiteBidentItem`; GameTest `enchant_base_levels_match_spectrum`):
+
+| pezzo | incantesimo | livello |
+|---|---|---|
+| workstaff glass crest | Fortune (Efficiency assente: massimo vanilla V) | IV |
+| ultra greatsword glass crest | Sweeping Edge | IV |
+| balestra glass crest | Piercing (Quick Charge secondario) | V |
+| bident (Ferocious glass crest) | Impaling | VI |
+| ascia, pala, cesoie bedrock | Efficiency | VI |
+| zappa bedrock | Fortune | IV |
+| spada bedrock | Sharpness | VI |
+| arco bedrock | Power | VI |
+| canna bedrock | Luck of the Sea | IV |
+| mazza di bedrock (nostra) | Wind Burst | IV |
+| elmo / corazza / gambali / stivali bedrock | Projectile / Protection / Blast / Fire | V |
+
+Tetti senza Apothic: efficiency 9, fortune 7, sharpness 9, power 9, luck_of_the_sea 7, wind_burst 7, sweeping_edge 7, piercing 8, impaling 9,
+projectile/protection/blast/fire_protection 8.
+
+G1 (2026-12-03): Fire Protection è principale solo degli stivali T6; gli stivali T7-T9 non la portano più (la fusione T6 → T7 la toglie). Il tetto senza Apothic resta 8, quello della scala T8.
+
+Stivali T7-T9 (2026-12-04): principale Feather Falling. Con Apothic tetto ATM10 11 con scarto -1 / 0 / +2 = 10 / 11 / 13; senza Apothic base IV (massimo vanilla, chiave `boots/feather_falling` in PLAIN_BASE: gli stivali bedrock non hanno Feather Falling) con scarto +2 / +3 / +5 = 6 / 7 / 9. Tetto senza Apothic: 7 (livello T8), e feather_falling entra fra i tetti senza Apothic. Il T6 resta con Fire Protection (7 con Apothic, 6 senza). Un Feather Falling messo a mano sugli stivali T6 non viene abbassato dalla fusione (vince il livello più alto).
+
+Elmo T7 (2026-12-04): la ricetta prende anche 1 paio di stivali T6 (terzo ingrediente; l'elmo T6 resta primo per copy_components) e FusionShrineRecipeMixin li restituisce senza Fire Protection. Catena: `unlocks/equipment/t7/umbral_helmet` ora richiede anche `unlocks/equipment/t6/trichromatic_boots` (generato da gen_data, EXTRA_UNLOCKS), che dipende solo da tier T6, bedrock_tools, Shieldgrasp Amulet e Azuresque Dike Core: nessun ciclo, raggiungibile prima dell'elmo T7.

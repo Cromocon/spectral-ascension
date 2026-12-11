@@ -1,0 +1,86 @@
+// JEI: ricetta degli stivali Umbral con il libro Feather Falling V (tooltip). Solo sviluppo, con tools/run_auto.sh --jei.
+{
+ "description": "JEI: ricetta degli stivali Umbral con il libro Feather Falling V (tooltip)",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "advancement grant @s everything"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:umbral_boots",
+   "wait": 20
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    300,
+    150
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_umbral_boots"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -9,
+    -2
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_umbral_boots_libro_tooltip"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -9,
+    -2
+   ],
+   "click": false,
+   "screen": "RecipesGui"
+  },
+  {
+   "action": "wait",
+   "ticks": 60
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_umbral_boots_libro_tooltip_dopo_1s"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement revoke @s everything"
+   ]
+  }
+ ]
+}

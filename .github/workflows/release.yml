@@ -1,0 +1,202 @@
+name: Release
+
+# Runs when a tag like v0.1.2 is pushed. The tag must match mod_version in gradle.properties and point to a commit
+# on a release/* branch (release/spectrum-X.Y, one per Spectrum line). The full check (build, GameTest, validate,
+# gen_data) runs first through check.yml: no green check, no release.
+# GitHub Actions (hosted runner). Secret: CURSEFORGE_TOKEN. Variable: CURSEFORGE_PROJECT_ID.
+# The release job runs in the "release" environment: required reviewers set there make it wait for approval.
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions: {}
+
+# Two pushes of the same tag never publish twice in parallel; a running release is never cancelled.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write     # create the release and upload the jar with the built-in token
+      id-token: write     # build provenance attestation
+      attestations: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      # CurseForge relations: slugs of the required/optional projects (project IDs in comments).
+      CF_REQUIRED_SLUGS: 'spectrum revelationary allthemodium' # 556967, 656526, 364466
+      CF_OPTIONAL_SLUGS: 'spectrumjei overloaded-armor-bar attributefix' # 1258607, 314002, 280510
+    steps:
+      # Full history: the next step checks that the tagged commit is on a release/* branch.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      # Read-only on tags: reuses the cache written by the check on development and release/*.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Check tag against mod_version
+        run: |
+          if ! git branch -r --contains "$GITHUB_SHA" | grep -q 'origin/release/'; then
+            echo "::error::Tag ${GITHUB_REF_NAME} points to ${GITHUB_SHA}, which is not on any release/* branch. Merge into release/spectrum-X.Y first, then tag there."
+            exit 1
+          fi
+          mod_version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r' | head -n1)
+          version=${mod_version%%-*}
+          tag="${GITHUB_REF_NAME}"
+          if [ -z "$mod_version" ]; then
+            echo "::error::mod_version not found in gradle.properties"; exit 1
+          fi
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::Tag $tag does not match mod_version $mod_version (expected tag v$version). Fix gradle.properties or re-tag."
+            exit 1
+          fi
+          # Spectrum major.minor (e.g. 1.13) in the release name: CurseForge cannot tell which Spectrum a file needs.
+          spectrum=$(sed -n 's/^spectrum_version=//p' gradle.properties | tr -d '\r' | head -n1 | cut -d. -f1,2)
+          if [ -z "$spectrum" ]; then
+            echo "::error::spectrum_version not found in gradle.properties"; exit 1
+          fi
+          {
+            echo "RELEASE_NAME=Spectral Ascension $version (Spectrum $spectrum)"
+            echo "MOD_VERSION=$mod_version"
+            echo "VERSION=$version"
+            echo "TAG=$tag"
+            echo "JAR=build/libs/spectral_ascension-$mod_version.jar"
+          } >> "$GITHUB_ENV"
+          echo "Releasing $version ($mod_version)"
+
+      - name: Extract changelog
+        run: |
+          awk -v v="$VERSION" '
+            /^## / { if (found) exit; if ($2 == v) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' | sed '/./,$!d' > release_notes.md
+          if [ ! -s release_notes.md ]; then
+            echo "::error::CHANGELOG.md has no (or an empty) '## $VERSION' section"; exit 1
+          fi
+          echo "---- release notes ----"; cat release_notes.md
+
+      - name: Build
+        run: |
+          ./gradlew build --console=plain
+          test -f "$JAR" || { echo "::error::$JAR was not produced"; ls build/libs; exit 1; }
+
+      # After Build: validate.py finds the Spectrum/Allthemodium jars in the Gradle cache that the build fills.
+      - name: Validate
+        run: |
+          set -eu
+          command -v python3 >/dev/null || { echo "::error::python3 not available"; exit 1; }
+          python3 -I tools/validate.py
+
+      # Signed statement that this jar was built by this workflow from this commit ("gh attestation verify").
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ env.JAR }}
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          api="https://api.github.com/repos/$GH_REPO"
+          hdr_auth="Authorization: Bearer $GH_TOKEN"
+          hdr_v="X-GitHub-Api-Version: 2022-11-28"
+          name="$RELEASE_NAME"
+          jar_name=$(basename "$JAR")
+          code=$(curl -s -o gh.json -w '%{http_code}' -H "$hdr_auth" -H "$hdr_v" "$api/releases/tags/$TAG")
+          if [ "$code" = 200 ]; then
+            echo "Release $TAG already exists on GitHub, reusing it."
+          elif [ "$code" = 404 ]; then
+            jq -n --arg tag "$TAG" --arg name "$name" --rawfile body release_notes.md --arg sha "$GITHUB_SHA" \
+              '{tag_name:$tag, name:$name, body:$body, target_commitish:$sha, draft:false, prerelease:false}' > gh_payload.json
+            code=$(curl -s -o gh.json -w '%{http_code}' -H "$hdr_auth" -H "$hdr_v" -H 'Content-Type: application/json' \
+              -X POST -d @gh_payload.json "$api/releases")
+            [ "$code" = 201 ] || { echo "::error::GitHub create release failed (HTTP $code)"; jq -r '.message // empty' gh.json; exit 1; }
+          else
+            echo "::error::GitHub release lookup failed (HTTP $code)"; jq -r '.message // empty' gh.json; exit 1
+          fi
+          id=$(jq -r .id gh.json)
+          if jq -e --arg n "$jar_name" '.assets // [] | map(.name) | index($n)' gh.json > /dev/null; then
+            echo "Asset $jar_name already attached, skipping upload."
+          else
+            code=$(curl -s -o gh_asset.json -w '%{http_code}' -H "$hdr_auth" -H "$hdr_v" \
+              -H 'Content-Type: application/java-archive' --data-binary "@$JAR" \
+              "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$jar_name")
+            [ "$code" = 201 ] || { echo "::error::GitHub asset upload failed (HTTP $code)"; jq -r '.message // empty' gh_asset.json; exit 1; }
+          fi
+          echo "GitHub release OK."
+
+      # Last on purpose: CurseForge uploads cannot be made idempotent. If this step fails,
+      # fix it and upload by hand or re-run only after checking the project's files page.
+      - name: CurseForge upload
+        env:
+          CF_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CF_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: |
+          set -eu
+          [ -n "$CF_TOKEN" ] || { echo "::error::Secret CURSEFORGE_TOKEN is not set"; exit 1; }
+          [ -n "$CF_PROJECT_ID" ] || { echo "::error::Variable CURSEFORGE_PROJECT_ID is not set"; exit 1; }
+          base="https://minecraft.curseforge.com/api"
+          code=$(curl -s -o versions.json -w '%{http_code}' -H "X-Api-Token: $CF_TOKEN" "$base/game/versions")
+          [ "$code" = 200 ] || { echo "::error::CurseForge game versions request failed (HTTP $code)"; head -c 500 versions.json; exit 1; }
+          ids='[]'
+          # "1.21.1" exists under several version types (Bukkit, addons...): take the one of type "Minecraft 1.21".
+          code=$(curl -s -o vtypes.json -w '%{http_code}' -H "X-Api-Token: $CF_TOKEN" "$base/game/version-types")
+          [ "$code" = 200 ] || { echo "::error::CurseForge version types request failed (HTTP $code)"; head -c 500 vtypes.json; exit 1; }
+          mc_type=$(jq -r '[.[] | select(.slug == "minecraft-1-21")] | .[0].id // empty' vtypes.json)
+          [ -n "$mc_type" ] || { echo "::error::CurseForge version type 'minecraft-1-21' not found"; exit 1; }
+          echo "version type 'minecraft-1-21' -> $mc_type"
+          for want in "1.21.1" "NeoForge" "Java 21" "Client" "Server"; do
+            if [ "$want" = "1.21.1" ]; then
+              id=$(jq -r --arg n "$want" --argjson t "$mc_type" '[.[] | select(.name == $n and .gameVersionTypeID == $t)] | .[0].id // empty' versions.json)
+            else
+              id=$(jq -r --arg n "$want" '[.[] | select(.name == $n)] | .[0].id // empty' versions.json)
+            fi
+            if [ -z "$id" ]; then
+              echo "::error::CurseForge game version '$want' not found. Available names:"
+              jq -r '[.[].name] | unique | join(", ")' versions.json | fold -w 200
+              exit 1
+            fi
+            echo "game version '$want' -> $id"
+            ids=$(echo "$ids" | jq -c --argjson i "$id" '. + [$i]')
+          done
+          projects=$(
+            { for s in $CF_REQUIRED_SLUGS; do jq -n --arg s "$s" '{slug:$s, type:"requiredDependency"}'; done
+              for s in $CF_OPTIONAL_SLUGS; do jq -n --arg s "$s" '{slug:$s, type:"optionalDependency"}'; done; } | jq -s -c .)
+          jq -n --rawfile log release_notes.md --arg name "$RELEASE_NAME" \
+            --argjson gv "$ids" --argjson projects "$projects" \
+            '{changelog:$log, changelogType:"markdown", displayName:$name, releaseType:"release",
+              gameVersions:$gv, relations:{projects:$projects}}' > cf_metadata.json
+          code=$(curl -s -o cf_resp.json -w '%{http_code}' -H "X-Api-Token: $CF_TOKEN" \
+            -F "metadata=<cf_metadata.json;type=application/json" -F "file=@$JAR" \
+            "$base/projects/$CF_PROJECT_ID/upload-file")
+          if [ "$code" != 200 ]; then
+            echo "::error::CurseForge upload failed (HTTP $code)"; cat cf_resp.json; exit 1
+          fi
+          echo "CurseForge upload OK: $(cat cf_resp.json)"

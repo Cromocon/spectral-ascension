@@ -1,0 +1,222 @@
+name: Check
+
+# Runs on pull requests and on every branch push (NOT on tags: v* tags are handled by release.yml,
+# which calls this workflow first through workflow_call, so a release can only come from a green check).
+# Three jobs in parallel: `check` (below), `server` (smoke test on a dedicated server, tools/smoke_server.py) and `compat`
+# (GameTests with real ATM10 mods, one matrix entry per Gradle profile; not a required check, and skipped when release.yml calls this file).
+# Steps of `check`: build (with the JUnit tests) + compileDevJava + GameTest server (one Gradle run), tools/check_jar.py, tools/tests, tools/validate.py, tools/gen_data.py (committed data must be up to date).
+# Actions are pinned to a commit SHA (tag in the comment); Dependabot keeps them up to date.
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A newer push to the same branch cancels the older run.
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      # Caps every JVM (mainly the forked GameTest server, which would otherwise take 1/4 of the host RAM).
+      # The Gradle build JVM keeps -Xmx3G from gradle.properties.
+      JAVA_TOOL_OPTIONS: -Xmx3g
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The tools/ scripts need only the Python standard library.
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      # Caches ~/.gradle between runs (written on development and release/*, read-only elsewhere) and validates the
+      # wrapper jar. The cache also holds the Spectrum/Allthemodium jars that tools/validate.py reads.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/development' && !startsWith(github.ref, 'refs/heads/release/') }}
+
+      # tools/reset_test_world.py is not in the repo and build.gradle skips it (onlyIf), so the world is created fresh.
+      # One Gradle run: if build or compileDevJava fails, Gradle stops before the GameTest, its error is in the output above
+      # and the missing log (or the exit code) fails the job. compileDevJava: src/dev is not part of build, CI must still compile it.
+      - name: Build and GameTest
+        run: |
+          rc=0
+          log=run/gametest/logs/latest.log
+          rm -f "$log"
+          ./gradlew build compileDevJava runGameTestServer --console=plain || rc=$?
+          if [ ! -f "$log" ]; then
+            echo "::error::GameTest log $log not found: build or GameTest did not run (gradle exit code $rc)"; exit 1
+          fi
+          # check_log.py exits with 1 on errors that mention the mod, on failed tests, or when the number of tests run differs
+          # from tools/gametest_count.txt (update that file when a GameTest is added or removed). It does not exit with
+          # non-zero for the generic ERROR lines (spawn placement, RuntimeDistCleaner Screen), which are only printed.
+          python3 -I tools/check_log.py "$log" || { echo "::error::tools/check_log.py found problems"; exit 1; }
+          [ "$rc" = 0 ] || { echo "::error::runGameTestServer failed (exit code $rc)"; exit 1; }
+
+      # The release jar must not contain dev/gametest classes or unresolved ${...} placeholders, and must keep the licences
+      # and the mixin config (tools/check_jar.py, standard library only).
+      - name: Check the jar
+        run: python3 -I tools/check_jar.py
+
+      # The Python tools are tested too: validate.py must flag broken data, check_jar.py broken jars.
+      # SA_REQUIRE_JARS=1: the validate.py tests fail instead of skipping if the Spectrum/Allthemodium jars are missing.
+      - name: Test the tools
+        env:
+          SA_REQUIRE_JARS: '1'
+        run: python3 -I -m unittest discover -s tools/tests
+
+      # Looks for the Spectrum/Allthemodium jars in $GRADLE_USER_HOME (or ~/.gradle), filled by the Gradle run above.
+      # design/ is not in the repo: the comparison with the approved texture sets is skipped with a warning.
+      # validate.py exits with 1 if it finds errors.
+      - name: Validate data
+        run: python3 -I tools/validate.py
+
+      - name: Generated data is up to date
+        run: |
+          python3 -I tools/gen_data.py
+          changes=$(git status --porcelain -- src/) || { echo "::error::git status failed"; exit 1; }
+          if [ -n "$changes" ]; then
+            echo "::error::tools/gen_data.py changed files under src/: the committed data is not aligned with the generator. Run 'python3 -I tools/gen_data.py' locally and commit the result."
+            git status --short -- src/ | head -50
+            git diff --stat -- src/ | tail -20
+            exit 1
+          fi
+
+      # On failure, keep the GameTest log and the Gradle reports for 14 days (Actions tab, run summary).
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: check-logs
+          path: |
+            run/gametest/logs/
+            build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Dedicated-server smoke test: starts ./gradlew runServer, waits for "Done (", sends `stop` and fails on a crash, a timeout,
+  # a mod that did not load, or a client class (RuntimeDistCleaner / invalid dist DEDICATED_SERVER) cited by our code.
+  # Spectrum's own harmless tooltip line is ignored. No "Build and GameTest" here: runServer compiles what it needs.
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: server-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      JAVA_TOOL_OPTIONS: -Xmx3g
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/development' && !startsWith(github.ref, 'refs/heads/release/') }}
+
+      - name: Smoke test on a dedicated server
+        run: python3 -I tools/smoke_server.py
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-logs
+          path: |
+            run/server/logs/
+            run/server/crash-reports/
+            build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Compatibility GameTests with the real ATM10 8.5 mods (Gradle profiles -Papothic, -Pultimine, -Patm; build.gradle, block
+  # `compatMods`): Apothic from Modrinth, the others from curse.maven; -Patm also downloads two files of AllTheMods/ATM-10 at
+  # a fixed commit (SHA-256 checked, never committed). Same setup as `check`. Not a required status check (the maintainer
+  # decides after some green runs), and skipped on releases: an outage of curse.maven must not block a tag.
+  compat:
+    if: github.workflow != 'Release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [apothic, ultimine, atm]
+    concurrency:
+      group: compat-${{ matrix.profile }}-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      JAVA_TOOL_OPTIONS: -Xmx3g
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/development' && !startsWith(github.ref, 'refs/heads/release/') }}
+
+      # The expected number of GameTests of each profile is in tools/gametest_count_<profile>.txt (update it when a test is added or removed).
+      - name: Build and GameTest (-P${{ matrix.profile }})
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          rc=0
+          log=run/gametest/logs/latest.log
+          rm -f "$log"
+          ./gradlew build compileDevJava runGameTestServer "-P$PROFILE" --console=plain || rc=$?
+          if [ ! -f "$log" ]; then
+            echo "::error::GameTest log $log not found: build or GameTest did not run (gradle exit code $rc)"; exit 1
+          fi
+          expected=$(tr -d '[:space:]' < "tools/gametest_count_$PROFILE.txt")
+          python3 -I tools/check_log.py --expected "$expected" "$log" || { echo "::error::tools/check_log.py found problems"; exit 1; }
+          [ "$rc" = 0 ] || { echo "::error::runGameTestServer failed (exit code $rc)"; exit 1; }
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compat-logs-${{ matrix.profile }}
+          path: |
+            run/gametest/logs/
+            build/reports/
+          retention-days: 14
+          if-no-files-found: ignore

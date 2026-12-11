@@ -8,8 +8,6 @@ import de.dafuqs.spectrum.items.trinkets.RingOfAerialGraceItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
@@ -17,10 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * Effetti del set completo che vengono dagli accessori fusi dopo il T6 (decisioni utente 2026-12-02). «Set completo» =
@@ -31,19 +25,18 @@ import java.util.UUID;
  *       perché l'armatura indossata è sincronizzata) + gli attributi del circlet (lava_speed, lava_visibility).</li>
  *   <li><b>T9 (Ring of Aerial Grace negli stivali T9):</b> volo da creativa con l'attributo {@code neoforge:creative_flight}
  *       (sincronizzato al client), che consuma Ink bianco al secondo mentre si vola: {@link #flightCost}
- *       = 228, 205, 185, 150, 125, 90, 0 per livello 0-6 del ring fuso negli stivali (a livello 6, ring pieno, il volo è gratis).
- *       Senza Ink o togliendo un pezzo il volo si spegne e si scende con Slow Falling fino a terra.</li>
+ *       = 456, 380, 300, 230, 160, 100, 50 per livello 0-6 del ring fuso negli stivali. Mai gratis (utente 2026-12-03:
+ *       con il Vantaclast di Spectrum 1.13 riempire gli stivali è facile, il volo deve restare legato all'Ink).
+ *       Senza Ink o togliendo un pezzo il volo si spegne e si cade; il Feather Falling degli stivali attutisce l'atterraggio.</li>
  * </ul>
  */
 public final class SAArmorPowers {
-    /** Ink bianco al secondo del volo per livello del ring 0-6 (i livelli di Spectrum): valori scelti dall'utente; Palette piena (409 600) ≈ 30/33/37/46/55/76 min per livello 0-5 (decisione utente 2026-12-02). */
-    private static final long[] FLIGHT_COSTS = {228, 205, 185, 150, 125, 90, 0};
+    /** Ink bianco al secondo del volo per livello del ring 0-6 (i livelli di Spectrum): valori scelti dall'utente; Palette piena (409 600) ≈ 15/18/23/30/43/68/137 min per livello 0-6 (decisione utente 2026-12-03). */
+    private static final long[] FLIGHT_COSTS = {456, 380, 300, 230, 160, 100, 50};
     public static final int MAX_RING_LEVEL = 6;
     private static final ResourceLocation FLIGHT_ID = SpectralAscension.id("prismatic_set_flight");
     private static final ResourceLocation LAVA_SPEED_ID = SpectralAscension.id("umbral_set_lava_speed");
     private static final ResourceLocation LAVA_VISIBILITY_ID = SpectralAscension.id("umbral_set_lava_visibility");
-    /** Giocatori a cui il volo si è spento in aria: Slow Falling finché non toccano terra. Solo server. */
-    private static final Set<UUID> DESCENDING = new HashSet<>();
 
     private SAArmorPowers() {
     }
@@ -96,10 +89,9 @@ public final class SAArmorPowers {
         else if (!on) instance.removeModifier(id);
     }
 
-    /** Game bus: volo del set T9 e discesa lenta. Lato server; creativo e spettatore non si toccano. */
+    /** Game bus: volo del set T9. Lato server; creativo e spettatore non si toccano. */
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
-        if (!DESCENDING.isEmpty() && DESCENDING.contains(player.getUUID())) descend(player);
         AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (flight == null) return;
         boolean has = flight.hasModifier(FLIGHT_ID);
@@ -109,9 +101,9 @@ public final class SAArmorPowers {
         }
         if (player.tickCount % 20 != 0) return; // Ink controllato (e pagato, se vola) una volta al secondo
         long cost = flightCost(player);
-        boolean ink = cost == 0 || (player.getAbilities().flying
+        boolean ink = player.getAbilities().flying
                 ? InkPowered.tryDrainEnergy(player, InkColors.WHITE, cost)
-                : InkPowered.hasAvailableInk(player, InkColors.WHITE, cost));
+                : InkPowered.hasAvailableInk(player, InkColors.WHITE, cost);
         if (ink && !has) flight.addTransientModifier(new AttributeModifier(FLIGHT_ID, 1, AttributeModifier.Operation.ADD_VALUE));
         else if (!ink && has) stopFlight(player, flight);
     }
@@ -122,22 +114,6 @@ public final class SAArmorPowers {
         if (player.getAbilities().flying) {
             player.getAbilities().flying = false;
             player.onUpdateAbilities();
-        }
-        if (!player.onGround()) {
-            DESCENDING.add(player.getUUID());
-            descend(player);
-        }
-    }
-
-    /** Slow Falling breve rinnovato finché il giocatore non tocca terra (o acqua, o rivola): mai danno da caduta. */
-    private static void descend(ServerPlayer player) {
-        if (player.onGround() || player.isInWater() || player.isPassenger() || player.getAbilities().flying) {
-            DESCENDING.remove(player.getUUID());
-            return;
-        }
-        MobEffectInstance current = player.getEffect(MobEffects.SLOW_FALLING);
-        if (current == null || current.getDuration() < 10) {
-            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, false, false, true));
         }
     }
 }

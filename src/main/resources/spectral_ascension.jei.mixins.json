@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "cromocon.spectralascension.mixin.jei",
+  "plugin": "cromocon.spectralascension.compat.SAJeiMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FusionShrineRecipeCategoryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

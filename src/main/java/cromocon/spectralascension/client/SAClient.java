@@ -8,7 +8,6 @@ import cromocon.spectralascension.registry.SAMenus;
 import de.dafuqs.spectrum.items.tools.MalachiteCrossbowItem;
 import de.dafuqs.spectrum.items.tools.SpectrumFishingRodItem;
 import de.dafuqs.spectrum.registries.SpectrumItems;
-import de.dafuqs.spectrum.registries.client.SpectrumModelLayerLocations;
 import de.dafuqs.spectrum.registries.client.SpectrumModelPredicateProviders;
 import de.dafuqs.spectrum.render.armor.BedrockArmorModel;
 import net.minecraft.client.Minecraft;
@@ -100,9 +99,10 @@ public final class SAClient {
     }
 
     /**
-     * Armatura: usa il modello 3D dell'armatura bedrock di Spectrum (con la nostra texture, da
-     * SAArmorItem.getArmorTexture), come fa Spectrum in SpectrumClientEventListeners. Il mantello lo aggiunge
-     * già Spectrum (BedrockCapeRenderer) a ogni BedrockArmorItem.
+     * Armatura: il modello 3D dell'armatura bedrock di Spectrum più i nostri cubi dei dettagli (SAArmorDetails.LAYER,
+     * stessa geometria per T6-T9), con la nostra texture (da SAArmorItem.getArmorTexture), come fa Spectrum in
+     * SpectrumClientEventListeners. Il mantello lo aggiunge già Spectrum (BedrockCapeRenderer) a ogni BedrockArmorItem;
+     * la gemma in rilievo è di SAArmorDetails.
      */
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
@@ -112,7 +112,7 @@ public final class SAClient {
             @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
                 return models.computeIfAbsent(slot, s -> new BedrockArmorModel(
-                        Minecraft.getInstance().getEntityModels().bakeLayer(SpectrumModelLayerLocations.BEDROCK_LAYER), s));
+                        Minecraft.getInstance().getEntityModels().bakeLayer(SAArmorDetails.LAYER), s));
             }
         }, SAItems.armor().stream().map(DeferredItem::get).toArray(Item[]::new));
     }

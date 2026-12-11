@@ -39,10 +39,11 @@ configurations {
 }
 
 repositories {
-    maven { url = 'https://maven.is-immensely.gay/releases' }                 // Revelationary, Fractal, Arrowhead (DaFuqs)
-    maven { url = 'https://dl.cloudsmith.io/public/klikli-dev/mods/maven/' }  // Modonomicon
-    maven { url = 'https://maven.theillusivec4.top/' }                        // Curios
-    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } // GeckoLib (richiesto da Allthemodium)
+    // Repository filtrati per gruppo: un artefatto non viene mai cercato (né può essere sostituito) in un repository che non è il suo.
+    maven { url = 'https://maven.is-immensely.gay/releases'; content { includeGroup 'de.dafuqs' } }                 // Revelationary, Fractal, Arrowhead (DaFuqs)
+    maven { url = 'https://dl.cloudsmith.io/public/klikli-dev/mods/maven/'; content { includeGroup 'com.klikli_dev' } }  // Modonomicon
+    maven { url = 'https://maven.theillusivec4.top/'; content { includeGroup 'top.theillusivec4.curios' } }          // Curios
+    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'; content { includeGroup 'software.bernie.geckolib' } } // GeckoLib (richiesto da Allthemodium)
     maven { url = 'https://maven.blamejared.com/'; content { includeGroup 'mezz.jei'; includeGroup 'net.mezzdev.config' } } // JEI (solo sviluppo)
     maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
     maven { url = 'https://cfa2.cursemaven.com';    content { includeGroup 'curse.maven' } }
@@ -57,6 +58,11 @@ neoForge {
     mods {
         "${mod_id}" { sourceSet(sourceSets.main); sourceSet(sourceSets.gametest) }
         spectral_ascension_dev { sourceSet(sourceSets.dev) }   // solo sviluppo, vedi sourceSets.dev
+    }
+    // Test unitari JUnit (src/test, task `test`, eseguito da `build`): classpath di Minecraft e della mod senza avviare il gioco.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
     }
     runs {
         // Client di sviluppo MANUALE: cartella dedicata, utente offline fisso, entra diretto nel mondo di test.
@@ -82,9 +88,11 @@ neoForge {
             systemProperty 'spectral_ascension.scenarioDir', project.file('src/dev/resources/scenarios').absolutePath
             systemProperties.put 'spectral_ascension.autoScenario', providers.gradleProperty('saScenario').orElse('all')
         }
-        server { server(); programArgument '--nogui'; loadedMods = [mods.spectral_ascension] }
+        // Server dedicato (headless): cartella dedicata, usato da tools/smoke_server.py (smoke test della CI).
+        server { server(); gameDirectory = project.file('run/server'); programArgument '--nogui'; loadedMods = [mods.spectral_ascension] }
         // Server di test senza finestra: carica Spectrum, ATM e la mod, esegue i GameTest e si chiude.
-        // Uso: ./gradlew runGameTestServer  (poi: python3 -I tools/check_log.py)
+        // Uso: ./gradlew runGameTestServer  (poi: python3 -I tools/check_log.py; con -Papothic, -Patm, -Pultimine o
+        // -Pmeasure i test sono di più: aggiungere --expected N oppure --no-count)
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest   // classpath con i GameTest (src/gametest)
@@ -102,6 +110,44 @@ neoForge {
 neoForge.addModdingDependenciesTo(sourceSets.dev)
 neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
+// Mod di ATM10 per i profili di compatibilità -Pultimine e -Patm (solo sviluppo e test, mai nel jar della mod).
+// Versioni = ATM10 8.5 (manifest.json del server pack 8.5: projectID e fileID di CurseForge), scaricate da curse.maven
+// ("curse.maven:<slug>-<projectId>:<fileId>"). Se libs/<profilo> contiene dei jar (copiati dall'istanza ATM10, cartella
+// fuori da git) si usano quelli, come in locale prima; senza libs/ (clone pulito, CI) si usano queste coordinate.
+// Per cambiare versione: nuovo fileId (https://api.cfwidget.com/<projectId> li elenca) e aggiornare il commento.
+def compatMods = [
+    ultimine: [
+        'ftb-ultimine-forge-386134:8231400',   // FTB Ultimine 2101.1.15
+        'architectury-api-419699:8492726',     // Architectury API 13.0.11
+        'ftb-library-forge-404465:9350706',    // FTB Library 2101.1.39
+        'ftb-teams-forge-404468:8724782',      // FTB Teams 2101.1.11
+        'ftb-ranks-forge-314905:8878560',      // FTB Ranks 2101.1.5
+    ],
+    atm: [
+        'immersive-engineering-231951:6733669',  // Immersive Engineering 12.4.2-194
+        'kubejs-238086:9396059',                 // KubeJS 2101.7.2-build.381
+        'rhino-416294:8463898',                  // Rhino 2101.2.8-build.91 (richiesto da KubeJS)
+        'architectury-api-419699:8492726',       // Architectury API 13.0.11 (richiesto da KubeJS)
+        'powah-rearchitected-633483:8011715',    // Powah Rearchitected 6.2.10
+        'allthecompressed-514045:7361502',       // AllTheCompressed 4.4.0 (le ricette Powah delle leghe usano i suoi blocchi)
+        'cloth-config-348521:5729127',          // Cloth Config 15.0.140 (richiesto da Powah)
+        'guideme-1173950:9366366',               // GuideME 21.1.22 (richiesto da Powah)
+        'ars-nouveau-401955:9423156',           // Ars Nouveau 5.13.4
+        'patchouli-306770:7730942',              // Patchouli 1.21.1-93 (richiesto da Ars Nouveau)
+        'industrial-foregoing-266515:8370717',   // Industrial Foregoing 3.6.39
+        'titanium-287342:9129904',               // Titanium 4.0.51 (richiesto da Industrial Foregoing)
+    ],
+]
+def useCompatMods = { String profile ->
+    if (!project.hasProperty(profile)) return
+    def localJars = fileTree(dir: "libs/${profile}", include: '*.jar')
+    if (!localJars.isEmpty()) {
+        dependencies.add('runtimeOnly', localJars)
+    } else {
+        compatMods[profile].each { dependencies.add('runtimeOnly', "curse.maven:${it}") }
+    }
+}
+
 dependencies {
     // Spectrum 1.13.0: solo su Modrinth (il maven di DaFuqs si ferma a 1.12.5). Il POM Modrinth è vuoto,
     // quindi le dipendenze di Spectrum vanno dichiarate a mano qui sotto.
@@ -111,10 +157,16 @@ dependencies {
     compileOnly    "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly    "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 
+    // Test unitari (src/test): solo JUnit 5, senza bootstrap di Minecraft (payload di rete, geometria del menu).
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
     // Solo sviluppo: API di JEI per il plugin/azione dev (src/dev, JeiDev.java). Non finisce nel jar di rilascio.
     devCompileOnly "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
     // API di JEI per client/SAJeiPlugin (ricette gated in JEI). Opzionale: non è nel mods.toml e senza JEI il plugin non si carica.
     compileOnly    "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+    // SpectrumJEI per mixin/jei (config jei.mixins.json, applicata solo se SpectrumJEI è caricato). Non è nel mods.toml.
+    compileOnly    "maven.modrinth:spectrumjei:21.1.11.1+neoforge"
 
     // Librerie che Spectrum include al suo interno (jar-in-jar): servono per compilare se usiamo le loro classi.
     compileOnly "de.dafuqs:Fractal:${fractal_version}"     // CreativeSubTabEvent (sotto-tab del creativo di Spectrum)
@@ -140,22 +192,21 @@ dependencies {
     // da Modrinth (stessi jar dell'istanza ATM10). Solo sviluppo/test (runClient, runClientAuto, runGameTestServer): i GameTest
     // SAApothicTests girano solo con Apothic caricato. La config di Apothic dell'istanza (src/gametest-config/apotheosis) viene
     // copiata nella cartella della run da copyApothicConfig.
-    // -Pultimine: FTB Ultimine VERO (+ Architectury, FTB Library, FTB Teams) da libs/ultimine (jar copiati in sola lettura
-    // dall'istanza ATM10, cartella fuori da git). Solo sviluppo (runClient/runClientAuto), mai nel jar della mod.
-    if (project.hasProperty('ultimine')) {
-        runtimeOnly fileTree(dir: 'libs/ultimine', include: '*.jar')
-    }
-    // -Patm: Immersive Engineering, KubeJS, Powah, Ars Nouveau, Industrial Foregoing (+ dipendenze) da libs/atm (jar copiati in sola
-    // lettura dall'istanza ATM10, fuori da git), per i GameTest di SAAtmTests. Solo sviluppo, mai nel jar della mod.
-    if (project.hasProperty('atm')) {
-        runtimeOnly fileTree(dir: 'libs/atm', include: '*.jar')
-    }
+    // -Pultimine: FTB Ultimine VERO (+ Architectury, FTB Library, FTB Teams, FTB Ranks): jar in libs/ultimine se ci sono, altrimenti
+    // curse.maven (vedi compatMods). Solo sviluppo (runClient/runClientAuto), mai nel jar della mod.
+    useCompatMods('ultimine')
+    // -Patm: Immersive Engineering, KubeJS, Powah, Ars Nouveau, Industrial Foregoing (+ dipendenze): jar in libs/atm se ci sono,
+    // altrimenti curse.maven (vedi compatMods), per i GameTest di SAAtmTests. Solo sviluppo, mai nel jar della mod.
+    useCompatMods('atm')
     if (project.hasProperty('apothic')) {
         runtimeOnly "maven.modrinth:apothic-enchanting:1.21.1-1.6.4"
         runtimeOnly "maven.modrinth:apothic-attributes:1.21.1-2.11.0"
         runtimeOnly "maven.modrinth:placebo:1.21.1-9.9.4"
         // Apotheosis 8.9.0 (come ATM10): slot delle gemme (SAApotheosis, test in SAApothicTests).
         runtimeOnly "maven.modrinth:apotheosis:1.21.1-8.9.0"
+        // Patchouli 1.21.1-93 (ATM10 8.5, stessa coordinata di compatMods): la ricetta apotheosis:book usa il componente
+        // patchouli:book; senza, il RecipeManager logga "Parsing error loading recipe apotheosis:book".
+        runtimeOnly "curse.maven:patchouli-306770:7730942"
     }
 }
 
@@ -183,11 +234,57 @@ if (project.hasProperty('ultimine')) {
     tasks.matching { it.name in ['runClient', 'runClientAuto'] }.configureEach { dependsOn copyUltimineConfig }
 }
 
-// Con -Patm: lo script KubeJS di ATM10 che crea le ricette delle leghe (libs/atm/kubejs, copia fuori da git) nella cartella della run.
+// Con -Patm: lo script KubeJS di ATM10 che crea le ricette delle leghe, nella cartella della run (run/gametest/kubejs).
+// Se libs/atm/kubejs esiste (copia locale fuori da git) si usa quella. Altrimenti (clone pulito, CI) lo scarica fetchAtmScripts
+// dal repository pubblico di ATM10 (https://github.com/AllTheMods/ATM-10), al commit del tag 8.5 e con controllo SHA-256:
+// il contenuto del modpack non entra mai nella repo, resta in build/atm-kubejs (ignorata da git).
+// Servono lo script atm_alloys.js e lo schema della ricetta Dissolution Chamber di Industrial Foregoing (l'unica che quello
+// script usa). I 4 blocchi kubejs:*_essence_block che le sue ricette nominano li registra un nostro startup script di test
+// (src/gametest-config/atm/kubejs): lo startup script di ATM10 registra item di troppe altre mod. In ATM-10 stanno in
+// kubejs/data/industrialforegoing/kubejs/kjs72/recipe_schema (variante per KubeJS 7.2): KubeJS 2101.7.2 li legge solo da
+// data/<mod>/kubejs/recipe_schema, quindi la copia nella run toglie la cartella kjs72 (verificato: senza, le ricette IF falliscono).
+def atmScriptsCommit = '3e14816cdc476f4e6887026b6e40c578cf38f76c'   // AllTheMods/ATM-10, tag 8.5
+def atmScripts = [   // percorso nel repository ATM-10 : SHA-256
+    'kubejs/server_scripts/modpack/atm_alloys.js': 'c862e2afe084f3d55775a216b56deeeb06f617f8ce5c56016f2172e6bf048ca6',
+    'kubejs/data/industrialforegoing/kubejs/kjs72/recipe_schema/dissolution_chamber.json': '4471f76fc23f9a991bf490f6831b55db6444b7dfe4e3715c483b6078ed04ab6a',
+]
+def atmLocalKubejs = file('libs/atm/kubejs').directory
+def atmKubejsDir = layout.buildDirectory.dir('atm-kubejs').get().asFile
+var fetchAtmScripts = tasks.register('fetchAtmScripts') {
+    onlyIf('senza libs/atm/kubejs: scarica da ATM-10') { !atmLocalKubejs }
+    outputs.upToDateWhen { false }
+    doLast {
+        def root = atmKubejsDir
+        root.deleteDir()
+        atmScripts.each { path, sha ->
+            def target = new File(root, path.substring('kubejs/'.length()).replace('/kjs72/', '/'))   // KubeJS legge data/<mod>/kubejs/recipe_schema
+            target.parentFile.mkdirs()
+            def url = "https://raw.githubusercontent.com/AllTheMods/ATM-10/${atmScriptsCommit}/${path.replace(' ', '%20')}"
+            // timeout di connessione/lettura e un nuovo tentativo: senza, una rete lenta blocca la CI all'infinito
+            byte[] data = null
+            for (int attempt = 1; data == null; attempt++) {
+                try {
+                    def conn = new URL(url).openConnection()
+                    conn.connectTimeout = 30_000
+                    conn.readTimeout = 60_000
+                    conn.inputStream.withCloseable { data = it.bytes }
+                } catch (IOException e) {
+                    if (attempt >= 2) throw new GradleException("Download di ${url} fallito dopo ${attempt} tentativi: ${e}", e)
+                    logger.warn("Download di ${path} fallito (${e}), riprovo")
+                }
+            }
+            target.bytes = data
+            def actual = java.security.MessageDigest.getInstance('SHA-256').digest(target.bytes).encodeHex().toString()
+            if (actual != sha) throw new GradleException("SHA-256 di ${path} diverso dall'atteso (${actual} invece di ${sha}): contenuto cambiato in ATM-10?")
+        }
+    }
+}
 var copyAtmScripts = tasks.register('copyAtmScripts', Copy) {
     outputs.upToDateWhen { false }
+    dependsOn fetchAtmScripts
     into 'run'
-    from('libs/atm/kubejs') { into 'gametest/kubejs' }   // server_scripts + data (schema delle ricette di Industrial Foregoing)
+    from(atmLocalKubejs ? file('libs/atm/kubejs') : atmKubejsDir) { into 'gametest/kubejs' }   // server_scripts + data
+    if (!atmLocalKubejs) from('src/gametest-config/atm/kubejs') { into 'gametest/kubejs' }
 }
 if (project.hasProperty('atm')) {
     tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn copyAtmScripts }
@@ -202,6 +299,8 @@ var ensureTestWorld = tasks.register('ensureTestWorld', Exec) {
     outputs.upToDateWhen { false }
 }
 tasks.matching { it.name == 'runClient' || it.name == 'runClientAuto' }.configureEach { dependsOn ensureTestWorld }
+// runServer legge i comandi dallo stdin di Gradle: tools/smoke_server.py manda `stop` per chiudere il server pulito.
+tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }
 
 // Riempie i ${...} di neoforge.mods.toml con i valori di gradle.properties.
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
@@ -214,9 +313,12 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_version                 : mod_version,
             mod_authors                 : mod_authors,
             mod_description             : mod_description,
+            mod_issues_url              : mod_issues_url,
+            mod_display_url             : mod_display_url,
             spectrum_version_range      : spectrum_version_range,
             allthemodium_version_range  : allthemodium_version_range,
             curios_version_range        : curios_version_range,
+            attributefix_version_range  : attributefix_version_range,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -226,4 +328,14 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
+// Testi della licenza (LGPL-3.0 più il GPL-3.0 che richiama) nel jar, in META-INF/. Percorsi relativi al progetto: compatibile con la configuration cache.
+tasks.named('jar') {
+    from('COPYING') { into 'META-INF' }
+    from('COPYING.LESSER') { into 'META-INF' }
+}
+
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(Test).configureEach { useJUnitPlatform() }
+
+// "build" deve compilare anche ciò che non fa parte della mod pubblicata: i GameTest (src/gametest) e il codice di solo sviluppo (src/dev).
+tasks.named('check') { dependsOn tasks.named('compileGametestJava'), tasks.named('compileDevJava') }

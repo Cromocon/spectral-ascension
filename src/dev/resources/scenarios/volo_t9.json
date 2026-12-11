@@ -1,8 +1,8 @@
 // Volo del set T9 (Ring of Aerial Grace negli stivali, SAArmorPowers, 2026-12-02): in SOPRAVVIVENZA, set prismatico
-// completo e una Pigment Palette con poco Ink bianco (1200 = ~5 s di volo a 228 al secondo, stivali senza ring potenziato). Il giocatore vola, poi l'Ink
-// finisce: il volo si spegne e scende con Slow Falling, senza danno da caduta (ultimo screenshot con la HUD: vita piena).
+// completo e una Pigment Palette con poco Ink bianco (3000 = ~6 s di volo a 456 al secondo, il costo degli stivali senza ring potenziato dal 2026-12-04). Il giocatore vola, poi l'Ink finisce: il volo si spegne e il giocatore CADE (niente Slow Falling, dal 2026-12-04) da 8 blocchi;
+// il Feather Falling degli stivali attutisce la caduta (ultimo screenshot con la HUD: vita quasi piena, qualche cuore in meno è normale).
 {
-  "description": "Set T9 in sopravvivenza: volo con Ink bianco, poi discesa lenta senza Ink",
+  "description": "Set T9 in sopravvivenza: volo con Ink bianco, poi senza Ink il volo si spegne e si cade (Feather Falling attutisce)",
   "steps": [
     {"action": "command", "expect": "any", "commands": [
       "gamemode survival", "clear @s", "effect clear @s", "time set 6000", "weather clear",
@@ -12,7 +12,7 @@
       "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
       "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
       "item replace entity @s armor.feet with spectral_ascension:prismatic_boots",
-      "item replace entity @s inventory.10 with spectrum:pigment_palette[spectrum:ink_storage={max_energy_total:0L,max_per_color:100000L,stored_energy:{\"spectrum:white\":1200L}}]",
+      "item replace entity @s inventory.10 with spectrum:pigment_palette[spectrum:ink_storage={max_energy_total:0L,max_per_color:100000L,stored_energy:{\"spectrum:white\":3000L}}]",
       "tp @s 420.5 -60 300.5 0 0"
     ]},
     {"action": "wait", "ticks": 40},
@@ -26,9 +26,9 @@
     {"action": "third_person", "view": "back"},
     {"action": "wait", "ticks": 10},
     {"action": "screenshot", "name": "volo_dietro"},
-    {"action": "log", "text": "aspetto che l'Ink bianco finisca (1200 Ink, 228 al secondo)"},
+    {"action": "log", "text": "aspetto che l'Ink bianco finisca (3000 Ink, 456 al secondo) e che il giocatore cada"},
     {"action": "wait", "ticks": 300},
-    {"action": "screenshot", "name": "senza_ink_scende"},
+    {"action": "screenshot", "name": "senza_ink_cade"},
     {"action": "wait", "ticks": 200},
     {"action": "assert_item", "predicate": "spectrum:pigment_palette", "dump": true},
     {"action": "first_person"},

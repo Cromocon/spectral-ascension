@@ -1,0 +1,310 @@
+// Pupilla dell'occhio dell'armatura camminando ACCOVACCIATI di fronte (terza persona davanti, FOV 55, come il Tester):
+// con la pupilla a due facce (profondità 0) restavano trattini scuri (z-fighting). T6 e T9 (T6-T8 hanno la stessa geometria,
+// T9 è animato); per ogni tier 8 serie da 3 scatti. Gli scatti vanno ingranditi sull'occhio (circa x 768-832, y 495-530) per
+// vedere i trattini.
+{
+ "description": "Pupilla dell'occhio dell'armatura T6 e T9 camminando accovacciati di fronte",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=armor_stand]",
+    "item replace entity @s armor.head with spectral_ascension:trichromatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:trichromatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:trichromatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:trichromatic_boots",
+    "tp @s 300.5 -60 296.5 0 10"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "hide_hud",
+   "value": true
+  },
+  {
+   "action": "third_person",
+   "view": "front"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "trichromatic_accovacciato_0",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "trichromatic_accovacciato_1",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "trichromatic_accovacciato_2",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "trichromatic_accovacciato_3",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "trichromatic_accovacciato_4",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "trichromatic_accovacciato_5",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "trichromatic_accovacciato_6",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "trichromatic_accovacciato_7",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=armor_stand]",
+    "item replace entity @s armor.head with spectral_ascension:prismatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots",
+    "tp @s 320.5 -60 296.5 0 10"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "hide_hud",
+   "value": true
+  },
+  {
+   "action": "third_person",
+   "view": "front"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "prismatic_accovacciato_0",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "prismatic_accovacciato_1",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "prismatic_accovacciato_2",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "prismatic_accovacciato_3",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "prismatic_accovacciato_4",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "prismatic_accovacciato_5",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "prismatic_accovacciato_6",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot_series",
+   "name": "prismatic_accovacciato_7",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  }
+ ]
+}

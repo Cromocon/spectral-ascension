@@ -7,6 +7,7 @@ import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.item.SAArmorItem;
 import cromocon.spectralascension.item.SATier;
 import cromocon.spectralascension.item.SAEnchantCap;
+import cromocon.spectralascension.item.SAEnchantLevels;
 import cromocon.spectralascension.item.SATools;
 import cromocon.spectralascension.registry.SAItems;
 import de.dafuqs.fractal.api.CreativeSubTab;
@@ -114,22 +115,19 @@ public final class SAEdgeCaseTests {
                     "_glass_oversized", "_topaz_oversized", "_amethyst_oversized", "_citrine_oversized", "_onyx_oversized", "_moonstone_oversized"));
 
     /**
-     * Ogni oggetto: nome in inglese e in italiano, modello, ogni modello degli override (stati) e ogni texture nostra
+     * Ogni oggetto: nome in inglese, modello, ogni modello degli override (stati) e ogni texture nostra
      * che i modelli usano. Armatura: 20 fotogrammi indossati per tier (40 l'Alloy). Chiavi di traduzione dei tooltip.
      */
     @GameTest(template = EMPTY)
     public static void assets_and_names(GameTestHelper helper) throws IOException {
         List<String> problems = new ArrayList<>();
         JsonObject en = json("assets/spectral_ascension/lang/en_us.json");
-        JsonObject it = json("assets/spectral_ascension/lang/it_it.json");
         int models = 0, textures = 0;
         for (var holder : SAItems.all()) {
             Item item = holder.get();
             String id = id(item);
             String key = item.getDescriptionId();
             if (!en.has(key) || en.get(key).getAsString().isBlank()) problems.add(id + ": manca il nome inglese " + key);
-            if (!it.has(key) || it.get(key).getAsString().isBlank()) problems.add(id + ": manca il nome italiano " + key);
-            if (en.has(key) && it.has(key) && en.get(key).equals(it.get(key)) && !id.contains("workstaff")) problems.add(id + ": nome italiano uguale all'inglese");
             Set<String> seen = new HashSet<>();
             List<String> todo = new ArrayList<>(List.of("spectral_ascension:item/" + id));
             while (!todo.isEmpty()) {
@@ -181,10 +179,9 @@ public final class SAEdgeCaseTests {
                 "workstaff.message.9x9", "workstaff.message.foundry_on", "workstaff.message.foundry_on_fortune",
                 "workstaff.message.foundry_off", "workstaff.message.silk_touch_foundry_paused",
                 "workstaff.message.insertion_on", "workstaff.message.insertion_off",
-                "bident.mode", "bident.mode.off", "bident.mode.ferocious", "bident.mode.fractal", "bident.switch_hint", "bident.stored", "bident.inactive")) {
+                "bident.mode", "bident.mode.off", "bident.mode.ferocious", "bident.mode.fractal", "bident.switch_hint", "bident.desc.ferocious", "bident.desc.fractal", "workstaff.area_cost", "workstaff.area_free")) {
             String full = "item.spectral_ascension." + k;
             if (!en.has(full)) problems.add("manca la chiave inglese " + full);
-            if (!it.has(full)) problems.add("manca la chiave italiana " + full);
         }
         finish(helper, "nomi, modelli e texture", problems, List.of(SAItems.all().size() + " oggetti, " + models + " modelli e "
                 + textures + " riferimenti a texture controllati, armatura 3 × 20 + 40 (Alloy) fotogrammi"));
@@ -283,13 +280,12 @@ public final class SAEdgeCaseTests {
     /**
      * Voci del guidebook (checklist §A): per ogni tier la voce è sbloccata dal tier; ogni oggetto ha una pagina ricetta
      * del tipo giusto (Fusion Shrine / Pedestal) con la ricetta che esiste e la condizione = l'advancement
-     * dell'oggetto, lo stesso della ricetta; tutte le chiavi di testo esistono in inglese e in italiano.
+     * dell'oggetto, lo stesso della ricetta; tutte le chiavi di testo esistono in inglese.
      */
     @GameTest(template = EMPTY)
     public static void guidebook_pages(GameTestHelper helper) throws IOException {
         List<String> problems = new ArrayList<>();
         JsonObject en = json("assets/spectral_ascension/lang/en_us.json");
-        JsonObject it = json("assets/spectral_ascension/lang/it_it.json");
         var manager = helper.getLevel().getServer().getRecipeManager();
         int pages = 0;
         for (SATier tier : List.of(SATier.T6, SATier.T7, SATier.T8, SATier.ALLOY)) {
@@ -308,7 +304,6 @@ public final class SAEdgeCaseTests {
                     if (page.has(field)) {
                         String key = page.get(field).getAsString();
                         if (!en.has(key) && !key.startsWith("item.spectrum.")) problems.add(t + ": chiave inglese mancante " + key);
-                        if (!it.has(key) && !key.startsWith("item.spectrum.")) problems.add(t + ": chiave italiana mancante " + key);
                     }
                 }
                 if (page.has("recipe_id")) byRecipe.put(page.get("recipe_id").getAsString(), page);
@@ -567,14 +562,20 @@ public final class SAEdgeCaseTests {
                 throw new IllegalStateException(e);
             }
 
-            // tetto ATM10: Thorns V non sale a VI
-            var enchanterV = enchanterSetup(helper, pos, book(thorns, 5), bowls);
+            // tetto ATM10: Thorns V non sale a VI. Servono gli ingredienti del passaggio V → VI (level data 4, 32 per bowl):
+            // con quelli del IV → V l'upgrade sarebbe rifiutato per mancanza di ingredienti, non per il tetto.
+            var dataV = recipe.getLevelData().get(4);
+            ItemStack[] bowlsV = new ItemStack[8];
+            for (int i = 0; i < 8; i++) bowlsV[i] = new ItemStack(dataV.ingredient().getItems()[0].getItem(), dataV.countPerBowl());
+            var enchanterV = enchanterSetup(helper, pos, book(thorns, 5), bowlsV);
             enchanterV.setItem(1, gem);
             enchanterV.setOwner(owner);
             enchanterV.inventoryChanged();
             boolean capped = enchanterHasUpgradeRecipe(enchanterV);
             report.add("Thorns V con l'advancement: " + (capped ? "upgrade accettato" : "upgrade rifiutato (tetto V)"));
-            if (capped) problems.add("Thorns V → VI accettato oltre il tetto ATM10");
+            // Senza Apothic niente tetto nostro: l'Enchanter segue Spectrum (la ricetta arriva a VI), quindi V → VI è accettato.
+            if (capped && SAEnchantLevels.apothic()) problems.add("Thorns V → VI accettato oltre il tetto ATM10");
+            if (!capped && !SAEnchantLevels.apothic()) problems.add("senza Apothic Thorns V → VI rifiutato: gli ingredienti del test non bastano o c'è un tetto nostro");
 
             // proprietario offline: valore salvato (false), nessun errore
             var enchanterOff = enchanterSetup(helper, pos, book(thorns, 4), bowls);
@@ -716,7 +717,9 @@ public final class SAEdgeCaseTests {
         int maceOwn = t9Mace.getEnchantments().getLevel(wind);
         int maceBook = enchanterBook(enchanterSetup(helper, pos, new ItemStack(SpectrumItems.GILDED_BOOK.get()), t9Mace)).getLevel(wind);
         report.add("mazza T9: Wind Burst " + maceOwn + " sull'oggetto → libro Wind Burst " + maceBook);
-        if (maceOwn != 10 || maceBook != 8) problems.add("mazza T9: oggetto Wind Burst " + maceOwn + ", libro " + maceBook + " (atteso 10 → 8)");
+        int maceWantOwn = SAEnchantLevels.main(SATier.ALLOY, "mace", Enchantments.WIND_BURST);
+        int maceWantBook = Math.min(maceWantOwn, SAEnchantCap.tableCap(wind).getAsInt()); // tetto: 8 con Apothic, 7 senza
+        if (maceOwn != maceWantOwn || maceBook != maceWantBook) problems.add("mazza T9: oggetto Wind Burst " + maceOwn + ", libro " + maceBook + " (atteso " + maceWantOwn + " → " + maceWantBook + ")");
         // il costo in XP è quello del livello tagliato, non del XI
         ItemStack t9 = enchanted(helper, SAFunctionTests.item(SATier.ALLOY, "sword"));
         ItemStack vanillaNine = new ItemStack(Items.DIAMOND_SWORD);
@@ -1003,7 +1006,8 @@ public final class SAEdgeCaseTests {
                     }
                 }, level);
                 report.add("libro Thorns " + from + " all'Enchanter (ingredienti e XP pieni): " + (matches ? "si alza" : "non si alza"));
-                if (matches != (from < 5)) problems.add("Thorns " + from + ": la ricetta " + (matches ? "si applica" : "non si applica"));
+                // Con Apothic il tetto ATM10 ferma Thorns a V; senza Apothic Thorns non è principale di nessun nostro oggetto: nessun tetto, vale la ricetta di Spectrum (fino a VI).
+                if (matches != (from < (SAEnchantLevels.apothic() ? 5 : 6))) problems.add("Thorns " + from + ": la ricetta " + (matches ? "si applica" : "non si applica"));
             }
         }
         finish(helper, "overenchanting: advancement e tetto delle ricette", problems, report);
@@ -1046,7 +1050,8 @@ public final class SAEdgeCaseTests {
         swordV.enchant(sharpness, 5);
         ItemStack workstaff = enchanted(helper, SAItems.TRICHROMATIC_WORKSTAFF.get());
         ItemStack glassCrest = enchanted(helper, SpectrumItems.GLASS_CREST_ULTRA_GREATSWORD.get());
-        if (workstaff.getEnchantments().getLevel(fortune) != 6) problems.add("la workstaff T6 non ha Fortune VI: " + workstaff.getEnchantments());
+        int fortuneT6 = SAEnchantLevels.main(SATier.T6, "workstaff", Enchantments.FORTUNE);
+        if (workstaff.getEnchantments().getLevel(fortune) != fortuneT6) problems.add("la workstaff T6 non ha Fortune " + fortuneT6 + ": " + workstaff.getEnchantments());
         if (glassCrest.getEnchantments().getLevel(sweeping) != 4) problems.add("lo spadone glass crest non ha Sweeping Edge IV: " + glassCrest.getEnchantments());
         // lo spadone di malachite come esce dalla ricetta della Fusion Shrine (la glass crest ne copia i componenti)
         ItemStack malachite = level.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("spectrum", "fusion_shrine/malachite/malachite_ultra_greatsword"))

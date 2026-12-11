@@ -1,0 +1,972 @@
+// Tooltip aree con costo e pagina Incantesimi (richiesta Cromocon 2026-12-11). Solo sviluppo.
+{
+ "description": "Workstaff: tooltip delle aree con il costo (3x3, 5x5, 7x7) e pagina Incantesimi a GUI scale 3 e 2, T7/T8/T9",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "tp @s 0.5 -60 -6.5 180 0"
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.0 with spectral_ascension:umbral_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':7,'minecraft:efficiency':7,'spectrum:foundry':1}}]"
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.1 with spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8,'spectrum:foundry':1,'spectrum:inventory_insertion':1}}]"
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.2 with spectral_ascension:prismatic_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':11,'minecraft:efficiency':12,'spectrum:foundry':1,'spectrum:inventory_insertion':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    70,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_5x5_t7_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -70,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_3x3_t7_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    70
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_7x7_t7_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "incantesimi_t7_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "incantesimi_t7_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    70,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_5x5_t8_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -70,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_3x3_t8_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    70
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_7x7_t8_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "incantesimi_t8_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "incantesimi_t8_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    66,
+    -22
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_5x5_t9_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -66,
+    -22
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_3x3_t9_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    41,
+    57
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_7x7_t9_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "incantesimi_t9_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "incantesimi_t9_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  }
+ ]
+}

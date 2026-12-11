@@ -129,12 +129,64 @@ public final class SATestUtil {
         return java.util.stream.Stream.of("immersiveengineering", "kubejs", "powah", "ars_nouveau", "industrialforegoing").allMatch(mods::isLoaded);
     }
 
+    /**
+     * Esegue {@code body} una volta, al primo tick in cui {@code ready} è vero (un evento, non un numero di tick fisso: il
+     * carico del server cambia i tempi). Se non succede mai scade il timeout del GameTest, con il suo messaggio.
+     */
+    public static void whenReady(GameTestHelper helper, java.util.function.BooleanSupplier ready, Runnable body) {
+        boolean[] done = {false};
+        helper.onEachTick(() -> {
+            if (done[0] || !ready.getAsBoolean()) return;
+            done[0] = true;
+            body.run();
+        });
+    }
+
+    /** Gli ItemEntity appena nati (EntityJoinLevelEvent), per {@link #itemsIn}; si pulisce da sé dei rimossi. Solo thread del server. */
+    private static final List<net.minecraft.world.entity.item.ItemEntity> JOINED = new java.util.ArrayList<>();
+
+    static {
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
+                net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, e -> {
+                    if (e.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item && !e.getLevel().isClientSide()) {
+                        JOINED.removeIf(Entity::isRemoved);
+                        JOINED.add(item);
+                    }
+                });
+    }
+
+    /**
+     * Gli oggetti a terra in un'area, per i test che li cercano subito dopo un'azione (lana, grano, lingotti). Un
+     * ItemEntity nato in un chunk ancora "freddo" (appena piazzato, o quello accanto al test: il test sta spesso a cavallo
+     * di due chunk) non lo trova getEntitiesOfClass finché il chunk non diventa accessibile: su un runner lento il test
+     * controllava troppo presto. Qui si aggiungono quelli registrati alla nascita, che ci sono sempre; i discard()
+     * (clearAround) li tolgono da entrambe le liste.
+     */
+    public static List<net.minecraft.world.entity.item.ItemEntity> itemsIn(net.minecraft.server.level.ServerLevel level, AABB area) {
+        var found = new java.util.LinkedHashSet<>(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area));
+        for (var item : JOINED) if (!item.isRemoved() && item.level() == level && area.contains(item.position())) found.add(item);
+        return new java.util.ArrayList<>(found);
+    }
+
+    /**
+     * Il centro del chunk dell'origine del test, all'altezza relativa {@code relY}. Per i test sincroni che mettono
+     * entità attorno a un punto e le cercano nel mondo (zombie colpiti da un'onda, FloatBlockEntity che si scontrano):
+     * l'origine sta a 0-15 blocchi dal bordo del chunk, e il chunk accanto per qualche tick (molti su un runner lento) è
+     * "freddo": le entità appena nate lì non si vedono con getEntitiesOfClass. Nel chunk dell'origine, che il GameTest tiene
+     * caldo, si vedono sempre. Due test sincroni nello stesso punto non si disturbano (un corpo sincrono non si
+     * interpola con un altro e ripulisce le entità che crea): non vale per i test con attese (runAfterDelay).
+     */
+    public static BlockPos inOriginChunk(GameTestHelper helper, int relY) {
+        BlockPos o = helper.absolutePos(new BlockPos(0, relY, 0));
+        return new BlockPos((o.getX() & ~15) + 8, o.getY(), (o.getZ() & ~15) + 8);
+    }
+
     /** Fallisce con tutti i problemi (uno per riga nel log) oppure riesce scrivendo il riassunto. */
     public static void finish(GameTestHelper helper, String name, List<String> problems, List<String> report) {
         report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] {}: {}", name, r));
         if (!problems.isEmpty()) {
             problems.forEach(p -> SpectralAscension.LOGGER.error("[GameTest] {}: {}", name, p));
-            helper.fail(problems.size() + " problemi, il primo: " + problems.getFirst());
+            helper.fail(problems.size() + " problemi: " + String.join(" | ", problems));
             return;
         }
         helper.succeed();

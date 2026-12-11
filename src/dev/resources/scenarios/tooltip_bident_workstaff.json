@@ -1,0 +1,1224 @@
+// FINALE v2 (design/tooltip_bident_workstaff_2026-12-11.md): tooltip e menu di bident e workstaff. Solo sviluppo.
+{
+ "description": "Tooltip nuovi di bident e workstaff (T7 e T9: normale, Silk Touch, spenta) e il loro menu, GUI scale 3 e 2",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "tp @s 0.5 -60 -6.5 180 0"
+   ]
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11,'minecraft:riptide':3,'minecraft:unbreaking':6,'minecraft:mending':1}},spectral_ascension:bident_mode=ferocious,spectral_ascension:bident_enchantments={base:{levels:{'minecraft:impaling':11}},ferocious:{levels:{'minecraft:riptide':3,'minecraft:loyalty':3,'minecraft:unbreaking':6,'minecraft:mending':1}},fractal:{levels:{'minecraft:fire_aspect':2,'minecraft:looting':5}},applied:{levels:{'minecraft:impaling':11,'minecraft:riptide':3,'minecraft:unbreaking':6,'minecraft:mending':1}}}]",
+    "item replace entity @s hotbar.1 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11,'minecraft:fire_aspect':2,'minecraft:looting':5}},spectral_ascension:bident_mode=fractal,spectral_ascension:bident_enchantments={base:{levels:{'minecraft:impaling':11}},ferocious:{levels:{'minecraft:riptide':3,'minecraft:loyalty':3,'minecraft:unbreaking':6,'minecraft:mending':1}},fractal:{levels:{'minecraft:fire_aspect':2,'minecraft:looting':5}},applied:{levels:{'minecraft:impaling':11,'minecraft:fire_aspect':2,'minecraft:looting':5}}}]",
+    "item replace entity @s hotbar.2 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11}},spectral_ascension:bident_mode=off,spectral_ascension:bident_enchantments={base:{levels:{}},ferocious:{levels:{'minecraft:riptide':3,'minecraft:loyalty':3,'minecraft:unbreaking':6,'minecraft:mending':1}},fractal:{levels:{'minecraft:fire_aspect':2,'minecraft:looting':5}},applied:{levels:{}}}]",
+    "item replace entity @s hotbar.3 with spectral_ascension:umbral_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':7,'minecraft:efficiency':7,'spectrum:foundry':1}},spectrum:aoe=2]",
+    "item replace entity @s hotbar.4 with spectral_ascension:umbral_workstaff[minecraft:enchantments={levels:{'minecraft:silk_touch':1,'minecraft:efficiency':7}},spectrum:aoe=2,spectrum:workstaff={can_till:true,can_shoot:false,fortune_level:7}]",
+    "item replace entity @s hotbar.5 with spectral_ascension:umbral_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':7,'minecraft:efficiency':7,'spectrum:foundry':1}},spectrum:aoe=2,spectral_ascension:workstaff_drops={foundry:false,insertion:false}]",
+    "item replace entity @s hotbar.6 with spectral_ascension:prismatic_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':11,'minecraft:efficiency':12,'spectrum:foundry':1,'spectrum:inventory_insertion':1}},spectrum:aoe=4]",
+    "item replace entity @s hotbar.7 with spectral_ascension:prismatic_workstaff[minecraft:enchantments={levels:{'minecraft:silk_touch':1,'minecraft:efficiency':12}},spectrum:aoe=4,spectrum:workstaff={can_till:true,can_shoot:false,fortune_level:11},spectral_ascension:workstaff_drops={foundry:true,insertion:false}]",
+    "item replace entity @s hotbar.8 with spectral_ascension:prismatic_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':11,'minecraft:efficiency':12}},spectrum:aoe=4,spectral_ascension:workstaff_drops={foundry:false,insertion:false}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_ferocious_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_fractal_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_off_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t7_normale_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    0,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t7_silk_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t7_spenta_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t9_normale_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t9_silk_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t9_spenta_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_ferocious_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_fractal_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_off_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t7_normale_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    0,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t7_silk_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t7_spenta_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t9_normale_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t9_silk_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_ws_t9_spenta_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement revoke @s only spectrum:milestones/unlock_conflicted_enchanting_with_enchanter"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 15
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_ferocious_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_fractal_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_off_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -64,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_ferocious_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_fractal_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_off_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -72
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t7_silk_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -72,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t7_fortune_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    72
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t7_drops_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    72,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t7_resonance_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 7
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -72
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9silk_silk_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -72,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9silk_fortune_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    72
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9silk_drops_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    72,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9silk_resonance_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 6
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -38,
+    52
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9_area9x9_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9_area1x1_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -72
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t7_silk_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -72,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t7_fortune_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    72
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t7_drops_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    72,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t7_resonance_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 7
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -72
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9silk_silk_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -72,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9silk_fortune_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    72
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9silk_drops_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    72,
+    0
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9silk_resonance_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 6
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -38,
+    52
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9_area9x9_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_t9_area1x1_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  }
+ ]
+}

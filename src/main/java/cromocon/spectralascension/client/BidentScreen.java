@@ -4,7 +4,6 @@ import cromocon.spectralascension.SpectralAscension;
 import cromocon.spectralascension.item.BidentMode;
 import cromocon.spectralascension.item.SABident;
 import cromocon.spectralascension.menu.BidentMenu;
-import cromocon.spectralascension.network.BidentModePayload;
 import de.dafuqs.spectrum.inventories.QuickNavigationGridScreen;
 import de.dafuqs.spectrum.registries.SpectrumSoundEvents;
 import net.minecraft.ChatFormatting;
@@ -18,8 +17,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
 
+import cromocon.spectralascension.item.BidentEnchantments;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -113,10 +118,10 @@ public class BidentScreen extends QuickNavigationGridScreen<BidentMenu> {
         return mode == active && mode != BidentMode.OFF ? name.copy().withStyle(mode.color()) : name;
     }
 
-    /** Come WorkstaffScreen.select: la scelta va al server, suono di selezione, il menu si chiude. */
+    /** Come WorkstaffScreen.select: la scelta va al server come pulsante del menu, suono di selezione, il menu si chiude. */
     private static void select(BidentMode mode) {
-        PacketDistributor.sendToServer(new BidentModePayload(mode.ordinal()));
         Minecraft client = Minecraft.getInstance();
+        client.gameMode.handleInventoryButtonClick(client.player.containerMenu.containerId, mode.ordinal());
         client.level.playSound(null, client.player.blockPosition(), SpectrumSoundEvents.PAINTBRUSH_SELECT, SoundSource.NEUTRAL, 0.6F, 1.0F);
         client.player.closeContainer();
     }
@@ -141,7 +146,11 @@ public class BidentScreen extends QuickNavigationGridScreen<BidentMenu> {
         }
     }
 
-    /** Tooltip della voce sotto il mouse: nome (con "attiva") e l'effetto in una riga. */
+    /**
+     * Tooltip della voce sotto il mouse: nome (con "attiva"), l'effetto e l'elenco degli incantesimi, uno per riga.
+     * Off: quelli sempre attivi (la base); Ferocious e Fractal: quelli che la modalità aggiunge (il set memorizzato, anche
+     * se la modalità non è attiva), con «(conflict)» su quelli che non entrerebbero.
+     */
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -153,8 +162,36 @@ public class BidentScreen extends QuickNavigationGridScreen<BidentMenu> {
             if (hovered == active) {
                 name = Component.translatable(prefix + "active", name).withStyle(hovered.color());
             }
-            graphics.renderComponentTooltip(font, List.of(name,
-                    Component.translatable(prefix + hovered.getSerializedName()).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            List<Component> lines = new ArrayList<>(List.of(name,
+                    Component.translatable(prefix + hovered.getSerializedName()).withStyle(ChatFormatting.GRAY)));
+            addEnchantments(lines, hovered, prefix);
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        }
+    }
+
+    /** Intestazione e un incantesimo per riga; «None» se non ce ne sono. */
+    private void addEnchantments(List<Component> lines, BidentMode mode, String prefix) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        // Come sarebbero base e set uscendo ora dalla modalità attuale: conta anche ciò che il giocatore ha aggiunto
+        // all'oggetto e non è ancora stato memorizzato (un bident dato con /give, o incantato dopo l'ultimo cambio).
+        BidentEnchantments data = BidentEnchantments.afterExit(iconStack, level.registryAccess());
+        ItemEnchantments base = data.base();
+        ItemEnchantments shown = mode == BidentMode.OFF ? base : data.set(mode);
+        lines.add(Component.translatable(prefix + (mode == BidentMode.OFF ? "always" : "added")).withStyle(ChatFormatting.GRAY));
+        if (shown.isEmpty()) {
+            lines.add(Component.translatable(prefix + "none").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+        List<Holder<Enchantment>> conflicts = mode == BidentMode.OFF ? List.of()
+                : BidentEnchantments.conflicting(base, shown, SABident.canApplyConflicting(Minecraft.getInstance().player));
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : shown.entrySet()) {
+            Component full = Enchantment.getFullname(e.getKey(), e.getIntValue());
+            lines.add(conflicts.contains(e.getKey())
+                    ? Component.translatable(prefix + "conflict", full.copy().withStyle(ChatFormatting.DARK_GRAY)).withStyle(ChatFormatting.DARK_GRAY)
+                    : full);
         }
     }
 

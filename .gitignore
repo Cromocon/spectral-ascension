@@ -3,14 +3,14 @@
 /*
 !/.gitignore
 !/README.md
-!/LICENSE
+!/COPYING
+!/COPYING.LESSER
 !/build.gradle
 !/settings.gradle
 !/gradle.properties
 !/gradlew
 !/gradlew.bat
 !/gradle/
-!/.forgejo/
 !/.github/
 !/CHANGELOG.md
 !/src/

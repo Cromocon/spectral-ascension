@@ -1,0 +1,615 @@
+{
+ "description": "T9 completo, movimento",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=armor_stand]",
+    "item replace entity @s armor.head with spectral_ascension:prismatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots",
+    "tp @s 300.5 -60 296.5 0 10"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "hide_hud",
+   "value": true
+  },
+  {
+   "action": "look",
+   "yaw": 0,
+   "pitch": 10
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "back"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "indietro_cammina",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "back"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "sprint": true,
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "indietro_corre",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "back"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "indietro_accovacciato",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "back"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot_series",
+   "name": "indietro_fermo_accovacciato",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "front"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "davanti_cammina",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "front"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "sprint": true,
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "davanti_corre",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "front"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "davanti_accovacciato",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "front"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot_series",
+   "name": "davanti_fermo_accovacciato",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 -20"
+  },
+  {
+   "action": "third_person",
+   "view": "front"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "davanti_basso_cammina",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 -20"
+  },
+  {
+   "action": "third_person",
+   "view": "back"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "move",
+   "direction": "forward",
+   "sprint": true,
+   "keep": true
+  },
+  {
+   "action": "wait",
+   "ticks": 12
+  },
+  {
+   "action": "screenshot_series",
+   "name": "indietro_basso_corre",
+   "count": 3,
+   "every": 4
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "front"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot_series",
+   "name": "fermo_davanti_anim",
+   "count": 6,
+   "every": 10
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "tp @s 300.5 -60 296.5 0 10"
+  },
+  {
+   "action": "third_person",
+   "view": "back"
+  },
+  {
+   "action": "fov",
+   "value": 55
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot_series",
+   "name": "fermo_dietro_anim",
+   "count": 6,
+   "every": 10
+  },
+  {
+   "action": "move",
+   "direction": "none"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "fov",
+   "value": 70
+  }
+ ]
+}

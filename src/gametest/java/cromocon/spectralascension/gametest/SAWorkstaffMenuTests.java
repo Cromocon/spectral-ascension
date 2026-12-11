@@ -89,8 +89,8 @@ public final class SAWorkstaffMenuTests {
     }
 
     /**
-     * Come in gioco: Shift + tasto destro con la workstaff in mano apre il menu, la voce passa da WorkstaffMenu.select
-     * (quello che fa il pacchetto WorkstaffOptionPayload), poi il menu si chiude. Ritorna se la voce è stata accettata.
+     * Come in gioco: Shift + tasto destro con la workstaff in mano apre il menu, la voce passa da WorkstaffMenu.clickMenuButton
+     * (quello che fa il server col pulsante del menu), poi il menu si chiude. Ritorna se la voce è stata accettata.
      */
     private static boolean choose(GameTestHelper helper, ServerPlayer player, WorkstaffOption option, List<String> problems) {
         ItemStack held = player.getMainHandItem();
@@ -102,7 +102,7 @@ public final class SAWorkstaffMenuTests {
             player.closeContainer();
             return false;
         }
-        boolean ok = menu.select(player, option.ordinal());
+        boolean ok = menu.clickMenuButton(player, option.ordinal());
         player.closeContainer();
         return ok;
     }
@@ -150,7 +150,7 @@ public final class SAWorkstaffMenuTests {
             // Stack sostituito da una copia identica: identità persa, la scelta va scartata.
             player.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
             expect(problems, !menu.stillValid(player), id(item) + ": menu ancora valido con un altro stack in mano");
-            expect(problems, !menu.select(player, WorkstaffOption.SELECT_7x7.ordinal()), id(item) + ": scelta accettata con un altro stack in mano");
+            expect(problems, !menu.clickMenuButton(player, WorkstaffOption.SELECT_7x7.ordinal()), id(item) + ": scelta accettata con un altro stack in mano");
             expect(problems, !player.getMainHandItem().has(SpectrumDataComponentTypes.AOE) && !stack.has(SpectrumDataComponentTypes.AOE),
                     id(item) + ": l'area è cambiata dopo una scelta rifiutata");
             player.closeContainer();
@@ -201,7 +201,7 @@ public final class SAWorkstaffMenuTests {
             player.setShiftKeyDown(false);
             if (player.containerMenu instanceof WorkstaffMenu menu) {
                 for (int bad : new int[]{-1, WorkstaffOption.values().length, 9999}) {
-                    expect(problems, !menu.select(player, bad), id + ": indice " + bad + " accettato");
+                    expect(problems, !menu.clickMenuButton(player, bad), id + ": indice " + bad + " accettato");
                 }
             } else {
                 problems.add(id + ": menu non aperto");
@@ -413,7 +413,7 @@ public final class SAWorkstaffMenuTests {
             ItemStack s = withArea(helper, item, 3);
             List<Component> tip = s.getTooltipLines(context, null, TooltipFlag.NORMAL);
             expect(problems, tooltipHas(tip, "item.spectrum.workstaff.tooltip.mining_range", 7), id(item) + ": il tooltip non dice 7x7");
-            expect(problems, tooltipHas(tip, "item.spectral_ascension.workstaff.aoe_cost", 9L), id(item) + ": il tooltip non dice 9 White Ink");
+            expect(problems, tooltipHas(tip, "item.spectral_ascension.workstaff.area_cost", "7x7"), id(item) + ": il tooltip non dice 7x7 a 9 White Ink");
             // senza Ink: solo il blocco colpito
             Wall none = mineWall(helper, row++, s.copy(), 3, stone, false);
             expect(problems, none.left() == 48, id(item) + " 7x7 senza Ink: rimasti " + none.left() + " invece di 48");
@@ -428,7 +428,7 @@ public final class SAWorkstaffMenuTests {
         ItemStack p = withArea(helper, SAItems.PRISMATIC_WORKSTAFF.get(), 4);
         List<Component> tip = p.getTooltipLines(context, null, TooltipFlag.NORMAL);
         expect(problems, tooltipHas(tip, "item.spectrum.workstaff.tooltip.mining_range", 9), "prismatic_workstaff: il tooltip non dice 9x9");
-        expect(problems, tooltipHas(tip, "item.spectral_ascension.workstaff.aoe_free", null), "prismatic_workstaff: il tooltip non dice gratis");
+        expect(problems, tooltipHas(tip, "item.spectral_ascension.workstaff.area_free", "9x9"), "prismatic_workstaff: il tooltip non dice 9x9 gratis");
         Wall w9 = mineWall(helper, row++, p, 4, stone, false);
         expect(problems, w9.left() == 0 && w9.paid() == 0, "prismatic_workstaff 9x9: rimasti " + w9.left() + "/81, Ink " + w9.paid());
         report.add("prismatic_workstaff 9x9: " + (81 - w9.left()) + " blocchi senza Ink");
@@ -456,7 +456,7 @@ public final class SAWorkstaffMenuTests {
     // ---------- drop: Foundry e Inventory Insertion ----------
 
     private static int ground(GameTestHelper helper, Wall wall, Item item) {
-        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(wall.center()).inflate(12)).stream()
+        return SATestUtil.itemsIn(helper.getLevel(), new AABB(wall.center()).inflate(12)).stream()
                 .filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
     }
 
@@ -519,7 +519,12 @@ public final class SAWorkstaffMenuTests {
         var access = helper.getLevel().registryAccess();
         var recipe = (FusionShrineRecipe) helper.getLevel().getServer().getRecipeManager()
                 .byKey(SpectralAscension.id(path)).orElseThrow().value();
-        return recipe.getResultItem(access);
+        // Il result della ricetta non scrive gli incantesimi (dipendono da Apothic): li mette GatedSpectrumRecipeMixin dai
+        // preimpostati. Qui lo stesso passo, per avere lo stack come esce dal craft.
+        ItemStack out = recipe.getResultItem(access).copy();
+        if (out.getItem() instanceof de.dafuqs.spectrum.api.item.Preenchanted p)
+            out.set(DataComponents.ENCHANTMENTS, de.dafuqs.spectrum.api.item.Preenchanted.buildDefaultEnchantments(access, p));
+        return out;
     }
 
     /**
@@ -627,43 +632,5 @@ public final class SAWorkstaffMenuTests {
         ItemStack reloaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, t8).getOrThrow()).getOrThrow();
         expect(problems, Arrays.asList(WorkstaffOption.drops(reloaded).foundry()).equals(List.of(false)), "componente perso al salvataggio");
         finish(helper, "ricette e Fusion Shrine della workstaff", problems, report);
-    }
-
-    /**
-     * Geometria del menu (WorkstaffMenuLayout, senza client): vertici di 1-5 voci, tasti di movimento (angolo più
-     * piccolo sotto i 90°, pari merito = fermo) e raggio scelto senza sovrapposizioni.
-     */
-    @GameTest(template = EMPTY)
-    public static void workstaff_menu_layout(GameTestHelper helper) {
-        List<String> problems = new ArrayList<>();
-        List<String> report = new ArrayList<>();
-        String[] want = {"[[0, -60]]", "[[-60, 0], [60, 0]]", "[[0, -60], [52, 30], [-52, 30]]",
-                "[[0, -60], [60, 0], [0, 60], [-60, 0]]", "[[0, -60], [57, -19], [35, 49], [-35, 49], [-57, -19]]"};
-        int[][] dirs = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}; // su, destra, giù, sinistra
-        String[] wantPick = {"[0, -1, -1, -1]", "[-1, 1, -1, 0]", "[0, 1, -1, 2]", "[0, 1, 2, 3]", "[0, 1, -1, 4]"};
-        for (int n = 1; n <= 5; n++) {
-            int[][] v = WorkstaffMenuLayout.vertices(n, 60);
-            String got = Arrays.deepToString(v);
-            int[] picks = new int[4];
-            for (int d = 0; d < 4; d++) picks[d] = WorkstaffMenuLayout.pick(v, dirs[d][0], dirs[d][1]);
-            report.add(n + " voci: " + got + ", tasti su/destra/giù/sinistra " + Arrays.toString(picks));
-            expect(problems, got.equals(want[n - 1]), n + " voci: vertici " + got + " invece di " + want[n - 1]);
-            expect(problems, Arrays.toString(picks).equals(wantPick[n - 1]), n + " voci: tasti " + Arrays.toString(picks) + " invece di " + wantPick[n - 1]);
-        }
-        int[] bounds = {-240, -135, 239, 113}; // 1920×1080 a GUI 4 (480×270), come in layout()
-        for (int n = 1; n <= 5; n++) { // 6 voci da 112 px non stanno in 480×270: nessun menu ne ha 6
-            int[] labels = new int[n];
-            Arrays.fill(labels, 112); // "Select 3x3 mining mode"
-            int r = WorkstaffMenuLayout.radius(labels, 41, bounds); // "Indietro"
-            report.add(n + " voci da 112 px: raggio " + r);
-            if (r < 0) {
-                problems.add(n + " voci: nessun raggio sta in 480×270");
-                continue;
-            }
-            expect(problems, !WorkstaffMenuLayout.overlap(WorkstaffMenuLayout.rects(r, labels, 41)), n + " voci: sovrapposte al raggio " + r);
-            expect(problems, r == WorkstaffMenuLayout.MIN_RADIUS || WorkstaffMenuLayout.overlap(WorkstaffMenuLayout.rects(r - 1, labels, 41)),
-                    n + " voci: il raggio " + r + " non è il più piccolo");
-        }
-        finish(helper, "workstaff_menu_layout", problems, report);
     }
 }

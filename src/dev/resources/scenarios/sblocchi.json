@@ -552,6 +552,24 @@
     },
     {
       "action": "log",
+      "text": "concedo spectrum:milestones/unlock_overenchanting_with_enchanter (until): ingrediente di umbral_boots"
+    },
+    {
+      "action": "command",
+      "expect": "any",
+      "command": "advancement grant @s until spectrum:milestones/unlock_overenchanting_with_enchanter"
+    },
+    {
+      "action": "log",
+      "text": "concedo spectrum:unlocks/enchantments/vanilla_quitoxic (until): ingrediente di umbral_boots"
+    },
+    {
+      "action": "command",
+      "expect": "any",
+      "command": "advancement grant @s until spectrum:unlocks/enchantments/vanilla_quitoxic"
+    },
+    {
+      "action": "log",
       "text": "concedo spectral_ascension:unlocks/equipment/t7/umbral_boots (only): ricetta e pagina di umbral_boots"
     },
     {
@@ -1230,6 +1248,10 @@
     },
     {
       "action": "assert_advancement",
+      "id": "spectrum:milestones/unlock_overenchanting_with_enchanter"
+    },
+    {
+      "action": "assert_advancement",
       "id": "spectrum:milestones/unlock_shooting_stars"
     },
     {
@@ -1239,6 +1261,10 @@
     {
       "action": "assert_advancement",
       "id": "spectrum:unlocks/enchantments/inexorable"
+    },
+    {
+      "action": "assert_advancement",
+      "id": "spectrum:unlocks/enchantments/vanilla_quitoxic"
     },
     {
       "action": "assert_advancement",
@@ -2110,7 +2136,7 @@
     },
     {
       "action": "log",
-      "text": "Fatto: 97 advancement concessi in ordine"
+      "text": "Fatto: 99 advancement concessi in ordine"
     }
   ]
 }

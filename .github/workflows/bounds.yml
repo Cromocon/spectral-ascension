@@ -1,0 +1,128 @@
+name: Version bounds
+
+# Weekly check of the version bounds the mod declares (neoforge.mods.toml, from gradle.properties):
+#   - NeoForge at the declared minimum (neo_version_range lower bound, 21.1.265): -Pneo_version=...
+#   - the latest published Spectrum of the declared line (spectrum_version_range, today 1.13.x): -Pspectrum_version=...
+#     (tools/latest_spectrum.py asks Modrinth: Spectrum 1.13 is not on the DaFuqs maven)
+# plus the area-mining performance budget (-Pmeasure, measure_workstaff_area_budget in SAMeasureTests), which is not in
+# the default GameTest run. Each entry runs build + GameTest + tools/check_log.py.
+# GitHub sends the failure mail of a scheduled workflow only to whoever last edited the cron line, so the final job
+# opens (or comments on) an issue when an entry fails. The text has no @ mentions.
+# Actions are pinned to a commit SHA (tag in the comment), like in check.yml.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'   # Monday 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bounds:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: neoforge-minimum
+            # The -P option overrides gradle.properties (checked locally: the log says neoforge-21.1.265).
+            gradle_args: -Pneo_version=21.1.265
+            check_args: ''
+          - name: spectrum-latest
+            spectrum: latest
+            # Spectrum 1.13.1 refuses to load with Modonomicon 1.123.0 (the dev dependency in gradle.properties,
+            # the version of the instance): it needs 1.123.2. -P overrides gradle.properties, only for this entry.
+            gradle_args: -Pmodonomicon_version=1.123.2
+            check_args: ''
+          - name: area-budget
+            # SAMeasureTests adds GameTests to the run: the number is not the one in tools/gametest_count.txt.
+            gradle_args: -Pmeasure
+            check_args: --no-count
+    env:
+      JAVA_TOOL_OPTIONS: -Xmx3g
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      # The latest Spectrum release of the declared line, passed to Gradle with -P.
+      - name: Find the latest Spectrum
+        if: matrix.spectrum == 'latest'
+        run: |
+          version=$(python3 -I tools/latest_spectrum.py) || { echo "::error::tools/latest_spectrum.py failed"; exit 1; }
+          echo "Latest Spectrum of the declared line: $version"
+          echo "GRADLE_ARGS=-Pspectrum_version=$version" >> "$GITHUB_ENV"
+
+      - name: Build and GameTest
+        env:
+          MATRIX_GRADLE_ARGS: ${{ matrix.gradle_args }}
+          MATRIX_CHECK_ARGS: ${{ matrix.check_args }}
+        run: |
+          rc=0
+          log=run/gametest/logs/latest.log
+          rm -f "$log"
+          # GRADLE_ARGS (from the previous step, if any) and the matrix arguments are meant to be split into words.
+          # shellcheck disable=SC2086
+          ./gradlew build compileDevJava runGameTestServer ${GRADLE_ARGS:-} $MATRIX_GRADLE_ARGS --console=plain || rc=$?
+          if [ ! -f "$log" ]; then
+            echo "::error::GameTest log $log not found: build or GameTest did not run (gradle exit code $rc)"; exit 1
+          fi
+          # shellcheck disable=SC2086
+          python3 -I tools/check_log.py "$log" $MATRIX_CHECK_ARGS || { echo "::error::tools/check_log.py found problems"; exit 1; }
+          [ "$rc" = 0 ] || { echo "::error::runGameTestServer failed (exit code $rc)"; exit 1; }
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bounds-logs-${{ matrix.name }}
+          path: |
+            run/gametest/logs/
+            build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Opens an issue when an entry fails, or comments on the one already open (no new issue every week).
+  notify:
+    name: notify
+    needs: bounds
+    if: ${{ always() && needs.bounds.result == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Weekly version bounds check failed"
+          body="The weekly version bounds check failed: ${RUN_URL}"
+          number=$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$REPO" --body "Failed again: ${RUN_URL}"
+          else
+            gh issue create --repo "$REPO" --title "$title" --body "$body"
+          fi

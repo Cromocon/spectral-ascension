@@ -1,6 +1,7 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "${mod_license}"
+issueTrackerURL = "${mod_issues_url}"
 
 [[mods]]
 modId = "${mod_id}"
@@ -8,9 +9,15 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
+displayURL = "${mod_display_url}"
+credits = """Spectrum by DaFuqs and the Spectrum team; Allthemodium by thevortex and whatthedrunk; Modonomicon by klikli-dev."""
 
 [[mixins]]
 config = "${mod_id}.mixins.json"
+
+# Solo con SpectrumJEI (il plugin della config la salta se manca): risultati aggiuntivi Fusion Shrine in JEI.
+[[mixins]]
+config = "${mod_id}.jei.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"
@@ -47,4 +54,13 @@ modId = "curios"
 type = "required"
 versionRange = "${curios_version_range}"
 ordering = "AFTER"
+side = "BOTH"
+
+# Opzionale: senza AttributeFix l'armatura vanilla si ferma a 30 punti, quindi i set oltre 30 (T7-T9) non valgono di più.
+# In ATM10 c'è già (versioni 21.1.x per Minecraft 1.21.1; Bookshelf, che gli serve, lo porta lui).
+[[dependencies.${mod_id}]]
+modId = "attributefix"
+type = "optional"
+versionRange = "${attributefix_version_range}"
+ordering = "NONE"
 side = "BOTH"

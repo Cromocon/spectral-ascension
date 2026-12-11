@@ -17,6 +17,7 @@ import de.dafuqs.spectrum.registries.SpectrumAdvancements;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -115,7 +116,7 @@ public class SABident extends MalachiteBidentItem implements SlotBackgroundEffec
     }
 
     /**
-     * Scelta dal menu, sul server (la chiama {@link BidentMenu#select} quando arriva BidentModePayload). Controlla che
+     * Scelta dal menu, sul server (la chiama {@link BidentMenu#select} quando arriva il pulsante del menu). Controlla che
      * nella mano ci sia un nostro bident e che l'indice sia una modalità, poi applica la modalità con
      * {@link #applyMode} e la mostra sopra la hotbar. Ritorna false (senza cambiare niente) se la richiesta non è valida.
      */
@@ -230,59 +231,27 @@ public class SABident extends MalachiteBidentItem implements SlotBackgroundEffec
         return getMode(stack) == BidentMode.FRACTAL ? InkColors.PURPLE_COLOR : InkColors.ORANGE_COLOR;
     }
 
+    /**
+     * Tooltip: «Mode: Ferocious (Sneak + Use)», una riga di descrizione (non da spento), la riga Ink di Spectrum (solo
+     * client) e gli incantesimi attivi, 2 per riga. Il resto (attributi, «Press Shift…») è di vanilla e di Spectrum.
+     */
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         BidentMode mode = getMode(stack);
-        tooltip.add(modeLine(mode));
-        // Le righe descrittive sono quelle dei glass crest di Spectrum (già tradotte).
-        String spectrumKey = switch (mode) {
-            case OFF -> null;
-            case FEROCIOUS -> "item.spectrum.ferocious_glass_crest_bident.tooltip";
-            case FRACTAL -> "item.spectrum.fractal_glass_crest_bident.tooltip";
-        };
-        if (spectrumKey != null) {
-            for (String suffix : List.of("", "2", "3")) {
-                tooltip.add(Component.translatable(spectrumKey + suffix).withStyle(ChatFormatting.GRAY));
+        tooltip.add(modeLine(mode).copy().append(" ").append(Component.translatable("item." + SpectralAscension.MOD_ID + ".bident.switch_hint")
+                .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC)));
+        if (mode != BidentMode.OFF) {
+            tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".bident.desc." + mode.getSerializedName())
+                    .withStyle(ChatFormatting.GRAY));
+            // addInkPoweredTooltip è solo client (@OnlyIn): sul server dedicato non esiste e darebbe NoSuchMethodError se
+            // qualche mod chiede il tooltip lì (GameTest SAEdgeCaseTests.dedicated_server).
+            if (FMLEnvironment.dist.isClient()) {
+                addInkPoweredTooltip(stack, tooltip);
             }
         }
-        // Incantesimi memorizzati: il set delle altre modalità, e quelli del set attivo non attivi (in conflitto).
-        BidentEnchantments stored = stack.get(SAComponents.BIDENT_ENCHANTMENTS.get());
-        if (stored != null) {
-            for (BidentMode other : List.of(BidentMode.FEROCIOUS, BidentMode.FRACTAL)) {
-                ItemEnchantments set = other == mode ? stored.inactive(mode) : stored.set(other);
-                if (set.isEmpty()) {
-                    continue;
-                }
-                String key = other == mode ? "inactive" : "stored";
-                tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".bident." + key,
-                                Component.translatable("item." + SpectralAscension.MOD_ID + ".bident.mode." + other.getSerializedName())
-                                        .withStyle(other.color()),
-                                enchantmentList(set))
-                        .withStyle(ChatFormatting.DARK_GRAY));
-            }
-        }
-        tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".bident.switch_hint")
-                .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
-        // addInkPoweredTooltip è solo client (@OnlyIn): sul server dedicato non esiste e darebbe NoSuchMethodError se
-        // qualche mod chiede il tooltip lì (GameTest SAEdgeCaseTests.dedicated_server).
-        if (mode != BidentMode.OFF && FMLEnvironment.dist.isClient()) {
-            addInkPoweredTooltip(stack, tooltip);
-        }
-    }
-
-    /** "Looting III, Riptide II": nomi degli incantesimi col livello, separati da virgole. */
-    private static Component enchantmentList(ItemEnchantments enchantments) {
-        MutableComponent list = Component.empty();
-        boolean first = true;
-        for (Object2IntMap.Entry<Holder<Enchantment>> e : enchantments.entrySet()) {
-            if (!first) {
-                list.append(", ");
-            }
-            list.append(Enchantment.getFullname(e.getKey(), e.getIntValue()));
-            first = false;
-        }
-        return list;
+        // Gli incantesimi attivi, a coppie; SATooltipEvents (client) toglie le righe vanilla che sostituiscono.
+        EnchantmentTooltip.addGrouped(tooltip, stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY), context, flag, 2);
     }
 
     /** "Modalità: Ferocious", col colore della modalità. Usata dal tooltip e dal messaggio sopra la hotbar. */

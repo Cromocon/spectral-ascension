@@ -62,7 +62,7 @@ Gli scenari si cercano in due cartelle, in quest'ordine:
 1. `run/client/scenarios/*.json`: scenari locali, non versionati. Vincono in caso di nome uguale.
 2. `src/dev/resources/scenarios/*.json`: scenari del progetto. Si leggono direttamente dai sorgenti, quindi una modifica vale subito, senza ricompilare.
 
-Nel JSON sono ammessi i commenti `//`.
+Nel JSON sono ammessi i commenti `//` e le virgole finali (il runner legge JSON «lenient»: un validatore JSON rigoroso li segnala come errori, per esempio `balestra.json` e `progressione_t6.json`, ma sono validi).
 
 ```json
 {
@@ -96,6 +96,7 @@ Le coordinate sono `[x, y, z]` assolute. Il mondo `sa_test` è superflat: il ter
 | `fly` | `value` (true) | Volo creativo, da usare **dopo** il `tp` in aria per le inquadrature dall'alto |
 | `hide_hud` | `value` (true/false), `hand` (true) | Nasconde hotbar, mirino e chat, ma lascia la mano. Con `hand: false` nasconde anche la mano, come F1 |
 | `fov` | `value` (gradi, 30-110), `effects` (0: scala degli effetti FOV di volo e scatto) | Campo visivo per le inquadrature «da foto prodotto»: FOV stretto da lontano, fuori dalla portata del giocatore (niente contorno del blocco mirato). Non tocca `options.txt`: a fine scenario torna il valore di prima (il client di sviluppo ha FOV 110) |
+| `gui_scale` | `value` (scala della GUI, default 2; 0 = automatica) | Cambia la scala della GUI (`options.guiScale`) e ridisegna la finestra, per controllare tooltip e menu a scale diverse (per esempio il menu della workstaff a scala 3 su 1280x720). Non tocca `options.txt`: a fine scenario torna la scala di prima |
 | `first_person`, `third_person` | `view`: `back` (default) o `front` | `front` mostra il giocatore di fronte, utile per l'armatura indossata |
 | `open_screen` | `screen`: `inventory`, `guidebook`, `recipes` o `none`; per il guidebook: `book` (`spectrum:guidebook`), `entry` (es. `spectrum:general/fusion_shrine`), `category`, `page` (numero della pagina nel JSON della voce); per `recipes`: `recipe` (id) oppure `item` | Apre la voce anche se è bloccata. `recipes` apre EMI (per riflessione: EMI è solo `runtimeOnly`) sulla ricetta o sulle ricette dell'oggetto |
 | `book_focus` | `entry`, `book`, `hover` (true) | Apre la mappa della categoria della voce, la porta al centro e ci mette sopra il mouse: lo screenshot mostra il tooltip della voce (nome e descrizione). Con `hover: false` centra soltanto |
@@ -176,8 +177,8 @@ Esempi completi in `craft_t6.json`.
 - `presets`: i due preset costruiti, validati e riconosciuti da Spectrum.
 - `progressione_t6`: catena di sblocco del T6 da un giocatore vergine (advancement passo per passo, ricette, voci e pagine del guidebook, voce T6 nascosta da bloccata, voce Idea con acquisto delle pagine, EMI).
 - `bident_menu`: menu della modalità del bident (Shift + destro) per T6, T7, T8 e T9 (T9: screenshot `menu_t9` e scelta di Fractal): screenshot del menu con il tooltip, scelta con il clic, `bident_mode` controllato, senza Shift niente menu.
-- `workstaff_menu`: menu della workstaff T7+ (`SAWorkstaffScreen`, Shift + destro) per T7, T8 e T9: screenshot `ws_t7_*`, `ws_t8_drop`, `ws_t9_*` di ogni griglia (principale, Area, Area più grande, Incantesimi, Drop, con i tooltip), scelta di 7x7 (T7) e 9x9 (T9) con `spectrum:aoe` controllato, Foundry spenta/riaccesa (anche con Silk Touch: torna Fortune), Inventory Insertion spenta (T8); alla fine il T6 col menu di Spectrum (`ws_t6_area_spectrum`). Non ancora eseguito (2026-11-19).
-- `workstaff_indietro`: «Indietro» al centro delle sotto-pagine del menu della workstaff (nella principale il centro chiude), col mouse, col tasto destro e coi tasti (`gui_key`: movimento, Drop, Inventario): Area → Area più grande → indietro → indietro, Incantesimi → Drop → indietro → indietro, l'oggetto non cambia. Screenshot `indietro_*`.
+- `workstaff_menu`: menu della workstaff T7+ (`SAWorkstaffScreen`, Shift + destro) per T7, T8 e T9: screenshot `ws_t7_*`, `ws_t8_drop`, `ws_t9_*` di ogni griglia (principale, Area, Incantesimi, Drop, con i tooltip), scelta di 7x7 (T7) e 9x9 (T9) con `spectrum:aoe` controllato, Foundry spenta/riaccesa (anche con Silk Touch: torna Fortune), Inventory Insertion spenta (T8); alla fine il T6 col menu di Spectrum (`ws_t6_area_spectrum`). Non ancora eseguito (2026-11-19).
+- `workstaff_indietro`: «Indietro» al centro delle sotto-pagine del menu della workstaff (nella principale il centro chiude), col mouse, col tasto destro e coi tasti (`gui_key`: movimento, Drop, Inventario): Area → indietro, Incantesimi → Drop → indietro → indietro, l'oggetto non cambia. Screenshot `indietro_*`.
 - `workstaff_area_9x9`: colpo ad area 9x9 della Prismatic workstaff in sopravvivenza: particelle sul client subito dopo (al massimo 8 eventi di rottura per l'area + il blocco mirato, ~576 invece di ~5184). Screenshot `area_9x9_particelle`.
 - `craft_t6`: craft reali della spada (base bedrock), della workstaff e del bident alla Fusion Shrine con Dragonrot (tutto il T6 è lì dal 2026-11-18), con incantesimi e componenti attesi e cambio di modalità del bident.
 - `texture_t6`: texture del set T6 «Trichromatic» (set Castone, installato da `tools/install_textures.py`): i 15 pezzi e gli oggetti speciali in mano in prima persona (texture `_oversized`), balestra carica con freccia, freccia di topazio e razzo, bident mentre carica il lancio, serie animate, arco nei tre stati di tensione, canna lanciata, armatura indossata davanti e dietro (animata, 20 fotogrammi), inventario di sopravvivenza con tutte le icone.
@@ -189,6 +190,8 @@ Esempi completi in `craft_t6.json`.
 - `elmo_t6_zombie`: come `elmo_t6_vicino`, ma con due zombie (NoAI, Silent, Invulnerable, PersistenceRequired) con l'armatura T6 completa, perché hanno la testa con la pelle e l'elmo si vede sul viso. Stesse inquadrature (davanti, di lato, da sotto, tre quarti dal basso) più due viste intere a 2,5 blocchi (12 screenshot).
 - `armatura_t7`: lo stesso per l'armatura T7 (12 fotogrammi, ciclo di 3 s; per il T6 Castone 20 fotogrammi, ciclo di 5 s).
 - `armatura_t8`: lo stesso per l'armatura T8 (20 fotogrammi, ciclo di 5 s), 40 blocchi più in là del T7.
+- `armatura_t6_t7_dettagli` (2026-12-09): i cubi dei dettagli dell'armatura T6-T9 (`SAArmorDetails`) su quattro armor stand (T6, T7, T8, T9), prima persona con FOV stretto: i tre T6-T8 insieme davanti, dietro e di tre quarti, poi per ogni tier testa e petto (gemme dell'elmo, occhio), gambe e piedi (fibbia, gemme in vita, anello e punte degli stivali), tre quarti e mantello da dietro (gemma in rilievo). Il T9 è animato (40 fotogrammi da 15 tick): le sue viste `t9_*_a` e `t9_*_b` sono scattate a distanza di 130-170 tick, in fotogrammi diversi.
+- `armatura_pupilla_accovacciato` (2026-12-10): la pupilla dell'occhio dell'armatura T6 e T9 camminando accovacciati, di fronte (terza persona davanti, FOV 55, `sneak` + `move` con `keep`): 8 serie da 3 scatti per tier. Con la pupilla a due facce (profondità 0) restavano trattini scuri (z-fighting): ora ha la sola faccia davanti. Gli scatti vanno ingranditi sull'occhio (circa x 768-832, y 495-530) per controllarla.
 - `armatura_t9`: lo stesso per l'armatura T9 Alloy (40 fotogrammi, ciclo di 10 s: la serie fa 20 scatti ogni 10 tick), 40 blocchi più in là del T8.
 - `progressione_t7`: catena di sblocco del T7: il vibranium preso prima del T6 non apre niente; il T7 arriva dopo il T6 e il primo lingotto di vibranium; ogni pezzo T7 dopo il pezzo T6 corrispondente; voce T7 nascosta da bloccata (l'Idea esiste solo per il T6).
 - `progressione_t8`: catena di sblocco del T8: l'unobtainium preso prima del T7 non apre niente; nemmeno il T7 senza gli attrezzi glass crest (`spectrum:unlocks/malachite/glass_crest_tools`, ricerca/04); il T8 arriva con tutti e tre; ogni pezzo T8 dopo il pezzo T7 corrispondente; voce T8 nascosta da bloccata.
@@ -211,6 +214,31 @@ Esempi completi in `craft_t6.json`.
   - arco teso in terza persona;
   - `assert_log`;
   - comando `/sa scenario`.
+- `g1_stivali_elmo_umbral` (2026-12-04): Fusion Shrine dell'elmo Umbral con Ashen Circlet e gli stivali T6: gli stivali tornano senza Fire Protection, con Ink, nome e `dike_bonus` conservati.
+- `g1b_stivali_umbral_libro`: craft degli stivali Umbral con il libro di Feather Falling: V parte, IV e VI no.
+- `g1b_jei_stivali_umbral`: ricetta degli stivali Umbral con il libro Feather Falling V in JEI (tooltip). Con `--jei`.
+- `g1_caduta_ff9`: cadute da 21 blocchi col set T9 e stivali con Feather Falling IX (il livello dei veri stivali T9 craftati): caduta libera, elmo tolto in volo, Ink finito in volo.
+- `g1_caduta_pezzo_tolto`: T9 in volo con Ink abbondante: tolto l'elmo si cade da circa 20 blocchi senza Slow Falling, e Feather Falling degli stivali attutisce.
+- `bilanciamento_tooltip`: hover sugli slot 0-3 della hotbar (T6-T9) per ogni tipo di attrezzo e arma: tooltip di danno e velocità (bilanciamento del 2026-12-04).
+- `bilanciamento_armatura`: set di armatura T6-T9 indossato, attributi con `/attribute` e tooltip dei quattro pezzi (bilanciamento del 2026-12-04).
+- `jei_t9_ingredienti`: ricette T9 in JEI (Colorful Shooting Star o Pure Diamond). Dopo `sblocchi`: `tools/run_auto.sh --jei --scenario sblocchi,jei_t9_ingredienti`.
+- `tooltip_corti` (2026-12-11): i tooltip e i messaggi accorciati (design/tooltip_revisione_v2_2026-12-11.md, sezione FINALE), a GUI scale 3 e 2: stivali T6, T7, T9 (con `dike_bonus`), corazze T7 e T9, workstaff T9 spenta e con Silk Touch, T8, bident T6, le quattro voci del menu del bident, i messaggi sulla barra (Silk Touch con Foundry accesa, Foundry accesa con Silk Touch, scavo ad area con l'Ink non sbloccato e senza Ink). `tools/run_auto.sh --scenario tooltip_corti --size 1280x720`.
+- `workstaff_aree` (2026-12-11): le pagine principale, Area (quadrato T7/T8, pentagono T9) e Drop del menu della workstaff per T7, T8 e T9 a GUI scale 3 e 2: la dimensione delle caselle dipende dal numero di voci (`WorkstaffMenuLayout.boxSize`: 38 con 1-2 voci, 37, 36, 34 con 5).
+- `tooltip_bident_workstaff` (2026-12-11): tooltip del bident T9 (Ferocious con un incantesimo in conflitto, Fractal, Off) e delle workstaff T7 e T9 (normale, Silk Touch, spenta) dall'inventario, poi il menu del bident (hover su ogni voce, con l'elenco degli incantesimi) e il menu della workstaff (Silk Touch, Fortune che ricorda il livello, Drops con lo stato, aree): GUI scale 3 e 2.
+- `menu_bident_origine` (2026-12-11): il menu del bident con un bident dato con `/give` (incantesimi sull'oggetto, nessun componente `bident_enchantments`) e uno incantato in gioco con `/enchant`; hover su ogni voce, poi dopo un giro Fractal e ritorno e dopo Off, GUI scale 3 e 2. Il tooltip della voce attiva deve elencare gli incantesimi che ci sono davvero. Gli oggetti incantati dopo un `clear` stanno in uno slot diverso dal primo: il client del runner a volte non aggiorna lo slot appena svuotato e riaperto.
+- `workstaff_tooltip_aree` (2026-12-11): i tooltip delle aree 3x3, 5x5 e 7x7 del menu della workstaff (costo in White Ink, «Free» al T9) e la pagina Incantesimi (sfiora i comandi?) a GUI scale 3 e 2 per T7, T8 e T9. Da lanciare anche con `--jei`: il menu non deve avere la lista di JEI.
+- `ritocchi_ui` (2026-12-11): i tre ritocchi UI della release 1.2.0 a GUI scale 3 e 2: pagina Incantesimi della workstaff T7 (etichetta Bottino e testo dei comandi), pagina Drop della T8 («Indietro» e «Spegni Inventory Insertion»), pagina «Il set completo» del T9 nel libro («Ink bianco»). `tools/run_auto.sh --scenario ritocchi_ui --size 1280x720`.
+- Scenari del Tester (copiati da `design/test_in_gioco/scenari_proposti/` il 2026-12-11; quelli con lo stesso nome già nel repo sono rimasti com'erano):
+  - `g1_caduta_confronto`: Confronto del danno da caduta (21 blocchi) con e senza set T9 / Feather Falling IV.
+  - `g1_libro`: Pagine del libro (general, T6-T9, leghe, mazza): testi, colori, impaginazione.
+  - `g1_stivali_craft_ff`: Craft degli stivali T7/T8/T9: Feather Falling del risultato.
+  - `g1_stivali_dump`: Componenti (incantesimi) degli stivali T6-T9 appena dati.
+  - `g1_stivali_tooltip`: Tooltip degli stivali T6-T9: Fire Protection solo T6, Feather Falling principale T7-T9.
+  - `g1c_jei_elmo_tooltip`: JEI elmo Umbral: tooltip degli stivali restituiti a scala 3 e 2.
+  - `g1c_jei_elmo_umbral`: JEI: ricetta elmo Umbral con stivali restituiti, a GUI scale 3/2/4.
+  - `icone_armatura`: Icone armatura T6/T7/T8 (elmo, gambali, stivali) nella hotbar su sfondo chiaro e scuro.
+  - `jei_armatura_t7_t8`: JEI: ricette con le icone armatura T7/T8 ritoccate.
+  - `pv_*` (armatura in movimento, terza persona davanti, FOV 55, `move` con `keep`; 3 scatti per segmento): `pv_t6`, `pv_t7`, `pv_t8`, `pv_t9` (set completo che cammina, corre, accovacciato), `pv_strafe_t6`-`t9` (passo laterale), `pv_lati_t6`-`t8` (viste laterali), `pv_gambali_t6`-`t8` (solo gambali), `pv_mix1`-`mix4` (pezzi di tier diversi: elmo/corazza/gambali/stivali). A x 300, z 296; vanno lanciati uno alla volta (`--scenario pv_t6`).
 
 ## Scenario `sblocchi`: tutte le ricette visibili
 

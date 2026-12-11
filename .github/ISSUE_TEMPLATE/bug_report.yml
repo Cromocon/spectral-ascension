@@ -1,0 +1,68 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: input
+    id: sa_version
+    attributes:
+      label: Spectral Ascension version
+      placeholder: e.g. 1.2.0-1.21.1-neo
+    validations:
+      required: true
+  - type: input
+    id: spectrum_version
+    attributes:
+      label: Spectrum version
+      placeholder: e.g. 1.13.0-1.21.1-neo
+    validations:
+      required: true
+  - type: input
+    id: neoforge_version
+    attributes:
+      label: NeoForge version
+      placeholder: e.g. 21.1.268
+    validations:
+      required: true
+  - type: input
+    id: modpack
+    attributes:
+      label: Modpack and version
+      description: For example ATM10 and its version, or "custom".
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log or crash report
+      description: Paste `logs/latest.log` (and the file from `crash-reports/` if the game crashed). For a very long log, use a paste site such as https://mclo.gs and link it.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+    validations:
+      required: false

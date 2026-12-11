@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest an idea or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like
+      description: A clear description of the idea.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What problem does it solve, or how does it improve the game?
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Which tier, if any
+      options:
+        - Trichromatic
+        - Umbral
+        - Argent
+        - Prismatic
+        - Something else
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, examples from other mods, balance thoughts.
+    validations:
+      required: false

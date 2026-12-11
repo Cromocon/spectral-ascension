@@ -14,6 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Incantesimi "memorizzati" del bident tricromatico (componente spectral_ascension:bident_enchantments), gestiti
  * come la workstaff di Spectrum che ricorda il livello di Fortune quando passi a Silk Touch.
@@ -114,6 +117,56 @@ public record BidentEnchantments(ItemEnchantments base, ItemEnchantments ferocio
     // ---------- Cambio di modalità ----------
 
     /**
+     * Lo stato dopo l'uscita dalla modalità attuale, senza toccare lo stack: {@code base} e il set della modalità
+     * attuale aggiornati con quello che il giocatore ha cambiato sull'oggetto (da spento: la base sono gli incantesimi
+     * attivi, ciò che si aggiunge da spento diventa base). Da una modalità, confrontando gli attivi con quelli applicati
+     * all'ingresso:
+     * <ul>
+     *   <li>invariato: base e set restano com'erano;</li>
+     *   <li>tolto (mola): sparisce dalla base e, se era stato applicato dal set, anche dal set;</li>
+     *   <li>potenziato o aggiunto: se l'incantesimo è nella base il nuovo livello va nella base (vale per
+     *       tutte le modalità), altrimenti nel set della modalità.</li>
+     * </ul>
+     * Lo usano il cambio di modalità e il menu del bident, così il tooltip dice ciò che succederà davvero.
+     */
+    public static BidentEnchantments afterExit(ItemStack stack, HolderLookup.Provider lookup) {
+        BidentMode from = SABident.getMode(stack);
+        ItemEnchantments current = active(stack);
+        BidentEnchantments data = get(stack, lookup);
+        if (from == BidentMode.OFF) {
+            return new BidentEnchantments(current, data.ferocious(), data.fractal(), data.applied());
+        }
+        ItemEnchantments oldSet = data.set(from);
+        ItemEnchantments.Mutable newBase = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        ItemEnchantments.Mutable newSet = new ItemEnchantments.Mutable(oldSet);
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : data.base().entrySet()) {
+            if (current.getLevel(e.getKey()) > 0) {
+                newBase.set(e.getKey(), e.getIntValue());
+            }
+        }
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : oldSet.entrySet()) {
+            if (current.getLevel(e.getKey()) == 0 && data.wasApplied(e.getKey(), e.getIntValue())) {
+                newSet.set(e.getKey(), 0); // tolto dalla mola
+            }
+        }
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : current.entrySet()) {
+            if (e.getIntValue() == data.applied().getLevel(e.getKey())) {
+                continue; // invariato
+            }
+            if (data.base().getLevel(e.getKey()) > 0) {
+                newBase.set(e.getKey(), e.getIntValue());
+            } else {
+                newSet.set(e.getKey(), e.getIntValue());
+            }
+        }
+        return data.withSet(from, newSet.toImmutable()).withBase(newBase.toImmutable());
+    }
+
+    private BidentEnchantments withBase(ItemEnchantments newBase) {
+        return new BidentEnchantments(newBase, ferocious, fractal, applied);
+    }
+
+    /**
      * Passa da una modalità all'altra scambiando gli incantesimi. Il chiamante decide {@code allowConflicts}
      * (regola di Spectrum: il giocatore ha l'advancement APPLY_CONFLICTING_ENCHANTMENTS).
      * <ol>
@@ -134,40 +187,9 @@ public record BidentEnchantments(ItemEnchantments base, ItemEnchantments ferocio
         if (from == to) {
             return;
         }
-        ItemEnchantments current = active(stack);
-        BidentEnchantments data = get(stack, lookup);
-
         // 1. Uscita dalla modalità attuale.
-        ItemEnchantments base;
-        if (from == BidentMode.OFF) {
-            base = current;
-        } else {
-            ItemEnchantments oldSet = data.set(from);
-            ItemEnchantments.Mutable newBase = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-            ItemEnchantments.Mutable newSet = new ItemEnchantments.Mutable(oldSet);
-            for (Object2IntMap.Entry<Holder<Enchantment>> e : data.base().entrySet()) {
-                if (current.getLevel(e.getKey()) > 0) {
-                    newBase.set(e.getKey(), e.getIntValue());
-                }
-            }
-            for (Object2IntMap.Entry<Holder<Enchantment>> e : oldSet.entrySet()) {
-                if (current.getLevel(e.getKey()) == 0 && data.wasApplied(e.getKey(), e.getIntValue())) {
-                    newSet.set(e.getKey(), 0); // tolto dalla mola
-                }
-            }
-            for (Object2IntMap.Entry<Holder<Enchantment>> e : current.entrySet()) {
-                if (e.getIntValue() == data.applied().getLevel(e.getKey())) {
-                    continue; // invariato
-                }
-                if (data.base().getLevel(e.getKey()) > 0) {
-                    newBase.set(e.getKey(), e.getIntValue());
-                } else {
-                    newSet.set(e.getKey(), e.getIntValue());
-                }
-            }
-            base = newBase.toImmutable();
-            data = data.withSet(from, newSet.toImmutable());
-        }
+        BidentEnchantments data = afterExit(stack, lookup);
+        ItemEnchantments base = data.base();
 
         // 2. Entrata nella nuova modalità.
         ItemEnchantments.Mutable result = new ItemEnchantments.Mutable(base);
@@ -201,6 +223,28 @@ public record BidentEnchantments(ItemEnchantments base, ItemEnchantments ferocio
         }
         target.set(enchantment, level);
         return true;
+    }
+
+    /**
+     * Incantesimi del set che NON entrerebbero nella modalità per conflitto (stessa simulazione di {@link #tryApply}:
+     * si parte dalla base, nell'ordine del set; quelli che non superano il livello già presente non contano). Con
+     * {@code allowConflicts} (advancement di Spectrum) non ce n'è nessuno. Serve al menu del bident, che segna
+     * «(conflict)» anche per le modalità non attive.
+     */
+    public static List<Holder<Enchantment>> conflicting(ItemEnchantments base, ItemEnchantments set, boolean allowConflicts) {
+        List<Holder<Enchantment>> out = new ArrayList<>();
+        ItemEnchantments.Mutable result = new ItemEnchantments.Mutable(base);
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : set.entrySet()) {
+            if (e.getIntValue() <= result.getLevel(e.getKey())) {
+                continue;
+            }
+            if (!allowConflicts && result.keySet().stream().anyMatch(o -> !o.equals(e.getKey()) && !Enchantment.areCompatible(o, e.getKey()))) {
+                out.add(e.getKey());
+                continue;
+            }
+            result.set(e.getKey(), e.getIntValue());
+        }
+        return out;
     }
 
     // ---------- Fusione ----------

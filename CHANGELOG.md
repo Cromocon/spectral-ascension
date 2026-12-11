@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.0
+
+### Changes
+- **Prismatic flight:** flying costs more at the start and never becomes free: 456 White Ink per second with empty boots (a full Pigment Palette lasts about 15 minutes), then 380, 300, 230, 160 and 100 for levels 1 to 5, and 50 with full boots (about 2 hours and 15 minutes). Spectrum 1.13's Vantaclast makes filling the boots easy, so flying keeps asking for Ink.
+- **The Scenic Route:** a hidden advancement for making a Hoverblock from our gem blocks instead of floatblocks.
+- **Weapon damage:** Umbral, Argent and Prismatic weapons hit much harder (the tier bonus goes from 19/25/32 to 35/51/67), and the swords attack at speed 2.0 instead of 1.6. Sword damage is now 19 / 40 / 56 / 72; axes, ultra greatswords, workstaffs, shovels, hoes and maces gain the same bonus. Bident, bows and crossbows are unchanged.
+- **Armor:** total armor is now 36 / 46 / 58 / 72 (Trichromatic / Umbral / Argent / Prismatic; the Argent pieces are 10 / 22 / 16 / 10 and the Prismatic ones 12 / 28 / 20 / 12). Armor points above 30 only count with a mod that raises vanilla's limit (ATM10 has one, AttributeFix). The Azure Dike of the set is unchanged.
+- **Prismatic recipes:** the seven simple Prismatic tools (axe, shovel, hoe, sword, bow, fishing rod, shears) no longer need a Colorful Shooting Star: they use Pure Diamond instead (4 for the axe, sword and bow, 3 for the shovel, hoe and fishing rod, 2 for the shears). The other nine pieces need one star each, 9 for the whole set instead of 22.
+- **AttributeFix:** it is now an optional, recommended dependency (it is part of ATM10). Vanilla stops the armor attribute at 30 points, so without AttributeFix the higher tiers give 30 armor at most.
+- **Boots:** Umbral, Argent and Prismatic boots no longer carry Fire Protection (the Ashen Circlet makes it redundant); fusing Trichromatic boots into Umbral drops it. Boots you already own keep theirs. Umbral, Argent and Prismatic boots come with Feather Falling instead (X / XI / XIII with Apothic Enchanting, VI / VII / IX without). Without Apothic Enchanting, Feather Falling now also has a cap of VII (the Argent level) at the Enchanter and the anvil; it had none before. The Umbral helmet recipe now also takes a pair of Trichromatic boots and gives them back without Fire Protection (Ink, Dike bonus, gems, name and other enchantments stay). It is best to make the Umbral helmet before upgrading the boots: if you have already upgraded them, you will need to build another pair of Trichromatic boots for the helmet.
+- **Umbral boots:** the recipe now also takes an enchanted book of Feather Falling V (exactly V, one above vanilla's maximum), so you need to unlock overenchanting at the Enchanter first, and the Feather Falling upgrade recipe. The book is used up.
+- **Prismatic flight, no slow fall:** when the Ink runs out or a piece of the set is taken off, flight ends and you fall normally instead of drifting down with Slow Falling; the Feather Falling on the Prismatic boots cushions the landing.
+- **Guidebook:** the pages of the Trichromatic, Umbral, Argent and Prismatic tiers are rewritten, with Spectrum's colors and links; the pages of single pieces no longer describe what the full set does.
+- **Worn armor:** the Trichromatic, Umbral, Argent and Prismatic armor pieces have extra details when worn (small cubes taken from the item icons, and a mirrored eye pupil on the Prismatic helmet).
+- **Shorter tooltips:** armor, bident and workstaff tooltips only show what matters now. Armor lists the set's total Azure Dike, flight (Prismatic), fire immunity and disabled trinkets; the bident shows its mode and the active enchantments two to a line; the workstaff shows its area (with the White Ink it costs) and the active enchantments three to a line. Enchantments that are off or paused (Foundry, Inventory Insertion) are left out; Spectrum's "Able to Till" and "Ranged Mining disabled" lines stay.
+- **Workstaff menu:** all the mining areas are on one page, placed on the corners of a polygon (square for Umbral and Argent, pentagon for Prismatic) with "Back" in the middle, instead of a second "larger area" page. The boxes get a little smaller the more entries a page has (38 to 34 pixels), and the spell page keeps its labels clear of the controls hint. The Silk Touch, Fortune, Resonance and Drops entries show which one is active, the Fortune level the staff remembers, and whether Foundry and Inventory Insertion are on.
+- **Bident menu:** each mode lists the enchantments it adds, with "(conflict)" on those that would not apply; the list matches what the bident really has, also for a bident that was never switched.
+- **No item list in the menus:** the workstaff and bident menus no longer show JEI's item list (EMI already skipped them).
+- **White Ink:** its color in the guidebook is a little darker, so it reads better on the page.
+- **Italian removed:** the mod is English-only, like Spectrum (which has no Italian either, so menus mixed both languages). The Italian translation (`it_it.json`) and Italian pages of Spectrum's Overenchanting entry are gone; with the game in Italian you now see English.
+- **JEI:** with SpectrumJEI, the Fusion Shrine recipe of the Umbral helmet now also shows the Trichromatic boots it gives back, as EMI already did.
+
+### Requirements
+Minecraft 1.21.1, NeoForge 21.1.265 or newer, Spectrum 1.13.0 and Revelationary 1.5.2 (not part of ATM10), Allthemodium 3.2.1 or newer, Curios 9.5.1 or newer (already required by Spectrum and part of ATM10). Install on both client and server. Optional: AttributeFix (part of ATM10, recommended: without it armor stops at 30 points), Overloaded Armor Bar (part of ATM10) shows the armor points past a full bar, and SpectrumJEI shows Spectrum's recipes in JEI.
+
 ## 1.1.0
 
 ### Changes

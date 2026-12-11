@@ -1,0 +1,1220 @@
+// Tooltip e messaggi accorciati (design/tooltip_revisione_v2_2026-12-11.md, sezione FINALE). Solo sviluppo.
+{
+ "description": "Tooltip corti (revisione 2026-12-11): armatura, workstaff T9 spenta/con Silk Touch/T8, bident, menu del bident, messaggi sulla barra (menu workstaff e scavo ad area); GUI scale 3 e 2",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "difficulty peaceful",
+    "clear @s",
+    "time set 6000",
+    "weather clear",
+    "tp @s 700.5 -60 700.5 0 0"
+   ]
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:blue\":3276800L}}]",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_boots",
+    "item replace entity @s hotbar.2 with spectral_ascension:prismatic_boots[spectral_ascension:dike_bonus=20]",
+    "item replace entity @s hotbar.3 with spectral_ascension:umbral_chestplate",
+    "item replace entity @s hotbar.4 with spectral_ascension:prismatic_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':11,'minecraft:efficiency':12,'spectrum:foundry':1,'spectrum:inventory_insertion':1}},spectral_ascension:workstaff_drops={foundry:false,insertion:false}]",
+    "item replace entity @s hotbar.5 with spectral_ascension:prismatic_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':11,'minecraft:efficiency':12,'spectrum:foundry':1,'spectrum:inventory_insertion':1,'minecraft:silk_touch':1}}]",
+    "item replace entity @s hotbar.6 with spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8}}]",
+    "item replace entity @s hotbar.7 with spectral_ascension:trichromatic_bident",
+    "item replace entity @s hotbar.8 with spectral_ascension:prismatic_chestplate"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t6_bonus_base_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t7_base_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t9_bonus_base_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_corazza_t7_base_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    0,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_t9_spenta_base_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_t9_silk_base_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_t8_base_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_t6_base_s3"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_corazza_t9_base_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t6_bonus_base_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t7_base_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t9_bonus_base_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_corazza_t7_base_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    0,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_t9_spenta_base_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_t9_silk_base_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_workstaff_t8_base_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_t6_base_s2"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_corazza_t9_base_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t6_senza_bonus_base_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t6_senza_bonus_base_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "tp @s 0.5 -60 -6.5 180 0"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:trichromatic_bident"
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    0,
+    -56
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_su_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_destra_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_sinistra_s3"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    0,
+    52
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_giu_s3"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    0,
+    -56
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_su_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_destra_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -56,
+    -4
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_sinistra_s2"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    0,
+    52
+   ],
+   "click": false
+  },
+  {
+   "action": "wait",
+   "ticks": 3
+  },
+  {
+   "action": "screenshot",
+   "name": "menu_bident_giu_s2"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.1 with spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8,'spectrum:foundry':1,'spectrum:inventory_insertion':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "msg_silk_touch_foundry_pausa_s3"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 70
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8,'spectrum:foundry':1,'spectrum:inventory_insertion':1,'minecraft:silk_touch':1}},spectral_ascension:workstaff_drops={foundry:false}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -72,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "msg_foundry_fortuna_s3"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 70
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.1 with spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8,'spectrum:foundry':1,'spectrum:inventory_insertion':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    -64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "msg_silk_touch_foundry_pausa_s2"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 70
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8,'spectrum:foundry':1,'spectrum:inventory_insertion':1,'minecraft:silk_touch':1}},spectral_ascension:workstaff_drops={foundry:false}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -72,
+    0
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "msg_foundry_fortuna_s2"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 70
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "clear @s",
+    "effect give @s minecraft:saturation 600 10 true",
+    "effect give @s minecraft:haste 600 1 true",
+    "tp @s 800.5 -60 800.5 180 0"
+   ]
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "spectral_ascension:argent_workstaff[spectrum:aoe=3,minecraft:enchantments={levels:{'minecraft:efficiency':8,'minecraft:fortune':8}}]"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement revoke @s only spectrum:milestones/unlock_ink_use"
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "fill 794 -60 794 806 -50 803 minecraft:air",
+    "fill 797 -61 797 803 -55 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south",
+   "from": [
+    797,
+    -61,
+    797
+   ],
+   "to": [
+    803,
+    -55,
+    797
+   ],
+   "count": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "msg_area_ink_bloccato_s3",
+   "frames": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 70
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement revoke @s only spectrum:milestones/unlock_ink_use"
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "fill 794 -60 794 806 -50 803 minecraft:air",
+    "fill 797 -61 797 803 -55 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south",
+   "from": [
+    797,
+    -61,
+    797
+   ],
+   "to": [
+    803,
+    -55,
+    797
+   ],
+   "count": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "msg_area_ink_bloccato_s2",
+   "frames": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 70
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement grant @s only spectrum:milestones/unlock_ink_use"
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "fill 794 -60 794 806 -50 803 minecraft:air",
+    "fill 797 -61 797 803 -55 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south",
+   "from": [
+    797,
+    -61,
+    797
+   ],
+   "to": [
+    803,
+    -55,
+    797
+   ],
+   "count": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "msg_area_senza_ink_s3",
+   "frames": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 70
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "advancement grant @s only spectrum:milestones/unlock_ink_use"
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "fill 794 -60 794 806 -50 803 minecraft:air",
+    "fill 797 -61 797 803 -55 797 minecraft:stone"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "mine",
+   "pos": [
+    800,
+    -60,
+    797
+   ],
+   "face": "south",
+   "from": [
+    797,
+    -61,
+    797
+   ],
+   "to": [
+    803,
+    -55,
+    797
+   ],
+   "count": 1
+  },
+  {
+   "action": "screenshot",
+   "name": "msg_area_senza_ink_s2",
+   "frames": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 70
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  }
+ ]
+}

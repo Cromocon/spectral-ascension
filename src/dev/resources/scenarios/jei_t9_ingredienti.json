@@ -1,0 +1,283 @@
+// JEI: ricette T9 (stella o Pure Diamond). Dopo sblocchi: tools/run_auto.sh --jei --scenario sblocchi,jei_t9_ingredienti
+{
+ "description": "JEI: ricette T9 (stella o Pure Diamond) dopo sblocchi",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_axe",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_axe"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_sword",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_sword"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_bow",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_bow"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_shovel",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_shovel"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_hoe",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_hoe"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_fishing_rod",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_fishing_rod"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_shears",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_shears"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_workstaff",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_workstaff"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_ultra_greatsword",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_ultra_greatsword"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_crossbow",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_crossbow"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_bident",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_bident"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_mace",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_mace"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_helmet",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_helmet"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_chestplate",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_chestplate"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_leggings",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_leggings"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "open_screen",
+   "screen": "jei",
+   "item": "spectral_ascension:prismatic_boots",
+   "wait": 20
+  },
+  {
+   "action": "wait",
+   "ticks": 2
+  },
+  {
+   "action": "screenshot",
+   "name": "jei_prismatic_boots"
+  },
+  {
+   "action": "close_screen"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+// T9 in volo con Ink abbondante: tolto l'elmo si cade senza Slow Falling; Feather Falling degli stivali attutisce. Solo sviluppo.
+{
+ "description": "T9 in volo con Ink abbondante: si toglie l'elmo, si cade da ~20 blocchi senza Slow Falling; Feather Falling degli stivali attutisce",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "kill @e[type=armor_stand]",
+    "advancement grant @s only spectrum:milestones/unlock_ink_use",
+    "item replace entity @s armor.head with spectral_ascension:prismatic_helmet",
+    "item replace entity @s armor.chest with spectral_ascension:prismatic_chestplate",
+    "item replace entity @s armor.legs with spectral_ascension:prismatic_leggings",
+    "item replace entity @s armor.feet with spectral_ascension:prismatic_boots",
+    "item replace entity @s inventory.10 with spectrum:pigment_palette[spectrum:ink_storage={max_energy_total:0L,max_per_color:10000000L,stored_energy:{\"spectrum:white\":10000000L}}]",
+    "tp @s 420.5 -60 300.5 0 0"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "command",
+   "command": "tp @s 420.5 -40 300.5 0 0"
+  },
+  {
+   "action": "fly"
+  },
+  {
+   "action": "wait",
+   "ticks": 60
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "third_person",
+   "view": "back"
+  },
+  {
+   "action": "screenshot",
+   "name": "in_volo_set_completo"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "item replace entity @s armor.head with minecraft:air"
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s ActiveEffects"
+  },
+  {
+   "action": "screenshot",
+   "name": "pezzo_tolto_subito"
+  },
+  {
+   "action": "wait",
+   "ticks": 60
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "wait",
+   "ticks": 100
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "data get entity @s Health"
+  },
+  {
+   "action": "screenshot",
+   "name": "a_terra"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "command": "gamemode creative"
+  }
+ ]
+}

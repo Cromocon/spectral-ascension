@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
 /**
  * Le voci del menu della workstaff T7+ ({@code WorkstaffMenu} / {@code SAWorkstaffScreen}): quelle di Spectrum
  * ({@link GUIToggle}, inoltrate a {@link WorkstaffItem#applyToggle}) più le nostre (area 7×7 e 9×9, Foundry e Inventory
- * Insertion). Viaggiano in rete come ordinale di QUESTO enum ({@code WorkstaffOptionPayload}): Spectrum può cambiare i
+ * Insertion). Viaggiano in rete come ordinale di QUESTO enum (id del pulsante del menu, {@code clickMenuButton}): Spectrum può cambiare i
  * suoi ordinali senza toccarci.
  * <p>
  * Tutto il controllo lato server sta in {@link #apply}: oggetto (una nostra workstaff) e tier (un client modificato non

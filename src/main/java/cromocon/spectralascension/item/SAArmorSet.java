@@ -225,11 +225,6 @@ public final class SAArmorSet {
         return dikeStats(viewer == null ? 0 : wornBonus(viewer), curios).max();
     }
 
-    /** Dike in più che il potenziamento degli stivali dà al set (bonus × moltiplicatore del Core). */
-    public static int setIncrease(int bonus) {
-        return dikeStats(bonus).max() - dikeStats(0).max();
-    }
-
     /**
      * Imposta il Dike del set (solo lato server) e lo manda ai client. La carica attuale resta, fino al nuovo massimo.
      * Calcolato ogni volta dagli stivali indossati: cambiare stivali (anche con un potenziamento diverso) fa scattare

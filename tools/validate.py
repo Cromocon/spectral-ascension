@@ -98,7 +98,7 @@ ADVS = {os.path.relpath(p, os.path.join(RES, f"data/{MOD}/advancement"))[:-5].re
 RECIPES = {os.path.relpath(p, os.path.join(RES, f"data/{MOD}/recipe"))[:-5].replace(os.sep, "/")
            for p in walk(f"data/{MOD}/recipe") if p.endswith(".json")}
 LANG = {}
-for lang in ("en_us", "it_it"):
+for lang in ("en_us",):
     LANG[lang] = load_json(os.path.join(RES, f"assets/{MOD}/lang/{lang}.json")) or {}
 
 
@@ -147,7 +147,8 @@ def check_ingredient(where, ing):
 PEDESTAL_KEYS = {"type", "group", "required_advancement", "reveal_secret_advancement",
                  "additional_recipe_viewer_results", "tier", "pattern", "key", "ingredients", "colors", "result",
                  "experience", "time", "skip_recipe_remainders", "disable_yield_upgrades", "neoforge:conditions"}
-FUSION_KEYS = {"type", "group", "required_advancement", "reveal_secret_advancement", "fluid", "ingredients",
+# additional_recipe_viewer_results: verificato nel codec di FusionShrineRecipe$Serializer (Spectrum 1.13.0).
+FUSION_KEYS = {"type", "group", "required_advancement", "reveal_secret_advancement", "additional_recipe_viewer_results", "fluid", "ingredients",
                "result", "experience", "time", "copy_components", "disable_yield_upgrades",
                "play_crafting_finished_effects", "world_conditions", "effects", "description", "neoforge:conditions"}
 COLORS = {"spectrum:cyan", "spectrum:magenta", "spectrum:yellow", "spectrum:black", "spectrum:white"}
@@ -299,8 +300,21 @@ else:
         err(f"unlock_overenchanting_with_enchanter: libri e oggetti non coprono gli stessi incantesimi ({sorted(_bk ^ _it)})")
 
 # Pagina «Overchanting» del guidebook di Spectrum (gen_data.gen_overchanting_guidebook): le chiavi sono sovrascritte
-# in assets/spectrum/lang/en_us.json (stesso file di Spectrum, non il namespace della mod: vincerebbe «spectrum») e i
-# livelli massimi elencati non superano il tetto ATM10 di SAEnchantCap (Thorns V, non VI).
+# in assets/spectrum/lang/en_us.json (stesso file di Spectrum, non il namespace della mod: vincerebbe «spectrum»). Ogni riga
+# vale per due modalità: il massimo scritto è quello CON Apothic Enchanting e non supera il tetto ATM10 di SAEnchantCap
+# (Thorns V, non VI); la parentesi finale, se c'è, è il massimo SENZA Apothic e non supera il tetto dei nostri incantesimi
+# principali (SAEnchantLevels, tabella di base uguale a gen_data.SPECTRUM_BASE_LEVELS).
+import ast  # noqa: E402
+
+
+def _gen_data_const(name):
+    tree = ast.parse(open(os.path.join(ROOT, "tools/gen_data.py"), encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name:
+            return ast.literal_eval(node.value)
+    raise KeyError(name)
+
+
 _oc = load_json(os.path.join(RES, "assets/spectrum/lang/en_us.json")) or {}
 _oc_text = "\n".join(_oc.get(f"book.spectrum.guidebook.overchanting.page{i}.text", "") for i in (1, 2, 3))
 if not _oc_text:
@@ -308,15 +322,35 @@ if not _oc_text:
 else:
     _cap_src = open(os.path.join(ROOT, "src/main/java/cromocon/spectralascension/item/SAEnchantCap.java"), encoding="utf-8").read()
     _cap = {k: int(v) for k, v in re.findall(r'Map\.entry\("(\w+)", (\d+)\)', _cap_src)}
-    _names = {"Thorns": "thorns", "Bane of Arthrop.": "bane_of_arthropods", "Sharpness": "sharpness", "Efficiency": "efficiency",
-              "Fortune": "fortune", "Looting": "looting", "Power": "power", "Protection": "protection", "Unbreaking": "unbreaking"}
-    for _m in re.finditer(r"^- (.+?): (\d+) \u2192 (\d+)$", _oc_text, re.M):
-        _n, _hi = _m.group(1), int(_m.group(3))
-        if _n in _names and _hi > _cap[_names[_n]]:
-            err(f"pagina Overchanting: {_n} arriva a {_hi}, oltre il tetto ATM10 {_cap[_names[_n]]}")
-    for _want in ("- Thorns: 3 \u2192 5", "- Exuberance: 5 \u2192 8", "- Sniping: 2 \u2192 4", "- Bane of Arthrop.: 5 \u2192 5"):
-        if _want not in _oc_text:
-            err(f"pagina Overchanting: manca la riga «{_want}»")
+    if len(_cap) != 42:  # 42 incantesimi vanilla di ATM10_MAX: se la regex non li trova, i controlli sotto salterebbero in silenzio
+        err(f"SAEnchantCap.java: letti {len(_cap)} tetti ATM10 invece di 42 (la tabella ATM10_MAX ha cambiato forma?)")
+    # Senza Apothic: tabella di base Java == gen_data (livello sul pezzo di Spectrum, o massimo vanilla), tetti = T8 più alto.
+    _lv_src = open(os.path.join(ROOT, "src/main/java/cromocon/spectralascension/item/SAEnchantLevels.java"), encoding="utf-8").read()
+    _java_base = {k: int(v) for k, v in re.findall(r'Map\.entry\("(\w+/\w+)", (\d+)\)', _lv_src)}
+    _spectrum_base, _main, _vanilla = (_gen_data_const(n) for n in ("SPECTRUM_BASE_LEVELS", "MAIN_ENCHANTMENTS", "VANILLA_MAX"))
+    _py_base = {f"{k}/{e}": _spectrum_base[k].get(e, _vanilla[e]) for k, es in _main.items() for e in es}
+    if _java_base != _py_base:
+        err(f"SAEnchantLevels.PLAIN_BASE e gen_data.SPECTRUM_BASE_LEVELS non coincidono: {sorted(set(_java_base.items()) ^ set(_py_base.items()))}")
+    _plain_cap = {}
+    for _k, _v in _py_base.items():
+        _e = _k.split("/")[1]
+        _plain_cap[_e] = max(_plain_cap.get(_e, 0), _v + _gen_data_const("PLAIN_STEP")["t8"])
+    _short = {"Bane of Arthrop.": "bane_of_arthropods", "Proj. Protection": "projectile_protection"}
+    for _m in re.finditer(r"^- (.+?): (\d+) \u2192 (\d+)(?: \((\d+)\))?$", _oc_text, re.M):
+        _n, _hi, _br = _m.group(1), int(_m.group(3)), _m.group(4)
+        _id = _short.get(_n, _n.lower().replace(" ", "_"))
+        if _id in _cap and _hi > _cap[_id]:
+            err(f"pagina Overchanting: {_n} arriva a {_hi}, oltre il tetto ATM10 {_cap[_id]}")
+        _without = int(_br) if _br else _hi
+        if _br and int(_br) == _hi:
+            err(f"pagina Overchanting: {_n} ha la parentesi ({_br}) uguale al massimo")
+        if _id in _plain_cap and _without > _plain_cap[_id]:
+            err(f"pagina Overchanting: {_n} senza Apothic arriva a {_without}, oltre il tetto {_plain_cap[_id]}")
+    for _want in ("- Thorns: 3 \u2192 5 (6)", "- Exuberance: 5 \u2192 8\n", "- Sniping: 2 \u2192 4\n", "- Bane of Arthrop.: 5 \u2192 5\n"):
+        if _want not in _oc_text + "\n":
+            err(f"pagina Overchanting: manca la riga «{_want.strip()}»")
+    if not _oc.get("book.spectrum.guidebook.overchanting.page1.text", "").startswith("(n): without Apothic Enchanting\n"):
+        err("pagina Overchanting: la pagina 1 deve iniziare con la riga «(n): without Apothic Enchanting»")
 
 # Ingredienti con un proprio sblocco (es. accessori di Spectrum in unlocks/trinkets/): l'advancement della
 # ricetta deve richiederlo, altrimenti ricetta e pagina del guidebook compaiono prima che il giocatore possa
@@ -622,11 +656,6 @@ for _name in sorted(os.listdir(os.path.join(RES, f"data/{MOD}/worldgen/placed_fe
         err(f"mining_dim/{_ore}: manca la condizione mod_loaded allthemodium")
     if {"type": f"{MOD}:mining_dimension_ores"} not in _bm.get("neoforge:conditions", []):
         err(f"mining_dim/{_ore}: manca la condizione {MOD}:mining_dimension_ores (config)")
-
-# ---------- Lingue allineate ----------
-
-for k in set(LANG["en_us"]) ^ set(LANG["it_it"]):
-    err(f"traduzione presente solo in {'en_us' if k in LANG['en_us'] else 'it_it'}: {k}")
 
 print(f"Item: {len(ITEMS)} · Ricette: {len(RECIPES)} · Advancement: {len(ADVS)}")
 for w in warnings:

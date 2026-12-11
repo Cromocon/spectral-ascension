@@ -1,0 +1,34 @@
+// Proposta (tester, 2026-12-04). Solo sviluppo. Icone 16x16 di elmo, gambali e stivali T6/T7/T8 nella hotbar vera,
+// su sfondo chiaro (cielo, giorno) e scuro (terra, notte), poi nell'inventario. Lanciare: tools/run_auto.sh --scenario icone_armatura
+{
+  "description": "Icone armatura T6/T7/T8 (elmo, gambali, stivali) nella hotbar su sfondo chiaro e scuro",
+  "steps": [
+    {"action": "command", "expect": "any", "commands": [
+      "gamemode survival", "clear @s", "time set 6000", "weather clear",
+      "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_helmet",
+      "item replace entity @s hotbar.1 with spectral_ascension:umbral_helmet",
+      "item replace entity @s hotbar.2 with spectral_ascension:argent_helmet",
+      "item replace entity @s hotbar.3 with spectral_ascension:trichromatic_leggings",
+      "item replace entity @s hotbar.4 with spectral_ascension:umbral_leggings",
+      "item replace entity @s hotbar.5 with spectral_ascension:argent_leggings",
+      "item replace entity @s hotbar.6 with spectral_ascension:trichromatic_boots",
+      "item replace entity @s hotbar.7 with spectral_ascension:umbral_boots",
+      "item replace entity @s hotbar.8 with spectral_ascension:argent_boots",
+      "item replace entity @s inventory.0 with spectral_ascension:trichromatic_chestplate",
+      "item replace entity @s inventory.1 with spectral_ascension:umbral_chestplate",
+      "item replace entity @s inventory.2 with spectral_ascension:argent_chestplate"
+    ]},
+    {"action": "wait", "ticks": 20},
+    {"action": "look", "yaw": 0, "pitch": -90},
+    {"action": "wait", "ticks": 10},
+    {"action": "screenshot", "name": "hotbar_sfondo_chiaro_cielo"},
+    {"action": "look", "yaw": 0, "pitch": 90},
+    {"action": "command", "command": "time set 18000", "expect": "any"},
+    {"action": "wait", "ticks": 10},
+    {"action": "screenshot", "name": "hotbar_sfondo_scuro_notte"},
+    {"action": "command", "command": "time set 6000", "expect": "any"},
+    {"action": "open_screen", "screen": "inventory", "wait": 20},
+    {"action": "screenshot", "name": "inventario"},
+    {"action": "close_screen"}
+  ]
+}

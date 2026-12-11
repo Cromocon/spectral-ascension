@@ -10,6 +10,8 @@ import cromocon.spectralascension.SpectralAscension;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.handlers.IGuiProperties;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
@@ -21,6 +23,7 @@ import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -55,6 +58,30 @@ public class SAJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration reg) {
         reg.addIngredientInfo(SpectrumBlocks.HOVER_BLOCK.get(), Component.translatable("jei." + SpectralAscension.MOD_ID + ".info.hover_block"));
+    }
+
+    /**
+     * I menu della workstaff e del bident sono tutta la finestra: JEI non deve disegnarci sopra la lista degli oggetti.
+     * Come area della schermata si dichiara l'intera finestra, così per la lista non resta posto e non compare.
+     */
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration reg) {
+        reg.addGuiScreenHandler(SAWorkstaffScreen.class, SAJeiPlugin::wholeWindow);
+        reg.addGuiScreenHandler(BidentScreen.class, SAJeiPlugin::wholeWindow);
+    }
+
+    private static IGuiProperties wholeWindow(Screen screen) {
+        if (screen.width <= 1 || screen.height <= 1) {
+            return null; // la schermata non è ancora inizializzata: JEI stesso non l'accetta con misure 0 (e scrive un errore)
+        }
+        return new WholeWindow(screen.getClass(), screen.width, screen.height);
+    }
+
+    private record WholeWindow(Class<? extends Screen> screenClass, int screenWidth, int screenHeight) implements IGuiProperties {
+        @Override public int guiLeft() { return 0; }
+        @Override public int guiTop() { return 0; }
+        @Override public int guiXSize() { return screenWidth; }
+        @Override public int guiYSize() { return screenHeight; }
     }
 
     @Override

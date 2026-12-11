@@ -137,12 +137,12 @@ public final class SAGameTests {
     private static final Map<String, ArmorStats> ARMOR_STATS = Map.of(
             "t6", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 6, ArmorItem.Type.CHESTPLATE, 14, ArmorItem.Type.LEGGINGS, 10,
                     ArmorItem.Type.BOOTS, 6), 5.0, 0.3),
-            "t7", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 7, ArmorItem.Type.CHESTPLATE, 16, ArmorItem.Type.LEGGINGS, 11,
-                    ArmorItem.Type.BOOTS, 7), 6.0, 0.3),
-            "t8", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 8, ArmorItem.Type.CHESTPLATE, 18, ArmorItem.Type.LEGGINGS, 12,
-                    ArmorItem.Type.BOOTS, 8), 7.0, 0.3),
-            "t9", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 9, ArmorItem.Type.CHESTPLATE, 19, ArmorItem.Type.LEGGINGS, 13,
-                    ArmorItem.Type.BOOTS, 9), 7.5, 0.3));
+            "t7", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 8, ArmorItem.Type.CHESTPLATE, 18, ArmorItem.Type.LEGGINGS, 12,
+                    ArmorItem.Type.BOOTS, 8), 6.0, 0.3),
+            "t8", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 10, ArmorItem.Type.CHESTPLATE, 22, ArmorItem.Type.LEGGINGS, 16,
+                    ArmorItem.Type.BOOTS, 10), 7.0, 0.3),
+            "t9", new ArmorStats(Map.of(ArmorItem.Type.HELMET, 12, ArmorItem.Type.CHESTPLATE, 28, ArmorItem.Type.LEGGINGS, 20,
+                    ArmorItem.Type.BOOTS, 12), 7.5, 0.3));
     /**
      * Fotogrammi dell'armatura indossata animata per tier (T6 Castone, T7 Umbral, T8 Argent: 1, statici; Alloy Prismatic: 40;
      * 15 tick l'uno).
@@ -160,7 +160,9 @@ public final class SAGameTests {
             Map.entry("umbral_helmet", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_helmet")),
             Map.entry("umbral_chestplate", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_chestplate")),
             Map.entry("umbral_leggings", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_leggings")),
-            Map.entry("umbral_boots", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_boots")),
+            // + il libro di Feather Falling V: overenchanting (milestone) e ricetta di upgrade dell'Enchanter
+            Map.entry("umbral_boots", List.of("spectral_ascension:unlocks/equipment/t6/trichromatic_boots",
+                    "spectrum:milestones/unlock_overenchanting_with_enchanter", "spectrum:unlocks/enchantments/vanilla_quitoxic")),
             Map.entry("argent_helmet", List.of("spectral_ascension:unlocks/equipment/t7/umbral_helmet")),
             Map.entry("argent_chestplate", List.of("spectral_ascension:unlocks/equipment/t7/umbral_chestplate")),
             Map.entry("argent_leggings", List.of("spectral_ascension:unlocks/equipment/t7/umbral_leggings")),
@@ -340,19 +342,22 @@ public final class SAGameTests {
         ItemStack out = recipe.getResultItem(helper.getLevel().registryAccess());
         if (!out.is(item)) problems.add("la ricetta produce " + out + " invece di " + itemId);
 
-        // Gli incantesimi della ricetta devono coincidere con quelli preimpostati dell'oggetto (SAItems).
+        // La ricetta non scrive i livelli (dipendono da Apothic Enchanting, SAEnchantLevels): il craft li mette
+        // GatedSpectrumRecipeMixin (lo controlla SACraftTests.craft_chain_all), getResultItem li mostra con
+        // FusionShrineResultMixin. Qui: il result mostrato ha i preimpostati, e l'oggetto li accetta.
         Map<ResourceKey<Enchantment>, Integer> expected = SAItems.defaultEnchantments(item);
         if (expected.isEmpty()) problems.add("nessun incantesimo preimpostato");
         ItemEnchantments ench = out.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         for (var e : expected.entrySet()) {
             Holder<Enchantment> h = registry.getOrThrow(e.getKey());
-            if (ench.getLevel(h) != e.getValue()) {
-                problems.add(e.getKey().location() + " a livello " + ench.getLevel(h) + " invece di " + e.getValue());
-            }
             if (!stack.supportsEnchantment(h)) problems.add("non accetta " + e.getKey().location());
         }
-        if (ench.size() != expected.size()) problems.add("incantesimi del risultato diversi da quelli preimpostati: " + ench);
+        for (var e : expected.entrySet()) {
+            int shown = ench.getLevel(registry.getOrThrow(e.getKey()));
+            if (shown != e.getValue()) problems.add("il result mostrato ha " + e.getKey().location() + " " + shown + " invece di " + e.getValue());
+        }
+        if (ench.size() != expected.size()) problems.add("il result mostrato ha " + ench + " invece dei soli preimpostati " + expected);
 
         var required = ((GatedRecipe<?>) recipe).getRequiredAdvancement();
         if (required.isEmpty() || !required.get().equals(unlock)) {
@@ -857,7 +862,7 @@ public final class SAGameTests {
 
     /**
      * Modalità del bident scelte dal menu, come in gioco: Shift + tasto destro apre il menu (BidentMenu, senza
-     * caricare il lancio) e la scelta arriva al server come in BidentModePayload (BidentMenu.select). Sceglie
+     * caricare il lancio) e la scelta arriva al server come il pulsante del menu (BidentMenu.clickMenuButton). Sceglie
      * Ferocious → Fractal → spento; in ogni modalità controlla Riptide incorporato (solo Ferocious) e velocità di
      * lancio (5 solo Fractal), e che la modalità sopravviva al salvataggio dello stack.
      */
@@ -919,7 +924,7 @@ public final class SAGameTests {
 
     /**
      * Come in gioco: Shift + tasto destro con il bident nella mano principale apre il menu (senza caricare il lancio
-     * né cambiare modalità), poi la scelta passa da BidentMenu.select, come il pacchetto BidentModePayload, e il
+     * né cambiare modalità), poi la scelta passa da BidentMenu.clickMenuButton, come il pulsante del menu, e il
      * menu si chiude.
      */
     private static void chooseFromMenu(GameTestHelper helper, ServerPlayer player, BidentMode mode) {
@@ -933,7 +938,7 @@ public final class SAGameTests {
         helper.assertTrue(SABident.getMode(player.getMainHandItem()) == before, "aprire il menu ha cambiato la modalità");
         BidentMenu menu = (BidentMenu) player.containerMenu;
         helper.assertTrue(menu.stillValid(player), "il menu del bident non risulta valido con il bident in mano");
-        helper.assertTrue(menu.select(player, mode.ordinal()), "il menu ha rifiutato la modalità " + mode);
+        helper.assertTrue(menu.clickMenuButton(player, mode.ordinal()), "il menu ha rifiutato la modalità " + mode);
         player.closeContainer();
     }
 
@@ -962,12 +967,12 @@ public final class SAGameTests {
         ItemStack before = player.getMainHandItem().copy();
 
         for (int index : new int[]{-1, BidentMode.values().length, 99, Integer.MAX_VALUE}) {
-            helper.assertTrue(!menu.select(player, index), "modalità non valida accettata: indice " + index);
+            helper.assertTrue(!menu.clickMenuButton(player, index), "modalità non valida accettata: indice " + index);
             helper.assertTrue(ItemStack.isSameItemSameComponents(before, player.getMainHandItem()),
                     "l'indice " + index + " ha cambiato il bident: " + player.getMainHandItem().getComponents());
         }
         // La modalità già attiva (Ferocious, uscita dalla fusione) è valida ma non cambia niente.
-        helper.assertTrue(menu.select(player, BidentMode.FEROCIOUS.ordinal()), "la modalità attiva è stata rifiutata");
+        helper.assertTrue(menu.clickMenuButton(player, BidentMode.FEROCIOUS.ordinal()), "la modalità attiva è stata rifiutata");
         helper.assertTrue(ItemStack.isSameItemSameComponents(before, player.getMainHandItem()), "riscegliere Ferocious ha cambiato il bident");
 
         // Un oggetto che non è un nostro bident: il menu non è più valido e la scelta viene rifiutata, anche per
@@ -976,7 +981,7 @@ public final class SAGameTests {
             ItemStack copy = other.copy();
             player.setItemInHand(InteractionHand.MAIN_HAND, copy);
             helper.assertTrue(!menu.stillValid(player), "il menu resta valido con " + other.getItem() + " in mano");
-            helper.assertTrue(!menu.select(player, BidentMode.FRACTAL.ordinal()), "modalità applicata a " + other.getItem());
+            helper.assertTrue(!menu.clickMenuButton(player, BidentMode.FRACTAL.ordinal()), "modalità applicata a " + other.getItem());
             helper.assertTrue(!SABident.selectMode(player, InteractionHand.MAIN_HAND, BidentMode.FRACTAL.ordinal()),
                     "selectMode accetta " + other.getItem());
             helper.assertTrue(ItemStack.isSameItemSameComponents(other, copy), other.getItem() + " è stato modificato: " + copy.getComponents());
@@ -1219,6 +1224,36 @@ public final class SAGameTests {
     }
 
     /**
+     * Il menu del bident mostra ciò che succederebbe uscendo ora dalla modalità (afterExit): un bident dato con /give
+     * o incantato in Ferocious, senza ancora set memorizzati, ha già i suoi incantesimi nel set Ferocious e Impaling
+     * nella base; da spento tutto ciò che c'è sull'oggetto è la base. Non modifica lo stack.
+     */
+    @GameTest(template = EMPTY)
+    public static void bident_menu_preview(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        var registry = access.lookupOrThrow(Registries.ENCHANTMENT);
+        SABident item = SAItems.TRICHROMATIC_BIDENT.get();
+        ItemStack stack = new ItemStack(item); // Ferocious, nessun componente bident_enchantments
+        ItemEnchantments.Mutable on = new ItemEnchantments.Mutable(BidentEnchantments.defaultBase(stack, access)); // Impaling del tier
+        on.set(registry.getOrThrow(Enchantments.RIPTIDE), 3);
+        on.set(registry.getOrThrow(Enchantments.UNBREAKING), 3);
+        on.set(registry.getOrThrow(Enchantments.MENDING), 1);
+        stack.set(DataComponents.ENCHANTMENTS, on.toImmutable());
+        BidentEnchantments before = stack.get(SAComponents.BIDENT_ENCHANTMENTS.get());
+        BidentEnchantments preview = BidentEnchantments.afterExit(stack, access);
+        helper.assertTrue(SABident.getMode(stack) == BidentMode.FEROCIOUS, "il bident nuovo è in Ferocious");
+        helper.assertTrue(preview.set(BidentMode.FEROCIOUS).getLevel(registry.getOrThrow(Enchantments.RIPTIDE)) == 3
+                && preview.set(BidentMode.FEROCIOUS).getLevel(registry.getOrThrow(Enchantments.MENDING)) == 1
+                && preview.set(BidentMode.FEROCIOUS).getLevel(registry.getOrThrow(Enchantments.UNBREAKING)) == 3,
+                "Riptide, Unbreaking e Mending sono nel set Ferocious");
+        helper.assertTrue(preview.base().getLevel(registry.getOrThrow(Enchantments.IMPALING)) > 0
+                && preview.base().getLevel(registry.getOrThrow(Enchantments.MENDING)) == 0, "la base ha Impaling e non Mending");
+        helper.assertTrue(stack.get(SAComponents.BIDENT_ENCHANTMENTS.get()) == before, "l'anteprima non tocca lo stack");
+        SpectralAscension.LOGGER.info("[GameTest] menu del bident: l'anteprima include gli incantesimi non ancora memorizzati");
+        helper.succeed();
+    }
+
+    /**
      * Regola di Spectrum per i conflitti (Sharpness e Impaling): senza l'advancement APPLY_CONFLICTING_ENCHANTMENTS
      * la fusione scarta Sharpness e il cambio di modalità lo lascia memorizzato ma non attivo; con l'advancement
      * (dato al giocatore finto) si attiva insieme a Impaling VIII.
@@ -1281,7 +1316,7 @@ public final class SAGameTests {
     /**
      * Statistiche T7 rispetto al T6 (valori PROVVISORI in SAItems e SATier): ogni arma colpisce più forte, ogni attrezzo
      * scava più in fretta, tutto è più incantabile; balestra più rapida e precisa, spadone con più portata, bident con
-     * più perforazione; armatura 41 punti in tutto.
+     * più perforazione; armatura 46 punti in tutto (8/18/12/8).
      */
     @GameTest(template = EMPTY)
     public static void t7_stats(GameTestHelper helper) {
@@ -1295,12 +1330,12 @@ public final class SAGameTests {
                 List.of(SAItems.TRICHROMATIC_BIDENT, SAItems.UMBRAL_BIDENT),
                 List.of(SAItems.TRICHROMATIC_MACE, SAItems.UMBRAL_MACE)),
                 SAItems.TRICHROMATIC_CROSSBOW.get(), SAItems.UMBRAL_CROSSBOW.get(),
-                19, 24, 41, "c:incorrect_for_vibranium_tool", "allthemodium:vibranium_ore");
+                19, 40, 46, "c:incorrect_for_vibranium_tool", "allthemodium:vibranium_ore");
     }
 
     /**
-     * Statistiche T8 rispetto al T7, come t7_stats: danno +25% (spada 24 → 30), scavo, incantabilità, balestra, portata,
-     * armatura 46 punti in tutto (8/18/12/8, ricerca/README.md); scava il minerale di unobtainium.
+     * Statistiche T8 rispetto al T7, come t7_stats: danno (spada 19 → 40 → 56 → 72, variante B di SATier), scavo, incantabilità, balestra, portata,
+     * armatura 58 punti in tutto (10/22/16/10); scava il minerale di unobtainium.
      */
     @GameTest(template = EMPTY)
     public static void t8_stats(GameTestHelper helper) {
@@ -1314,12 +1349,12 @@ public final class SAGameTests {
                 List.of(SAItems.UMBRAL_BIDENT, SAItems.ARGENT_BIDENT),
                 List.of(SAItems.UMBRAL_MACE, SAItems.ARGENT_MACE)),
                 SAItems.UMBRAL_CROSSBOW.get(), SAItems.ARGENT_CROSSBOW.get(),
-                24, 30, 46, "c:incorrect_for_unobtainium_tool", "allthemodium:unobtainium_ore");
+                40, 56, 58, "c:incorrect_for_unobtainium_tool", "allthemodium:unobtainium_ore");
     }
 
     /**
-     * Statistiche Alloy (T9) rispetto al T8, come t8_stats: danno +25% (spada 30 → 37), scavo, incantabilità, balestra,
-     * portata, armatura 50 punti in tutto (9/19/13/9, ricerca/README.md); tag di scavo degli attrezzi Alloy di ATM.
+     * Statistiche Alloy (T9) rispetto al T8, come t8_stats: danno (spada 56 → 72, variante B di SATier), scavo, incantabilità, balestra,
+     * portata, armatura 72 punti in tutto (12/28/20/12); tag di scavo degli attrezzi Alloy di ATM.
      */
     @GameTest(template = EMPTY)
     public static void t9_stats(GameTestHelper helper) {
@@ -1333,7 +1368,7 @@ public final class SAGameTests {
                 List.of(SAItems.ARGENT_BIDENT, SAItems.PRISMATIC_BIDENT),
                 List.of(SAItems.ARGENT_MACE, SAItems.PRISMATIC_MACE)),
                 SAItems.ARGENT_CROSSBOW.get(), SAItems.PRISMATIC_CROSSBOW.get(),
-                30, 37, 50, "c:incorrect_for_allthemodiumalloy_tool", "allthemodium:unobtainium_ore");
+                56, 72, 72, "c:incorrect_for_allthemodiumalloy_tool", "allthemodium:unobtainium_ore");
     }
 
     /**
@@ -1355,11 +1390,6 @@ public final class SAGameTests {
             double sb = attribute(b, EquipmentSlot.MAINHAND, Attributes.ATTACK_SPEED);
             if (sb < sa) report.add(pair.get(1).getId().getPath() + ": velocità d'attacco " + sb + " sotto il precedente " + sa);
             if (b.getEnchantmentValue() <= a.getEnchantmentValue()) report.add(pair.get(1).getId().getPath() + ": incantabilità non maggiore");
-            // Danni +25% per tier (regola in SATier), misurati sul danno totale (+1 della mano).
-            double ta = da + 1, tb = db + 1;
-            // Il bident NON segue più il +25% (danno 16 / 19 / 22 / 25 a scelta di design): solo la crescita sopra.
-            if (!(pair.get(1).get() instanceof SABident) && Math.abs(tb / ta - SATier.DAMAGE_FACTOR) > 0.1)
-                report.add(pair.get(1).getId().getPath() + ": danno " + tb + " / precedente " + ta + " = " + (tb / ta) + ", atteso circa 1,25");
         }
         // Velocità di scavo: workstaff (piccone) sulla pietra, pala sulla terra.
         var stone = Blocks.STONE.defaultBlockState();
@@ -1869,7 +1899,7 @@ public final class SAGameTests {
      * la velocità esatta (il controllo dal vivo, client contro server, è lo scenario «balestra»).</li>
      * </ul>
      */
-    @GameTest(template = EMPTY, timeoutTicks = 40)
+    @GameTest(template = EMPTY, timeoutTicks = 40, batch = "projectiles")
     public static void crossbow_projectile_straight(GameTestHelper helper) {
         var level = helper.getLevel();
         List<Item> crossbows = List.of(net.minecraft.world.item.Items.CROSSBOW, SpectrumItems.GLASS_CREST_CROSSBOW.get(),
@@ -1939,6 +1969,10 @@ public final class SAGameTests {
         }
     }
 
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> VELOCITY_TICKET =
+            net.minecraft.server.level.TicketType.create("spectral_ascension_velocity_gametest",
+                    java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 300);
+
     /**
      * Velocità esatta solo dopo un SetEntityMotion vanilla (ServerEntityMixin): una freccia veloce della balestra T6,
      * tirata in giù verso una lastra di pietra, riceve la correzione in volo (impulso forzato al tick 1, come quello che
@@ -1946,19 +1980,21 @@ public final class SAGameTests {
      * dell'impatto, qui forzato a 5 b/t), non riceve più pacchetti: al massimo uno quando la vanilla manda il cambio di
      * velocità, poi più niente. Prima del 2026-11-27 partiva un pacchetto a ogni tick.
      */
-    @GameTest(template = EMPTY, timeoutTicks = 80)
+    @GameTest(template = EMPTY, timeoutTicks = 100, batch = "projectiles")
     public static void crossbow_stuck_arrow_no_velocity_spam(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos feet = helper.absolutePos(new BlockPos(0, 80, 0));
         BlockPos pad = feet.below(40);
         // le entità si muovono (e ServerEntity.sendChanges gira) solo nei chunk entity-ticking: forziamo quelli intorno,
-        // ricordando quali non lo erano già (il chunk della struttura lo forza il GameTest stesso)
-        List<net.minecraft.world.level.ChunkPos> forced = new ArrayList<>();
+        // con un ticket a scadenza (300 tick, oltre il timeout del test): non può restare appeso se il test fallisce
+        cromocon.spectralascension.network.ProjectileVelocityPayload.testSendListener = null; // niente residui di un test precedente
+        List<net.minecraft.world.level.ChunkPos> ticketed = new ArrayList<>();
         var centre = new net.minecraft.world.level.ChunkPos(feet);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 var c = new net.minecraft.world.level.ChunkPos(centre.x + dx, centre.z + dz);
-                if (!level.getForcedChunks().contains(c.toLong()) && level.setChunkForced(c.x, c.z, true)) forced.add(c);
+                level.getChunkSource().addRegionTicket(VELOCITY_TICKET, c, 2, c);
+                ticketed.add(c);
             }
         }
         for (BlockPos p : BlockPos.betweenClosed(pad.offset(-3, 0, -3), pad.offset(3, 0, 3))) {
@@ -1987,33 +2023,45 @@ public final class SAGameTests {
             if (sent[0] < 1) problems.add("in volo nessuna velocità esatta dopo il SetEntityMotion vanilla");
             if (arrow.getY() - pad.getY() < 5) problems.add("la freccia è già quasi a terra al tick 3, controllo in volo non valido");
         });
-        helper.runAfterDelay(12, () -> {
-            mark[0] = sent[0];
-            mark[1] = (int) Math.round(arrow.getY() * 100);
-            // vettore dell'impatto sicuramente oltre il limite: setDeltaMovement non segna impulsi
-            arrow.setDeltaMovement(0, -5, 0);
-        });
-        helper.runAfterDelay(13, () -> {
-            if (Math.round(arrow.getY() * 100) != mark[1] || arrow.isRemoved()) problems.add("la freccia non è piantata nella pietra al tick 12");
-            if (!cromocon.spectralascension.network.ProjectileVelocityPayload.needsExactVelocity(arrow))
-                problems.add("la freccia piantata non supera il limite: il test non prova niente");
-        });
-        helper.runAfterDelay(60, () -> {
-            try {
-                int stuck = sent[0] - mark[0];
-                report.add("piantata, 48 tick: " + stuck + " pacchetti (prima del 2026-11-27 uno a tick)");
-                if (stuck > 1) problems.add("freccia piantata: " + stuck + " pacchetti in 48 tick invece di al massimo 1");
-            } finally {
-                cromocon.spectralascension.network.ProjectileVelocityPayload.testSendListener = null;
-                arrow.discard();
-                for (BlockPos p : BlockPos.betweenClosed(pad.offset(-3, 0, -3), pad.offset(3, 0, 3))) {
-                    level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        // L'evento è "la freccia si è piantata" (y uguale a due tick di fila), non un tick fisso: il tempo di caduta
+        // dipende dal carico del server. Poi un tick per il controllo, poi 48 tick di attesa (qui la durata è la misura).
+        int[] phase = {0};
+        int[] since = {0};
+        double[] lastY = {Double.NaN};
+        helper.onEachTick(() -> {
+            if (phase[0] == 0) {
+                if (helper.getTick() > 3 && !arrow.isRemoved() && arrow.getY() == lastY[0]) {
+                    mark[0] = sent[0];
+                    mark[1] = (int) Math.round(arrow.getY() * 100);
+                    // vettore dell'impatto sicuramente oltre il limite: setDeltaMovement non segna impulsi
+                    arrow.setDeltaMovement(0, -5, 0);
+                    phase[0] = 1;
                 }
-                forced.forEach(c -> level.setChunkForced(c.x, c.z, false));
+                lastY[0] = arrow.getY();
+            } else if (phase[0] == 1) {
+                if (Math.round(arrow.getY() * 100) != mark[1] || arrow.isRemoved()) problems.add("la freccia non è piantata nella pietra");
+                if (!cromocon.spectralascension.network.ProjectileVelocityPayload.needsExactVelocity(arrow))
+                    problems.add("la freccia piantata non supera il limite: il test non prova niente");
+                since[0] = (int) helper.getTick();
+                phase[0] = 2;
+            } else if (phase[0] == 2 && helper.getTick() - since[0] >= 48) {
+                phase[0] = 3;
+                try {
+                    int stuck = sent[0] - mark[0];
+                    report.add("piantata, 48 tick: " + stuck + " pacchetti (prima del 2026-11-27 uno a tick)");
+                    if (stuck > 1) problems.add("freccia piantata: " + stuck + " pacchetti in 48 tick invece di al massimo 1");
+                } finally {
+                    cromocon.spectralascension.network.ProjectileVelocityPayload.testSendListener = null;
+                    arrow.discard();
+                    for (BlockPos p : BlockPos.betweenClosed(pad.offset(-3, 0, -3), pad.offset(3, 0, 3))) {
+                        level.setBlockAndUpdate(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                    ticketed.forEach(c -> level.getChunkSource().removeRegionTicket(VELOCITY_TICKET, c, 2, c));
+                }
+                if (!problems.isEmpty()) helper.fail(problems.size() + " problemi: " + String.join(" | ", problems) + " | " + String.join("; ", report));
+                report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] velocità esatta: {}", r));
+                helper.succeed();
             }
-            if (!problems.isEmpty()) helper.fail(problems.size() + " problemi, il primo: " + problems.getFirst() + " | " + String.join("; ", report));
-            report.forEach(r -> SpectralAscension.LOGGER.info("[GameTest] velocità esatta: {}", r));
-            helper.succeed();
         });
     }
 

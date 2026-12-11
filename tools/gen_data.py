@@ -9,6 +9,7 @@ Poi: python3 -I tools/validate.py
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -25,64 +26,49 @@ TIERS = {
     "t6": {
         "prefix": "trichromatic", "ingot": "c:ingots/allthemodium",
         "name_en": "Trichromatic",
-        # Aggettivo italiano per genere/numero: m, f, mp (maschile plurale), fp.
-        "name_it": {"m": "tricromatico", "f": "tricromatica", "mp": "tricromatici", "fp": "tricromatiche"},
         "entry": {"x": 0, "y": 3, "parent": "spectrum:equipment/tools_and_armor/bedrock_tools"},
-        "entry_name_en": "Trichromatic Equipment", "entry_name_it": "Equipaggiamento tricromatico",
-        "page0_en": "Bedrock was only the beginning. Deep in the ancient cities I found a golden metal, Allthemodium, "
-                    "and in a **Fusion Shrine** filled with **Dragonrot** it drank in the three pigments as if it had been "
-                    "waiting for them.\\\n\\\n"
-                    "I joined the **unbreakability of Bedrock** with the **magical properties of Allthemodium**: "
-                    "what was born of it knows no wear, and no enchantment needs to guard it any longer.\\\n\\\n"
-                    "*Three colors, one metal.*",
-        "page0_it": "La bedrock era solo l'inizio. Nelle profondità delle ancient city ho trovato un metallo dorato, "
-                    "l'allthemodium, e in una **Fusion Shrine** piena di **Dragonrot** ha assorbito i tre pigmenti come se "
-                    "li stesse aspettando.\\\n\\\n"
-                    "Ho unito l'**indistruttibilità della bedrock** alle **proprietà magiche dell'allthemodium**: "
-                    "ciò che ne è nato non conosce usura, nessun incanto deve più proteggerlo.\\\n\\\n"
-                    "*Tre colori, un solo metallo.*",
+        "entry_name_en": "Trichromatic Equipment",
+        "page0_en": "Bedrock was only the beginning. Deep in the ancient cities I found a golden metal, "
+                    "[#](bb00bb)Allthemodium[#](), and I could not leave it alone. In a [Fusion "
+                    "Shrine](entry://general/fusion_shrine) filled with "
+                    "[Dragonrot](entry://dimension/dragonrot) it drank in the three pigments as if it "
+                    "had been waiting for them.\\\n\\\nBedrock's stubbornness and the magic of "
+                    "[#](bb00bb)Allthemodium[#]() in the same piece: it knows no wear, and no "
+                    "enchantment has to guard it any more. I may have outdone myself.\\\n\\\n*Three "
+                    "colors, one metal.*",
     },
     # T7: tema nero (onice).
     # Ogni pezzo si fa dal pezzo T6 corrispondente (base) più vibranium, con la stessa macchina e lo stesso schema.
     "t7": {
         "prefix": "umbral", "ingot": "c:ingots/vibranium",
         "name_en": "Umbral",
-        "name_it": {"m": "umbrale", "f": "umbrale", "mp": "umbrali", "fp": "umbrali"},
         # Accanto alla voce T6 (0,3), che è anche il genitore: la linea nel libro mostra la catena dei tier.
         "entry": {"x": 1, "y": 3, "parent": "spectrum:equipment/spectral_ascension_t6_equipment"},
         # Lucchetto del tier: il tier precedente (checklist C: T6 -> T7), che porta con sé il Pedestal Moonstone.
         "requires_tier": "t6",
         # Nome e prima pagina della voce. Diario in prima persona.
-        "entry_name_en": "Umbral Equipment", "entry_name_it": "Equipaggiamento umbrale",
-        "page0_en": "I thought the three pigments had nothing left to teach me. Then, in the Nether, I found a green metal, "
-                    "Vibranium, and when I held it up to the light it *drank* it, the way Onyx does: a metal that keeps a "
-                    "little of the dark inside.\\\n\\\n"
-                    "*Whatever it had learned, it kept.*",
-        "page0_it": "Credevo che i tre pigmenti non avessero più niente da insegnarmi. Poi nel nether ho trovato un "
-                    "metallo verde, il vibranium, e quando l'ho alzato verso la luce l'ha *bevuta*, come fa l'onice: un "
-                    "metallo che trattiene dentro un po' di buio.\\\n\\\n"
-                    "*Quello che aveva imparato, l'ha tenuto.*",
+        "entry_name_en": "Umbral Equipment",
+        "page0_en": "Allthemodium has relatives. In the Nether I found a green one, "
+                    "[#](bb00bb)Vibranium[#](), and when I held it up to the light it *drank* it, the "
+                    "way [Onyx](entry://general/onyx_shards) does: a metal that keeps a little of the "
+                    "dark inside.\\\n\\\n*Whatever it drinks, it keeps.*",
     },
     # T8: tema bianco (moonstone). Dal 2026-11-19 tutti i pezzi alla Fusion Shrine.
     # Ogni pezzo si fa dal pezzo T7 corrispondente (base) più unobtainium e polvere di moonstone.
     "t8": {
         "prefix": "argent", "ingot": "c:ingots/unobtainium",
         "name_en": "Argent",
-        "name_it": {"m": "argenteo", "f": "argentea", "mp": "argentei", "fp": "argentee"},
         # Accanto alla voce T7 (1,3), che è il genitore: la catena dei tier continua nel libro.
         "entry": {"x": 2, "y": 3, "parent": f"spectrum:equipment/{MOD}_t7_equipment"},
         # Lucchetto del tier: il T7 (checklist C: T7 -> T8) e, come da ricerca/04 §5.1, gli attrezzi glass crest.
         "requires_tier": "t7",
         "extra_unlocks": ["spectrum:unlocks/malachite/glass_crest_tools"],
-        "entry_name_en": "Argent Equipment", "entry_name_it": "Equipaggiamento argenteo",
-        "page0_en": "The dark kept everything I gave it, but gave nothing back. Then, in the End, I found a violet metal, "
-                    "Unobtainium, and it does the opposite: hold it under the moon and it *returns* the light, pale and "
-                    "whole, the way Moonstone does.\\\n\\\n"
-                    "*The shadow is still in there. Now it shines.*",
-        "page0_it": "Il buio teneva tutto quello che gli davo, ma non restituiva niente. Poi nell'end ho trovato un "
-                    "metallo viola, l'unobtainium, che fa il contrario: tenuto sotto la luna *restituisce* la luce, "
-                    "pallida e intera, come fa la moonstone.\\\n\\\n"
-                    "*L'ombra è ancora lì dentro. Adesso brilla.*",
+        "entry_name_en": "Argent Equipment",
+        "page0_en": "The dark kept everything I gave it, but gave nothing back. Then, in the End, I "
+                    "found a violet metal, [#](bb00bb)Unobtainium[#](), and it does the opposite: hold "
+                    "it under the moon and it *returns* the light, pale and whole, the way "
+                    "[Moonstone](entry://general/moonstone_shards) does.\\\n\\\n*The shadow is still in "
+                    "there. Now it shines.*",
     },
     # T9 = tier Alloy «Prismatic» (SATier.ALLOY in Java; qui "t9" come nelle cartelle delle texture). Tema prismatico:
     # Ogni pezzo si fa alla Fusion Shrine (dal 2026-11-19) dal pezzo T8 (base) più 1 lingotto di
@@ -95,18 +81,14 @@ TIERS = {
         "alloys": ["c:ingots/vibranium_allthemodium_alloy", "c:ingots/unobtainium_allthemodium_alloy",
                    "c:ingots/unobtainium_vibranium_alloy"],
         "name_en": "Prismatic",
-        "name_it": {"m": "prismatico", "f": "prismatica", "mp": "prismatici", "fp": "prismatiche"},
         # Accanto alla voce T8 (2,3), che è il genitore: la catena dei tier continua nel libro.
         "entry": {"x": 3, "y": 3, "parent": f"spectrum:equipment/{MOD}_t8_equipment"},
         # Lucchetto del tier (ricerca/04 §5.1): il T8 e UNO QUALSIASI dei tre lingotti di lega (OR). Gate: vedi gate_path().
         "requires_tier": "t8",
-        "entry_name_en": "Prismatic Equipment", "entry_name_it": "Equipaggiamento prismatico",
+        "entry_name_en": "Prismatic Equipment",
         "page0_en": "Three metals, and I kept them apart as if they were rivals. Melted two by two they stop fighting: "
                     "now the light that hits them splits into *every* color at once.\\\n\\\n"
                     "*Every color, all of them in one place.*",
-        "page0_it": "Tre metalli, e li ho tenuti separati come se fossero rivali. Fusi a due a due smettono di "
-                    "combattersi: ora la luce che li colpisce si apre in *tutti* i colori insieme.\\\n\\\n"
-                    "*Tutti i colori, in un posto solo.*",
     },
 }
 
@@ -115,7 +97,6 @@ TIERS = {
 # nella ricetta (alla Fusion Shrine è il PRIMO ingrediente). fusion_extras (facoltativo): altri oggetti
 # di Spectrum subito dopo la base. Se hanno un advancement di sblocco (EXTRA_UNLOCKS), l'advancement dell'oggetto lo
 # richiede (checklist §A/§B).
-# it_full (facoltativo): nome italiano completo quando l'accordo non segue "<nome> <tier>" (eccezioni all'accordo automatico).
 # enchantments: quelli con cui esce l'oggetto. DEVONO coincidere con SAItems.java (lo verifica il GameTest).
 #
 # T6 (riscritto su indicazione dell'utente, 2026-11-18): TUTTO alla Fusion Shrine con Dragonrot. Ogni ricetta ha la
@@ -140,86 +121,85 @@ OBJECTS = [
     {"tier": "t6", "kind": "workstaff", "machine": "fusion", "base": "spectrum:glass_crest_workstaff",
      "copy_components": True, "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:efficiency": 7, "minecraft:fortune": 6},
-     "en": "Workstaff", "it": "Workstaff",
-     "guide_en": "My Glass Crest Workstaff went into the fusion and came out as the pickaxe of this metal, "
-                 "without losing anything I had given it. Every vein I open gives me more than before.",
-     "guide_it": "La mia workstaff glass crest è entrata nella fusione ed è uscita come il piccone di questo metallo, "
-                 "senza perdere niente di quello che le avevo dato. Ogni vena che apro mi rende più di prima."},
+     "en": "Workstaff",
+     "guide_en": "My Glass Crest Workstaff went into the fusion and came out greedier: every vein I "
+                 "open gives me more than I expected. I have stopped counting what I carry home.",
+    },
     # Oggetti speciali: upgrade alla Fusion Shrine delle versioni glass crest, come la workstaff.
     {"tier": "t6", "kind": "ultra_greatsword", "machine": "fusion", "base": "spectrum:glass_crest_ultra_greatsword",
      "copy_components": True, "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:sweeping_edge": 6},
-     "en": "Ultra Greatsword", "it": "Ultra spadone",
-     "guide_en": "The Glass Crest Ultra Greatsword kept its enchantments and gained reach: it strikes farther, "
-                 "and when I slam it into the ground it throws back everything around me harder than before.",
-     "guide_it": "Lo spadone glass crest ha tenuto i suoi incantesimi e ha guadagnato portata: colpisce più lontano, "
-                 "e il suo schianto a terra respinge tutto quello che ho intorno più forte di prima."},
+     "en": "Ultra Greatsword",
+     "guide_en": "The Glass Crest Ultra Greatsword gained reach. Enemies I used to call out of range "
+                 "are not any more, and when I slam it into the ground, everything around me goes "
+                 "flying. I should warn the neighbors.",
+    },
     {"tier": "t6", "kind": "crossbow", "machine": "fusion", "base": "spectrum:glass_crest_crossbow",
      "copy_components": True, "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:quick_charge": 3, "minecraft:piercing": 6},
-     "en": "Crossbow", "it": "Balestra",
-     "guide_en": "The Glass Crest Crossbow came out of the fusion more willing in my hands: it loads faster, "
-                 "and its bolts fly faster and straighter.",
-     "guide_it": "La balestra glass crest è uscita dalla fusione più docile fra le mie mani: si carica più in fretta, "
-                 "e i dardi volano più veloci e più dritti."},
+     "en": "Crossbow",
+     "guide_en": "The Glass Crest Crossbow came out of the fusion docile: it loads in no time, and the "
+                 "bolts fly so straight that I almost feel sorry for whatever is at the end of them.",
+    },
     # Bident: fonde i due glass crest (decisione di design). Il Ferocious è il primo ingrediente (copy_components copia
     # da lì), il Fractal il secondo (fusion_extras, letto da FusionShrineRecipeMixin). Modalità scelte dal menu (SABident, BidentMenu).
     {"tier": "t6", "kind": "bident", "machine": "fusion", "base": "spectrum:ferocious_glass_crest_bident",
      "fusion_extras": ["spectrum:fractal_glass_crest_bident"],
      "copy_components": True, "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:impaling": 8},
-     "en": "Bident", "it": "Bidente",
-     "guide_en": "I fused a Ferocious and a Fractal Bident into one: it reaches farther, and now I am the one who chooses the power "
-                 "I need in the moment.",
-     "guide_it": "Ho fuso un bidente Ferocious e uno Fractal in uno solo: arriva più lontano, e ora scelgo io l'abilità che mi serve nel momento."},
+     "en": "Bident",
+     "guide_en": "I melted a Ferocious Bident and a Fractal Bident into one. No more choosing which of "
+                 "the two to carry before I leave: I choose on the spot.",
+    },
     {"tier": "t6", "kind": "axe", "machine": "fusion", "base": "spectrum:bedrock_axe",
      "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:efficiency": 7},
-     "en": "Axe", "it": "Ascia",
-     "guide_en": "My Bedrock Axe, reborn. Trees and foes alike go down before I have finished the swing.",
-     "guide_it": "La mia ascia di bedrock, rinata. Alberi e nemici vanno giù prima che io finisca il colpo."},
+     "en": "Axe",
+     "guide_en": "My Bedrock Axe, reborn. Trees and foes alike go down before I have finished the "
+                 "swing, and I am slowly running out of forests to try it on.",
+    },
     {"tier": "t6", "kind": "shovel", "machine": "fusion", "base": "spectrum:bedrock_shovel",
      "allthemodium": 4, "bedrock_dust": 4,
      "enchantments": {"minecraft:efficiency": 7},
-     "en": "Shovel", "it": "Pala",
-     "guide_en": "I barely push it into the ground and whole mountains of earth are already gone. "
-                 "I should be careful where I point it.",
-     "guide_it": "La spingo appena nel terreno e intere montagne di terra sono già sparite. "
-                 "Dovrei stare attento a dove la punto."},
+     "en": "Shovel",
+     "guide_en": "I barely push it into the ground and whole mountains of earth are already gone. Note "
+                 "to self: never point it toward my own house.",
+    },
     {"tier": "t6", "kind": "hoe", "machine": "fusion", "base": "spectrum:bedrock_hoe",
      "allthemodium": 4, "bedrock_dust": 4,
      "enchantments": {"minecraft:fortune": 6},
-     "en": "Hoe", "it": "Zappa",
+     "en": "Hoe",
      "guide_en": "Every harvest I gather with it is richer than the last. I have started planting more just to see "
                  "how far it goes.",
-     "guide_it": "Ogni raccolto che faccio con lei è più ricco del precedente. Ho iniziato a piantare di più solo "
-                 "per vedere fin dove arriva."},
+    },
     {"tier": "t6", "kind": "sword", "machine": "fusion", "base": "spectrum:bedrock_sword",
      "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:sharpness": 7},
-     "en": "Sword", "it": "Spada",
+     "en": "Sword",
      "guide_en": "No whetstone could ever give it this edge, and it will never need one: it does not dull.",
-     "guide_it": "Nessuna pietra per affilare potrebbe darle questo filo, e non ne avrà mai bisogno: non si smussa."},
+    },
     {"tier": "t6", "kind": "bow", "machine": "fusion", "base": "spectrum:bedrock_bow",
      "allthemodium": 6, "bedrock_dust": 6,
      "enchantments": {"minecraft:power": 7},
-     "en": "Bow", "it": "Arco",
-     "guide_en": "It keeps the steady aim and the long sight of the Bedrock Bow, but now its arrows strike "
-                 "with a force that surprises even me.",
-     "guide_it": "Tiene la mira salda e la vista lunga dell'arco di bedrock, ma ora le frecce colpiscono con una "
-                 "forza che sorprende anche me."},
+     "en": "Bow",
+     "guide_en": "It keeps the steady aim and the long sight of the Bedrock Bow, but now its arrows "
+                 "strike with a force that surprises even me. The skeletons have stopped looking so "
+                 "sure of themselves.",
+    },
     {"tier": "t6", "kind": "fishing_rod", "machine": "fusion", "base": "spectrum:bedrock_fishing_rod",
      "allthemodium": 4, "bedrock_dust": 4,
      "enchantments": {"minecraft:luck_of_the_sea": 6, "minecraft:lure": 3},
-     "en": "Fishing Rod", "it": "Canna da pesca",
-     "guide_en": "Like the Bedrock one it fishes even in lava, and the sea has become far more generous with me.",
-     "guide_it": "Come quella di bedrock pesca anche nella lava, e il mare è diventato molto più generoso con me."},
+     "en": "Fishing Rod",
+     "guide_en": "Like the Bedrock one it fishes even in [#](bb00bb)Lava[#](), and the sea has become "
+                 "far more generous with me. I am less sure about the Lava's motives.",
+    },
     {"tier": "t6", "kind": "shears", "machine": "fusion", "base": "spectrum:bedrock_shears",
      "allthemodium": 2, "bedrock_dust": 2,
      "enchantments": {"minecraft:efficiency": 7},
-     "en": "Shears", "it": "Cesoie",
-     "guide_en": "Wool, leaves, cobwebs: they cut through everything as if it were not there.",
-     "guide_it": "Lana, foglie, ragnatele: tagliano tutto come se non fossero lì."},
+     "en": "Shears",
+     "guide_en": "Wool, leaves, cobwebs: they cut through everything as if it were not there. The sheep "
+                 "have not noticed yet.",
+    },
     # Mazza (2026-11-25, 16° oggetto del tier): upgrade della NOSTRA mazza di bedrock (BEDROCK_MACE qui sotto: Spectrum
     # non ne ha una). Oggetto pesante: tempo/xp della classe "heavy" e quantità come lo spadone e il bident (8 + 8).
     # Wind Burst: bedrock IV, poi la regola del tetto ATM10 VIII (2026-11-27): T6 VI, T7 VII, T8 VIII, T9 X. TESTI: BOZZE da far
@@ -227,55 +207,51 @@ OBJECTS = [
     {"tier": "t6", "kind": "mace", "machine": "fusion", "base": "spectral_ascension:bedrock_mace",
      "copy_components": True, "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:wind_burst": 6},
-     "en": "Mace", "it": "Mazza",
-     "guide_en": "My Bedrock Mace drank in the three pigments too. It falls heavier than before, and the wind it "
-                 "raises lifts me higher.",
-     "guide_it": "Anche la mia mazza di bedrock ha assorbito i tre pigmenti. Cade più pesante di prima, e il vento "
-                 "che solleva mi porta più in alto."},
+     "en": "Mace",
+     "guide_en": "My Bedrock Mace drank in the three pigments too. It falls heavier than before, and "
+                 "the wind it raises lifts me higher. My knees are not so sure about this.",
+    },
     # Armatura: gli accessori Azure Dike della ricetta tornano come Dike del set completo (SAArmorSet).
     {"tier": "t6", "kind": "helmet", "machine": "fusion", "base": "spectrum:bedrock_helmet",
      "fusion_extras": ["spectrum:puff_circlet"], "allthemodium": 5, "bedrock_dust": 5,
      "enchantments": {"minecraft:projectile_protection": 9},
-     "en": "Helmet", "it": "Elmo",
-     "guide_en": "I set a Puff Circlet into the Bedrock Helmet. Together with the rest of the armor, the trinkets "
-                 "inside seem to work again.",
-     "guide_it": "Ho incastonato un Puff Circlet nell'elmo di bedrock. Sembra che insieme al resto dell'armatura "
-                 "riprendano a funzionare."},
+     "en": "Helmet",
+     "guide_en": "I set a [Puff Circlet](entry://equipment/trinkets/puff_circlet) into the Bedrock "
+                 "Helmet, and it looks as if it was always meant to be there.",
+    },
     {"tier": "t6", "kind": "chestplate", "machine": "fusion", "base": "spectrum:bedrock_chestplate",
      "fusion_extras": ["spectrum:azure_dike_ring"], "allthemodium": 8, "bedrock_dust": 8,
      "enchantments": {"minecraft:protection": 6},
-     "en": "Chestplate", "it": "Corazza",
-     "guide_en": "An Azure Dike Ring went into this one. It shields me from every kind of harm, and the bedrock "
-                 "cape still falls from its shoulders. Together with the rest of the armor, the trinkets inside "
-                 "seem to work again.",
-     "guide_it": "In questa è finito un Azure Dike Ring. Mi protegge da ogni tipo di danno, e dalle spalle scende "
-                 "ancora il mantello di bedrock. Sembra che insieme al resto dell'armatura riprendano a funzionare."},
+     "en": "Chestplate",
+     "guide_en": "An [Azure Dike Ring](entry://equipment/trinkets/azure_dike_equipment) went into this "
+                 "one. It shields me from every kind of harm, and the bedrock cape still falls from my "
+                 "shoulders.",
+    },
     {"tier": "t6", "kind": "leggings", "machine": "fusion", "base": "spectrum:bedrock_leggings",
      "fusion_extras": ["spectrum:azure_dike_belt"], "allthemodium": 7, "bedrock_dust": 7,
      "enchantments": {"minecraft:blast_protection": 7},
-     "en": "Leggings", "it": "Gambali",
-     "guide_en": "With an Azure Dike Belt inside, explosions have lost almost all their bite against me.\\\n"
-                 "Together with the rest of the armor, the trinkets inside seem to work again.",
-     "guide_it": "Con dentro un Azure Dike Belt, le esplosioni contro di me hanno perso quasi tutta la loro forza.\\\n"
-                 "Sembra che insieme al resto dell'armatura riprendano a funzionare."},
+     "en": "Leggings",
+     "guide_en": "With an [Azure Dike Belt](entry://equipment/trinkets/azure_dike_equipment) inside, "
+                 "explosions have lost almost all their bite. I have caught myself standing a little "
+                 "too close to things that go bang, just to check.",
+    },
     # Stivali: niente Shattered Bedrock, al suo posto lo Shieldgrasp Amulet e l'Azuresque Dike Core (1 + 2 + 1 + 3 = 7).
     {"tier": "t6", "kind": "boots", "machine": "fusion", "base": "spectrum:bedrock_boots",
      "fusion_extras": ["spectrum:shieldgrasp_amulet", "spectrum:azuresque_dike_core"], "allthemodium": 4, "bedrock_dust": 0,
      "enchantments": {"minecraft:fire_protection": 7},
-     "en": "Boots", "it": "Stivali",
-     "guide_en": "A Shieldgrasp Amulet and an Azuresque Dike Core went into these. Fire and lava hardly frighten "
-                 "me anymore.\\\nTogether with the rest of the armor, the trinkets inside seem to work again.\\\n"
-                 "The Shieldgrasp Amulet's Ink stayed in the boots, and for now I can keep filling them up.",
-     "guide_it": "Qui dentro sono finiti uno Shieldgrasp Amulet e un Azuresque Dike Core. Fuoco e lava non mi fanno "
-                 "quasi più paura.\\\nSembra che insieme al resto dell'armatura riprendano a funzionare.\\\n"
-                 "L'Ink dello Shieldgrasp Amulet è rimasto negli stivali, e posso continuare a riempirli per ora."},
+     "en": "Boots",
+     "guide_en": "A [Shieldgrasp Amulet](entry://equipment/trinkets/azure_dike_equipment) and an "
+                 "[Azuresque Dike Core](entry://equipment/trinkets/azuresque_dike_core) went into "
+                 "these. Fire and [#](bb00bb)Lava[#]() hardly frighten me anymore.\\\nThe Shieldgrasp "
+                 "Amulet's Ink stayed in the boots, and for now I can keep filling them up.",
+    },
 ]
 
 # Incantesimo principale di ogni oggetto (2026-11-27, regola utente): T6 tetto ATM10 - 2, T7 tetto - 1, T8 tetto, T9 tetto + 2
 # (tetto = SAEnchantCap.ATM10_MAX; workstaff: fortune ed efficiency entrambi principali). Secondari invariati.
 # T7 (2026-11-19): TUTTI e 15 alla Fusion Shrine con Dragonrot (pezzo T6 + vibranium + polvere di onice).
 # T8 (2026-11-19): idem, con pezzo T7 + unobtainium + polvere di moonstone (T8_SPEC).
-# T9 (2026-11-19): idem, con pezzo T8 + un lingotto per lega + Colorful Shooting Star + Stardust (T9_SPEC). Gli
+# T9 (2026-11-19): idem, con pezzo T8 + un lingotto per lega + Colorful Shooting Star o Pure Diamond + Stardust (T9_SPEC). Gli
 # incantesimi del T9 sono in T9_ENCHANTMENTS.
 # kind: (lingotti di vibranium, polvere di onice, incantesimi). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente.
 T7_SPEC = {
@@ -295,7 +271,7 @@ T7_SPEC = {
     "helmet": (5, 32, {"minecraft:projectile_protection": 10}),
     "chestplate": (8, 64, {"minecraft:protection": 7}),
     "leggings": (7, 64, {"minecraft:blast_protection": 8}),
-    "boots": (4, 32, {"minecraft:fire_protection": 8}),
+    "boots": (4, 32, {"minecraft:feather_falling": 10}),  # G1: Fire Protection solo sul T6, dal T7 Feather Falling
 }
 # kind: (lingotti di unobtainium, polvere di moonstone, incantesimi). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente.
 T8_SPEC = {
@@ -318,26 +294,28 @@ T8_SPEC = {
     # Corazza: + Inexorable I di Spectrum, dal libro fuso nella ricetta (T8_EXTRAS, 2026-12-02).
     "chestplate": (8, 64, {"minecraft:protection": 8, "spectrum:inexorable": 1}),
     "leggings": (7, 64, {"minecraft:blast_protection": 9}),
-    "boots": (4, 32, {"minecraft:fire_protection": 9}),
+    "boots": (4, 32, {"minecraft:feather_falling": 11}),
 }
-# kind: (Colorful Shooting Star, Stardust). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente; gli incantesimi sono T9_ENCHANTMENTS.
+# kind: (Colorful Shooting Star, Pure Diamond, Stardust). Tempo e xp: FUSION_TIME_XP. Quantità decise dall'utente; gli incantesimi sono T9_ENCHANTMENTS.
+# 2026-12-04: stelle variante B (1 sui 5 pezzi speciali e sui 4 d'armatura = 9 in tutto, nessuna sui 7 attrezzi semplici, che
+# usano invece Pure Diamond: 23 in tutto). Per tornare a 2 stelle su un pezzo basta cambiare il primo numero, con due limiti (ogni stella è uno slot, massimo 7 alla Fusion Shrine): gli stivali hanno già 7 slot col Ring of Aerial Grace (niente seconda stella) e gli attrezzi col Pure Diamond ne hanno 6 (al più 1 stella in più).
 T9_SPEC = {
-    "workstaff": (2, 32),
-    "ultra_greatsword": (2, 32),
-    "bident": (2, 32),
-    "crossbow": (1, 24),
-    "axe": (1, 32),
-    "shovel": (1, 16),
-    "hoe": (1, 16),
-    "sword": (1, 24),
-    "bow": (1, 24),
-    "fishing_rod": (1, 16),
-    "shears": (1, 8),
-    "mace": (2, 32),
-    "helmet": (1, 20),
-    "chestplate": (2, 32),
-    "leggings": (2, 28),
-    "boots": (1, 16),
+    "workstaff": (1, 0, 32),
+    "ultra_greatsword": (1, 0, 32),
+    "bident": (1, 0, 32),
+    "crossbow": (1, 0, 24),
+    "axe": (0, 4, 32),
+    "shovel": (0, 3, 16),
+    "hoe": (0, 3, 16),
+    "sword": (0, 4, 24),
+    "bow": (0, 4, 24),
+    "fishing_rod": (0, 3, 16),
+    "shears": (0, 2, 8),
+    "mace": (1, 0, 32),
+    "helmet": (1, 0, 20),
+    "chestplate": (1, 0, 32),
+    "leggings": (1, 0, 28),
+    "boots": (1, 0, 16),
 }
 # Incantesimi del T9 (Alloy): incantesimo principale = tetto ATM10 + 2 (regola utente 2026-11-27, per tutti gli
 # oggetti: T6 tetto - 2, T7 tetto - 1, T8 tetto, T9 tetto + 2; tetto = SAEnchantCap.ATM10_MAX). Gli incantesimi
@@ -361,8 +339,88 @@ T9_ENCHANTMENTS = {
     "helmet": {"minecraft:projectile_protection": 13},
     "chestplate": {"minecraft:protection": 10},
     "leggings": {"minecraft:blast_protection": 11},
-    "boots": {"minecraft:fire_protection": 11},
+    "boots": {"minecraft:feather_falling": 13},
 }
+
+# ---------- Livelli senza Apothic Enchanting (ricerca/03) ----------
+# Le tabelle sopra (T6 in OBJECTS, T7_SPEC, T8_SPEC, T9_ENCHANTMENTS) sono i livelli CON Apothic (tetto ATM10 - 2 / - 1 / 0 / + 2):
+# invariate. Senza Apothic l'incantesimo principale parte dal livello che ha sul pezzo di Spectrum da cui si fa l'oggetto T6
+# (+1), poi T7 = T6 + 1, T8 = T7 + 1, T9 = T8 + 2; il tetto di un incantesimo principale è il livello T8 più alto fra i nostri oggetti.
+# Livelli sui pezzi di Spectrum 1.13.0 (jar Gradle: ricetta data/spectrum/recipe/fusion_shrine/bedrock/<pezzo>.json, result
+# components; glass crest: getDefaultEnchantments di MalachiteCrossbowItem, GreatswordItem, WorkstaffItem, MalachiteBidentItem, che
+# le ricette malachite/glass_crest_*.json ereditano con copy_components). La mazza parte dalla NOSTRA mazza di bedrock
+# (BEDROCK_MACE, Wind Burst IV). Dove il pezzo non ha l'incantesimo vale il massimo vanilla (workstaff: Efficiency V).
+# DEVE coincidere con SAEnchantLevels.PLAIN_BASE (lo controlla validate.py; il GameTest enchant_base_levels_match_spectrum
+# confronta questi numeri con gli oggetti veri di Spectrum).
+SPECTRUM_BASE_LEVELS = {
+    "workstaff": {"fortune": 4},
+    "ultra_greatsword": {"sweeping_edge": 4},
+    "crossbow": {"piercing": 5},
+    "bident": {"impaling": 6},
+    "axe": {"efficiency": 6},
+    "shovel": {"efficiency": 6},
+    "hoe": {"fortune": 4},
+    "sword": {"sharpness": 6},
+    "bow": {"power": 6},
+    "fishing_rod": {"luck_of_the_sea": 4},
+    "shears": {"efficiency": 6},
+    "mace": {"wind_burst": 4},
+    "helmet": {"projectile_protection": 5},
+    "chestplate": {"protection": 5},
+    "leggings": {"blast_protection": 5},
+    "boots": {"fire_protection": 5},  # Feather Falling (T7+): gli stivali bedrock non ce l'hanno, parte dal massimo vanilla (IV)
+}
+# Incantesimi principali per oggetto (quelli a cui si applica la regola del tetto; i secondari restano come sono).
+MAIN_ENCHANTMENTS = {
+    "workstaff": ["fortune", "efficiency"], "ultra_greatsword": ["sweeping_edge"], "crossbow": ["piercing"],
+    "bident": ["impaling"], "axe": ["efficiency"], "shovel": ["efficiency"], "hoe": ["fortune"],
+    "sword": ["sharpness"], "bow": ["power"], "fishing_rod": ["luck_of_the_sea"], "shears": ["efficiency"],
+    "mace": ["wind_burst"], "helmet": ["projectile_protection"], "chestplate": ["protection"],
+    "leggings": ["blast_protection"], "boots": ["fire_protection", "feather_falling"],  # G1: Fire Protection solo T6, Feather Falling dal T7
+}
+PLAIN_STEP = {"t6": 1, "t7": 2, "t8": 3, "t9": 5}      # senza Apothic: livello base + scarto
+APOTHIC_STEP = {"t6": -2, "t7": -1, "t8": 0, "t9": 2}  # con Apothic: tetto ATM10 + scarto
+
+
+def plain_base(kind, ench):
+    """Livello di partenza senza Apothic: quello del pezzo di Spectrum, o il massimo vanilla se non ce l'ha."""
+    return SPECTRUM_BASE_LEVELS[kind].get(ench, VANILLA_MAX[ench])
+
+
+def plain_level(kind, ench, tier):
+    return plain_base(kind, ench) + PLAIN_STEP[tier]
+
+
+def plain_caps():
+    """Tetto senza Apothic per ogni incantesimo principale: il livello T8 più alto fra gli oggetti che lo hanno principale."""
+    caps = {}
+    for kind, enchs in MAIN_ENCHANTMENTS.items():
+        for ench in enchs:
+            caps[ench] = max(caps.get(ench, 0), plain_level(kind, ench, "t8"))
+    return caps
+
+
+def atm10_max():
+    """La tabella ATM10 di SAEnchantCap.java (Map.entry("nome", n)): unica fonte, qui solo letta."""
+    path = os.path.join(ROOT, "src", "main", "java", "cromocon", "spectralascension", "item", "SAEnchantCap.java")
+    with open(path, encoding="utf-8") as f:
+        return {k: int(v) for k, v in re.findall(r'Map\.entry\("(\w+)", (\d+)\)', f.read())}
+
+
+def check_levels():
+    """I livelli CON Apothic scritti nelle tabelle devono essere tetto ATM10 + scarto (come fa SAEnchantLevels in Java)."""
+    atm = atm10_max()
+    # OBJECTS contiene tutti e quattro i tier (T7-T9 derivati da T7_SPEC, T8_SPEC, T9_ENCHANTMENTS).
+    per_tier = {t: {o["kind"]: o["enchantments"] for o in OBJECTS if o["tier"] == t} for t in ("t6", "t7", "t8", "t9")}
+    for tier, by_kind in per_tier.items():
+        for kind, enchs in MAIN_ENCHANTMENTS.items():
+            for ench in enchs:
+                if kind == "boots" and (ench == "fire_protection") != (tier == "t6"):
+                    continue  # G1: stivali T6 Fire Protection, T7+ Feather Falling
+                got = by_kind[kind][f"minecraft:{ench}"]
+                want = atm[ench] + APOTHIC_STEP[tier]
+                assert got == want, f"{tier} {kind} {ench}: {got} nelle tabelle, tetto ATM10 + scarto = {want}"
+
 
 # ---------- T7 Umbral ----------
 # Un pezzo per ogni pezzo T6, un tier sopra: stessa macchina, con il pezzo T6 come base (primo
@@ -371,45 +429,67 @@ T9_ENCHANTMENTS = {
 # bident, modalità e set di incantesimi (FusionShrineRecipeMixin non interviene: il primo ingrediente è già un bident
 # nostro). Incantesimi: regola del tetto ATM10 (tetto - 1, vedi sopra T7_SPEC).
 # TODO Alloy (Prismatic): quando si crea il tier, SATier.ALLOY ha già freeAoE = true (area della workstaff senza Ink,
-# SATools.Workstaff.hasFreeAoE) e il bonus danno +25% per tier (vedi SATier): scrivere nel testo del libro dell'Alloy che
+# SATools.Workstaff.hasFreeAoE) e il bonus danno per tier (vedi SATier): scrivere nel testo del libro dell'Alloy che
 # l'area è gratis (chiave lang item.<mod>.workstaff.aoe_free già presente). T6, T7 e T8 restano a pagamento.
 # Workstaff T7+: menu nostro (2026-11-19, ricerca/13) con Foundry (T7), area 7x7 a 9 White Ink per blocco (T7/T8),
 # Inventory Insertion (T8) e area 9x9 gratis (Alloy). Lingua del menu in main() (gui.<mod>.workstaff_menu.*).
 T7_GUIDE = {
-    "workstaff": ("Now even stone seems to give way to it out of fear, and whatever it tears from the rock comes out still warm.",
-                  "Ora anche la pietra sembra cederle per paura, e quello che strappa alla roccia ne esce ancora caldo."),
-    "ultra_greatsword": ("Heavier and longer than the last one: it strikes farther, and when I slam it into the ground it hits harder still.",
-                         "Più pesante e più lungo del precedente: colpisce più lontano, e il suo schianto a terra è ancora più forte."),
-    "crossbow": ("It loads faster than ever, and its bolts fly faster and truer. I barely have to aim anymore.",
-                 "Si carica più in fretta che mai, e i dardi volano più veloci e più precisi. Quasi non devo più prendere la mira."),
-    "bident": ("It kept everything it was; its reach has grown, and its strikes slip deeper through armor and protection.",
-               "Ha tenuto tutto quello che era; la sua portata è cresciuta, e i colpi passano più a fondo armature e protezioni."),
+    "workstaff": ("Stone gives way to it as if it were afraid, and whatever I pull out of the rock "
+                  "comes out still warm. I have burned my fingers twice already, and I keep forgetting.",
+                  "La pietra le cede come se avesse paura, e quello che estraggo dalla roccia esce "
+                  "ancora caldo. Mi sono già scottato le dita due volte, e continuo a dimenticarmene."),
+    "ultra_greatsword": ("Lighter than the last one, and yet it reaches farther still. When I slam it "
+                         "into the ground, everything near me remembers it was standing too close.",
+                         "Più leggero del precedente, eppure arriva ancora più lontano. Quando lo "
+                         "abbatto a terra, tutto quello che mi sta intorno si ricorda di essere stato "
+                         "troppo vicino."),
+    "crossbow": ("It loads faster than ever, and the bolts fly truer. I barely have to aim anymore, "
+                 "which is a little worrying: I am no longer sure who is aiming.",
+                 "Si carica più in fretta che mai, e i dardi volano più precisi. Quasi non devo più "
+                 "prendere la mira, ed è un po' preoccupante: non sono più sicuro di chi stia mirando."),
+    "bident": ("Its strikes slip deeper through armor and protection. Whatever my enemies hide behind, "
+               "it hardly notices.",
+               "I suoi colpi passano più a fondo armature e protezioni. Qualunque cosa i miei nemici "
+               "usino per ripararsi, quasi non se ne accorge."),
     "axe": ("It falls like a shadow, and the tree is down before I hear it.",
             "Cade come un'ombra, e l'albero è a terra prima che io lo senta."),
     "shovel": ("The earth opens before it as if it remembered the dark below.",
                "La terra le si apre davanti come se ricordasse il buio di sotto."),
-    "hoe": ("The soil it turns gives back more than I ever gave it.",
-            "Il terreno che rivolta mi restituisce più di quanto gli abbia mai dato."),
+    "hoe": ("The soil it turns gives back more than I ever gave it. I am starting to feel I owe it "
+            "something.",
+            "Il terreno che rivolta mi restituisce più di quanto gli abbia mai dato. Comincio a sentire "
+            "di dovergli qualcosa."),
     "sword": ("Its edge is so dark it seems to cut the light itself. I try not to stare at it.",
               "Il filo è così scuro che sembra tagliare la luce stessa. Cerco di non fissarlo troppo."),
     "bow": ("Its arrows leave the string like shadows, and hit harder than any before them.",
             "Le frecce lasciano la corda come ombre, e colpiscono più forte di tutte quelle di prima."),
-    "fishing_rod": ("Water and lava give up their treasures to it, a little more willingly each time.",
-                    "Acqua e lava le cedono i loro tesori, ogni volta un po' più volentieri."),
+    "fishing_rod": ("Water and [#](bb00bb)Lava[#]() give up their treasures to it, a little more "
+                    "willingly each time.",
+                    "Acqua e [#](bb00bb)lava[#]() le cedono i loro tesori, ogni volta un po' più "
+                    "volentieri."),
     "shears": ("They close without a sound, and the cut is already made.",
                "Si chiudono senza un suono, e il taglio è già fatto."),
     "mace": ("It falls from the sky like a shadow, and the gust that follows carries me even higher.",
              "Cade dal cielo come un'ombra, e la folata che segue mi porta ancora più in alto."),
-    "helmet": ("Arrows and projectiles slide off it like rain off onyx. I also set an Ashen Circlet into it: together "
-               "with the rest of the armor, the flames seem to leave me alone.",
-               "Frecce e proiettili ci scivolano sopra come pioggia sull'onice. Ci ho incastonato anche un Ashen Circlet: "
-               "insieme al resto dell'armatura, le fiamme sembrano lasciarmi in pace."),
-    "chestplate": ("Heavier than it looks, sturdier than before, and the cape still flows from its shoulders.",
-                   "Più pesante di quanto sembri, più robusta di prima, e dalle spalle scende ancora il mantello."),
-    "leggings": ("The blast of an explosion barely reaches me now.",
-                 "Lo scoppio di un'esplosione ormai mi arriva appena."),
-    "boots": ("Fire and lava frighten me even less than before.",
-              "Fuoco e lava mi fanno ancora meno paura di prima."),
+    "helmet": ("Arrows and projectiles slide off it like rain off onyx. I also set an [Ashen "
+               "Circlet](entry://equipment/trinkets/ashen_circlet) into it, curious about what it would "
+               "do.",
+               "Frecce e proiettili ci scivolano sopra come pioggia sull'onice. Ci ho incastonato anche "
+               "un [Ashen Circlet](entry://equipment/trinkets/ashen_circlet), curioso di vedere cosa "
+               "avrebbe fatto."),
+    "chestplate": ("It takes hits I would not have dared to take before, and the cape still flows from "
+                   "my shoulders as if nothing had changed.",
+                   "Regge colpi che prima non avrei osato prendere, e dalle mie spalle scende ancora il "
+                   "mantello come se niente fosse cambiato."),
+    "leggings": ("An explosion barely reaches me now. The Creepers have started to look at me with "
+                 "something like disappointment.",
+                 "Un'esplosione ormai mi arriva appena. I Creeper hanno cominciato a guardarmi con "
+                 "qualcosa che somiglia alla delusione."),
+    "boots": ("After that mistake in the helmet experiment, my boots felt strange. I did not like this "
+              "absence of magic, so I added something I thought fitting: my falls feel gentler.",
+              "Dopo quell'errore nell'esperimento dell'elmo mi sembravano strani. Non mi piaceva questa "
+              "assenza di magia, così ho aggiunto qualcosa che mi pareva adatto: ora le mie cadute sono "
+              "più morbide."),
 }
 
 
@@ -420,7 +500,19 @@ T7_GUIDE = {
 INEXORABLE_BOOK = {"item": "minecraft:enchanted_book",
                    "predicates": {"minecraft:stored_enchantments": [{"enchantments": "spectrum:inexorable", "levels": {"min": 1}}]},
                    "preview_components": {"minecraft:stored_enchantments": {"levels": {"spectrum:inexorable": 1}}}}
-T7_EXTRAS = {"helmet": (["spectrum:ashen_circlet"], [])}
+# Elmo T7: anche gli stivali T6 (decisione utente 2026-12-04): la loro Fire Protection sparisce (l'Ashen Circlet nell'elmo la rende ridondante) e
+# FusionShrineRecipeMixin li restituisce senza; copy_components copia solo dal primo ingrediente (l'elmo T6).
+T6_BOOTS = f"{MOD}:trichromatic_boots"
+# Stivali T7 (decisione utente 2026-12-04): anche un libro di Feather Falling V, esattamente V (min e max): un livello sopra il
+# massimo vanilla (IV), quindi solo con l'overenchanting dell'Enchanter (ricetta spectrum:enchantment_upgrade, tetto VI). Il libro
+# è consumato; Feather Falling lo danno già i preimpostati (SAEnchantLevels). Lucchetti: l'overenchanting (da noi: Enchanter
+# costruito + un oggetto sopra il vanilla, vedi gen_overenchanting_unlock) e la ricetta di upgrade di Feather Falling.
+FEATHER_FALLING_BOOK = {"item": "minecraft:enchanted_book",
+                        "predicates": {"minecraft:stored_enchantments": [{"enchantments": "minecraft:feather_falling", "levels": {"min": 5, "max": 5}}]},
+                        "preview_components": {"minecraft:stored_enchantments": {"levels": {"minecraft:feather_falling": 5}}}}
+T7_EXTRAS = {"helmet": (["spectrum:ashen_circlet", T6_BOOTS], []),
+             "boots": ([FEATHER_FALLING_BOOK], [("unlocked_unlock_overenchanting_with_enchanter", "spectrum:milestones/unlock_overenchanting_with_enchanter"),
+                                                ("unlocked_vanilla_quitoxic", "spectrum:unlocks/enchantments/vanilla_quitoxic")])}
 T8_EXTRAS = {"chestplate": ([INEXORABLE_BOOK], [("unlocked_inexorable", "spectrum:unlocks/enchantments/inexorable")])}
 # T9: negli stivali, gli unici pezzi con uno slot libero (elmo e stivali hanno 6 ingredienti, corazza e gambali 7).
 T9_EXTRAS = {"boots": (["spectrum:ring_of_aerial_grace"], [])}
@@ -434,8 +526,8 @@ def _with_extras(row, extras):
 
 def _t7_row(t6):
     row = {"tier": "t7", "kind": t6["kind"], "base": f"spectral_ascension:{TIERS['t6']['prefix']}_{t6['kind']}",
-           "enchantments": dict(T7_SPEC[t6["kind"]][2]), "en": t6["en"], "it": t6["it"],
-           "guide_en": T7_GUIDE[t6["kind"]][0], "guide_it": T7_GUIDE[t6["kind"]][1],
+           "enchantments": dict(T7_SPEC[t6["kind"]][2]), "en": t6["en"],
+           "guide_en": T7_GUIDE[t6["kind"]][0],
            "machine": "fusion", "copy_components": True, "vibranium": T7_SPEC[t6["kind"]][0],
            "onyx": T7_SPEC[t6["kind"]][1]}
     return _with_extras(row, T7_EXTRAS)
@@ -447,49 +539,63 @@ OBJECTS += [_t7_row(o) for o in list(OBJECTS) if o["tier"] == "t6"]
 # Come il T7, un tier sopra: un pezzo per ogni pezzo T7, TUTTI alla Fusion Shrine con Dragonrot (dal 2026-11-19), con
 # il pezzo T7 come base (primo ingrediente), lingotti di unobtainium e polvere di moonstone (T8_SPEC, decisioni dell'utente).
 T8_GUIDE = {
-    "workstaff": ("Stone parts before it like mist in moonlight, and what it digs never even touches the ground: "
-                  "I find it already in my pack.",
-                  "La pietra le si apre davanti come nebbia al chiaro di luna, e quello che scava non tocca nemmeno terra: "
-                  "me lo ritrovo già nello zaino."),
-    "ultra_greatsword": ("Its reach grows longer still, and when I slam it into the ground it hits harder than ever.",
-                         "La sua portata si allunga ancora, e il suo schianto a terra è più forte che mai."),
-    "crossbow": ("It loads faster still, and now its bolts leave so fast they seem to arrive before the sound.",
-                 "Si carica ancora più in fretta, e ora i dardi partono così veloci che sembrano arrivare prima del suono."),
-    "bident": ("It forgot nothing of what it was: it now strikes from even farther away and pierces armor and protection deeper than before.",
-               "Non ha dimenticato niente di quello che era: ora colpisce da ancora più distante, e passa armature e protezioni più a fondo di prima."),
+    "workstaff": ("Stone parts before it like mist in moonlight, and what it digs never even touches "
+                  "the ground: I find it already in my pack. I keep looking at the floor for things I "
+                  "already have.",
+                  "La pietra le si apre davanti come nebbia al chiaro di luna, e quello che scava non "
+                  "tocca nemmeno terra: me lo ritrovo già nello zaino. Continuo a guardare per terra in "
+                  "cerca di cose che ho già."),
+    "ultra_greatsword": ("When I slam it into the ground it hits harder than ever, and few enemies are "
+                         "still standing afterward.",
+                         "Quando lo abbatto a terra colpisce più forte che mai, e dopo restano in piedi "
+                         "pochi nemici."),
+    "crossbow": ("Its bolts leave so fast they seem to arrive before the sound. I have started waiting "
+                 "for the thud, just to be sure it happened.",
+                 "I dardi partono così veloci che sembrano arrivare prima del suono. Ho iniziato ad "
+                 "aspettare il tonfo, solo per essere sicuro che sia successo."),
+    "bident": ("Armor and protection hardly seem to slow it down.",
+               "Armature e protezioni sembrano rallentarlo a stento."),
     "axe": ("A pale flash, and the tree is already down.",
             "Un lampo pallido, e l'albero è già a terra."),
     "shovel": ("The earth opens before it as if the moon had asked.",
                "La terra le si apre davanti come se gliel'avesse chiesto la luna."),
-    "hoe": ("Whatever grows where it passes seems to reach toward the light.",
-            "Ciò che cresce dove passa sembra allungarsi verso la luce."),
+    "hoe": ("Since I started using this hoe, the harvest keeps surprising me. Maybe I miscounted the "
+            "seeds.",
+            "Da quando uso questa zappa, il raccolto continua a sorprendermi. Forse ho contato male i "
+            "semi."),
     "sword": ("Its edge gleams like moonlight on still water, and cuts just as cleanly.",
               "Il filo brilla come la luna sull'acqua ferma, e taglia altrettanto pulito."),
-    "bow": ("Its arrows fly like shards of moonlight, and hit harder than ever.",
-            "Le frecce volano come schegge di luna, e colpiscono più forte che mai."),
-    "fishing_rod": ("Water and lava give up their treasures to it even more willingly, and the bites come sooner.",
-                    "Acqua e lava le cedono i loro tesori ancora più volentieri, e i pesci abboccano prima."),
+    "bow": ("Its arrows fly like shards of moonlight, and where they land, things stay down.",
+            "Le frecce volano come schegge di luna, e dove arrivano le cose restano a terra."),
+    "fishing_rod": ("The bites come sooner now, in water and in [#](bb00bb)Lava[#]() alike; I hardly "
+                    "have time to sit down.",
+                    "I pesci abboccano prima, in acqua come nella [#](bb00bb)lava[#](); non faccio "
+                    "quasi in tempo a sedermi."),
     "shears": ("They close with a glint, and the cut is already made.",
                "Si chiudono con un riflesso, e il taglio è già fatto."),
     "mace": ("A pale flash from above, and the wind throws me back up toward the moon.",
              "Un lampo pallido dall'alto, e il vento mi rilancia su verso la luna."),
-    "helmet": ("Arrows and projectiles glance off it like light off Moonstone.",
-               "Frecce e proiettili ci rimbalzano sopra come la luce sulla moonstone."),
-    "chestplate": ("Lighter than it looks and tougher than before; the cape still flows from its shoulders. With a book "
-                   "of Inexorable melted into it, nothing manages to slow my steps anymore.",
-                   "Più leggera di quanto sembri e più resistente di prima; dalle spalle scende ancora il mantello. Con un "
-                   "libro di Inexorable fuso dentro, niente riesce più a rallentare i miei passi."),
+    "helmet": ("Arrows and projectiles glance off it like light off "
+               "[Moonstone](entry://general/moonstone_shards).",
+               "Frecce e proiettili ci rimbalzano sopra come la luce sulla "
+               "[moonstone](entry://general/moonstone_shards)."),
+    "chestplate": ("Tougher than before, and the cape still flows from my shoulders. I melted a book "
+                   "into it too, and now nothing manages to slow my steps.",
+                   "Più resistente di prima, e dalle mie spalle scende ancora il mantello. Ci ho fuso "
+                   "dentro anche un libro, e ora niente riesce a rallentare i miei passi."),
     "leggings": ("An explosion right beside me now sounds like distant thunder.",
                  "Un'esplosione accanto a me ora sembra un tuono lontano."),
-    "boots": ("I walk through fire as if it were moonlight.",
-              "Cammino nel fuoco come se fosse chiaro di luna."),
+    "boots": ("These are the lightest boots I have ever worn. I keep checking that my feet are still "
+              "there.",
+              "Sono gli stivali più leggeri che abbia mai indossato. Continuo a controllare che i miei "
+              "piedi ci siano ancora."),
 }
 
 
 def _t8_row(t7):
     row = {"tier": "t8", "kind": t7["kind"], "base": f"spectral_ascension:{TIERS['t7']['prefix']}_{t7['kind']}",
-           "enchantments": dict(T8_SPEC[t7["kind"]][2]), "en": t7["en"], "it": t7["it"],
-           "guide_en": T8_GUIDE[t7["kind"]][0], "guide_it": T8_GUIDE[t7["kind"]][1],
+           "enchantments": dict(T8_SPEC[t7["kind"]][2]), "en": t7["en"],
+           "guide_en": T8_GUIDE[t7["kind"]][0],
            "machine": "fusion", "copy_components": True, "unobtainium": T8_SPEC[t7["kind"]][0],
            "moonstone": T8_SPEC[t7["kind"]][1]}
     return _with_extras(row, T8_EXTRAS)
@@ -500,14 +606,15 @@ OBJECTS += [_t8_row(o) for o in list(OBJECTS) if o["tier"] == "t7"]
 # ---------- T9 Alloy «Prismatic» ----------
 # Come il T8, un tier sopra: un pezzo per ogni pezzo T8, TUTTI alla Fusion Shrine con Dragonrot (dal 2026-11-19), con
 # il pezzo T8 come base (primo ingrediente), 1 lingotto per ciascuna delle 3 leghe (TIERS["t9"]["alloys"]), Colorful
-# Shooting Star e Stardust (T9_SPEC, decisioni dell'utente). Niente polveri di gemma.
+# Shooting Star (o Pure Diamond per i 7 attrezzi semplici) e Stardust (T9_SPEC, decisioni dell'utente). Niente polveri di gemma.
 # Incantesimi = tetto ATM10 + 2 (regola 2026-11-27), in T9_ENCHANTMENTS (DEVONO coincidere con SAItems.PRISMATIC_*). Area della workstaff gratis (SATier.ALLOY.freeAoE).
 # Menu della workstaff (9x9 gratis): fatto il 2026-11-19.
 T9_GUIDE = {
     "workstaff": ("This version I discovered seems to need no White Ink at all: the alloys carry the light themselves.",
                   "Questa versione che ho scoperto sembra non usare più Ink bianco: la luce la portano le leghe stesse."),
-    "ultra_greatsword": ("My experiments led me to this longer, heavier version that is remarkably powerful.",
-                         "I miei esperimenti mi hanno portato a questa versione più lunga e pesante che è particolarmente potente."),
+    "ultra_greatsword": ("My experiments led me to this longer version that is remarkably powerful.",
+                         "I miei esperimenti mi hanno portato a questa versione più lunga che è "
+                         "particolarmente potente."),
     "crossbow": ("These experiments help me a great deal: this new crossbow loads in a heartbeat and its bolts fly so "
                  "close to the target that it takes real effort to miss.",
                  "Questi esperimenti mi aiutano molto, questa nuova balestra si carica in un battito e i dardi volano "
@@ -520,16 +627,18 @@ T9_GUIDE = {
     "shovel": ("This improvement brought such speed that I seem to see rainbows when I use it. Maybe I should get myself checked…",
                "Questo miglioramento ha portato ad una velocità tale che mi sembra di vedere arcobaleni quando la uso, "
                "forse dovrei farmi controllare..."),
-    "hoe": ("Since I started using this hoe, it seems that whatever I plant takes on every color.",
-            "Da quando utilizzo questa zappa mi sembra che i risultati di ciò che pianto assumano ogni colore."),
+    "hoe": ("Harvest day has turned into moving day.",
+            "Il giorno del raccolto è diventato un giorno di trasloco."),
     "sword": ("This sword is far too light to be called one, yet it seems to have a devastating effect and shows no sign "
               "of breaking despite how thin it is.",
               "Questa spada è fin troppo leggera per esserne considerata una, eppure sembra avere un effetto devastante e "
               "che non si rompa nonostante il suo spessore."),
     "bow": ("The arrows I shoot from this bow strike with a force and precision I did not think possible, and now they seem to leave a trail of shining colors behind them.",
             "Le frecce che lancio da questo arco colpiscono con una forza e precisione che non credevo possibili, e ora sembrano lasciare una fila di colori splendenti."),
-    "fishing_rod": ("The new colors of the hook seem to call everything that lives, and doesn't, in water and lava.",
-                    "Questi nuovi colori dell'amo sembrano chiamare tutto ciò che vive, e non, nell'acqua e lava."),
+    "fishing_rod": ("The new colors of the hook seem to call everything that lives, and doesn't, in "
+                    "water and [#](bb00bb)Lava[#]().",
+                    "Questi nuovi colori dell'amo sembrano chiamare tutto ciò che vive, e non, "
+                    "nell'acqua e [#](bb00bb)lava[#]()."),
     "shears": ("They close in a shimmer, and the cut is already made.",
                "Si chiudono in un luccichio, e il taglio è già fatto."),
     "mace": ("These alloys make it light in my hand and terribly heavy when it lands. The wind it raises now throws "
@@ -542,22 +651,20 @@ T9_GUIDE = {
                    "Più leggera di quanto sembri e più resistente di prima, questi materiali fanno miracoli."),
     "leggings": ("My leggings now keep me from even realizing the danger of an explosion.",
                  "I miei gambali ora non mi fanno neanche realizzare il pericolo di un'esplosione."),
-    "boots": ("Fire and lava? You mean rain and water — this improvement makes me ignore them as if they were nothing. "
-              "A Ring of Aerial Grace went into them too: together with the rest of the armor, my feet no longer need "
-              "the ground.",
-              "Fuoco e lava? Volevi dire pioggia e acqua, questo miglioramento me li fa ignorare come fossero nulla. "
-              "Ci è finito dentro anche un Ring of Aerial Grace: insieme al resto dell'armatura, i miei piedi non hanno "
-              "più bisogno della terra."),
+    "boots": ("A [Ring of Aerial Grace](entry://equipment/trinkets/ring_of_aerial_grace) went into "
+              "these boots, and I keep looking up at the sky with ideas.",
+              "Un [Ring of Aerial Grace](entry://equipment/trinkets/ring_of_aerial_grace) è finito "
+              "dentro questi stivali, e continuo a guardare il cielo con certe idee."),
 }
 
 
 def _t9_row(t8):
     row = {"tier": "t9", "kind": t8["kind"], "base": f"spectral_ascension:{TIERS['t8']['prefix']}_{t8['kind']}",
            "enchantments": dict(T9_ENCHANTMENTS[t8["kind"]]),
-           "en": t8["en"], "it": t8["it"],
-           "guide_en": T9_GUIDE[t8["kind"]][0], "guide_it": T9_GUIDE[t8["kind"]][1],
+           "en": t8["en"],
+           "guide_en": T9_GUIDE[t8["kind"]][0],
            "machine": "fusion", "copy_components": True, "stars": T9_SPEC[t8["kind"]][0],
-           "stardust": T9_SPEC[t8["kind"]][1]}
+           "pure_diamond": T9_SPEC[t8["kind"]][1], "stardust": T9_SPEC[t8["kind"]][2]}
     return _with_extras(row, T9_EXTRAS)
 
 
@@ -596,51 +703,35 @@ EXTRA_UNLOCKS = {
     **{f"{MOD}:{TIERS['t8']['prefix']}_{o['kind']}": f"{MOD}:unlocks/equipment/t8/{TIERS['t8']['prefix']}_{o['kind']}"
        for o in OBJECTS if o["tier"] == "t8"},
 }
-# Genere/numero grammaticale del nome italiano di ogni tipo (per accordare l'aggettivo del tier).
-# "workstaff": femminile ("la workstaff", come la staff).
-IT_GENDER = {"workstaff": "f", "ultra_greatsword": "m", "crossbow": "f", "bident": "m", "axe": "f", "shovel": "f", "hoe": "f", "sword": "f", "bow": "m", "fishing_rod": "f",
-             "shears": "fp", "mace": "f", "helmet": "m", "chestplate": "f", "leggings": "mp", "boots": "mp"}
 ARMOR_KINDS = ("helmet", "chestplate", "leggings", "boots")
 # Pagina di testo dopo i pezzi d'armatura: solo per i tier che la possiedono (T6, T7 dal 2026-12-02, e T9).
 ARMOR_SET_PAGES = {
     "t6": {
-        "title_en": "The Full Set", "title_it": "Il set completo",
-        "text_en": "The Dike trinkets I fused into the armor did not vanish: wearing all four pieces surrounds me with an "
-                   "**Azure Dike** as strong as all of them together, and it recharges just as quickly.\\\n\\\n"
-                   "But once the full set is on, the trinkets I fused into it stop working in my trinket slots: their "
-                   "power already lives in the armor. The other Dike trinkets, like my nectar gloves, still add theirs.",
-        "text_it": "Gli accessori Dike che ho fuso nell'armatura non sono spariti: indossando tutti e quattro i pezzi mi "
-                   "avvolge un **Azure Dike** forte quanto tutti loro insieme, che si ricarica altrettanto in fretta.\\\n\\\n"
-                   "Però, con il set completo addosso, gli accessori che ci ho fuso smettono di funzionare negli slot "
-                   "degli accessori: il loro potere vive già nell'armatura. Gli altri accessori Dike, come i miei guanti "
-                   "di nettare, aggiungono ancora il loro.",
+        "title_en": "The Full Set",
+        "text_en": "The Dike trinkets I fused into the armor did not vanish. With all four pieces on, "
+                   "an [Azure Dike](entry://equipment/trinkets/azure_dike_equipment) surrounds me as "
+                   "strong as all of them together, and it recharges just as quickly.\\\n\\\nThere is a "
+                   "catch: once the set is complete, the trinkets I fused into it stop working in my "
+                   "trinket slots, because their power already lives in the armor. The other Dike "
+                   "trinkets, like my nectar gloves, still add theirs.",
     },
     "t7": {
-        "title_en": "The Full Set", "title_it": "Il set completo",
-        "text_en": "The **Azure Dike** of the trinkets I fused into the first armor is still with me.\\\n\\\n"
-                   "The Ashen Circlet in the helmet has woken up too: wearing all four pieces, fire and lava no longer "
-                   "hurt me, I never catch fire, and in lava I move and see better. It seems to stay with every armor "
-                   "I make from this one.",
-        "text_it": "L'**Azure Dike** degli accessori che ho fuso nella prima armatura è ancora con me.\\\n\\\n"
-                   "Si è risvegliato anche l'Ashen Circlet dell'elmo: con tutti e quattro i pezzi addosso fuoco e lava "
-                   "non mi fanno più male, non prendo mai fuoco, e nella lava mi muovo e vedo meglio. Sembra restare in "
-                   "ogni armatura che ne ricaverò.",
+        "title_en": "The Full Set",
+        "text_en": "While I was working the green metal into the helmet, along with an [Ashen "
+                   "Circlet](entry://equipment/trinkets/ashen_circlet), my boots slipped into the "
+                   "[Fusion Shrine](entry://general/fusion_shrine) too. Nothing got destroyed. "
+                   "Strangely, the experiment went well: the helmet took everything in, even something "
+                   "that was not its own. But the boots have lost some of their magic. I only hope I "
+                   "will not have to start over.\\\n\\\n*My experience ;(*\\\n\\\nWith all four pieces "
+                   "on, fire and [#](bb00bb)Lava[#]() no longer hurt me, I never catch fire, and in "
+                   "[#](bb00bb)Lava[#]() I move and see better. It seems to stay with every armor I "
+                   "make from this one.",
     },
     "t9": {
-        "title_en": "The Full Set", "title_it": "Il set completo",
-        "text_en": "Wearing all four pieces seems to keep the **Azure Dike** properties I used in the original creation.\\\n\\\n"
-                   "However, once the full set is on, the Dike trinkets I fused into it seem to stop working; the others "
-                   "still add their Dike.\\\n\\\n"
-                   "The Ring of Aerial Grace in the boots lets me fly as I please, but flying drinks the White Ink I "
-                   "carry with me; the more Ink I poured into the boots, the less it drinks, and once they would take no "
-                   "more, it stopped drinking altogether. When the Ink runs dry, I drift slowly back to the ground.",
-        "text_it": "Indossare tutti e quattro i pezzi sembra che continui a mantenere le proprietà dell'**Azure Dike** che ho "
-                   "usato nella creazione iniziale.\\\n\\\n"
-                   "Tuttavia sembra che una volta indossati gli accessori di Dike che ci ho fuso non facciano più il loro "
-                   "effetto; gli altri aggiungono ancora il loro Dike.\\\n\\\n"
-                   "Il Ring of Aerial Grace negli stivali mi lascia volare come voglio, ma il volo beve l'Ink bianco "
-                   "che porto con me; più Ink ho riversato negli stivali, meno ne beve, e quando non ne hanno accettato "
-                   "più ha smesso di berne del tutto. Quando l'Ink finisce, scendo piano piano a terra.",
+        "title_en": "The Full Set",
+        "text_en": "With all four pieces on, the Ring of Aerial Grace in the boots lets me fly as I please.\\\n\\\n"
+                   "It drinks the [#](7f8585)White Ink[#]() I carry with me, though, so I keep an eye on my supply. I found "
+                   "out what happens when it runs dry. The boots soften the landing, but I would rather not test them again.",
     },
 }
 
@@ -677,16 +768,12 @@ BEDROCK_MACE = {
     "texture": "spectral_ascension:item/bedrock_mace",
     # Voce del libro accanto agli attrezzi bedrock di Spectrum (1,1), a sinistra della colonna 0 (posto libero).
     "entry": {"x": -1, "y": 2, "parent": "spectrum:equipment/tools_and_armor/bedrock_tools"},
-    "name_en": "Bedrock Mace", "name_it": "Mazza di bedrock",
-    "group_en": "Bedrock Tools", "group_it": "Attrezzi di bedrock",
+    "name_en": "Bedrock Mace",
+    "group_en": "Bedrock Tools",
     "page0_en": "My mace hits hard when I drop on something from high above, but every blow wears it down a little. "
                 "So I tried what had already worked for my other tools, and the bedrock took to it without "
                 "complaint.\\\n\\\n*Heavier than the sky, and it will never break.*",
-    "page0_it": "La mia mazza colpisce forte quando piombo su qualcosa dall'alto, ma ogni colpo la consuma un po'. "
-                "Così ho provato quello che aveva già funzionato con gli altri miei attrezzi, e la bedrock l'ha "
-                "accolta senza fare storie.\\\n\\\n*Più pesante del cielo, e non si romperà mai.*",
     "page1_en": "Now every blow from above ends in a gust of wind that throws me back up toward the sky.",
-    "page1_it": "Ora ogni colpo dall'alto finisce in una folata di vento che mi rilancia verso il cielo.",
 }
 
 
@@ -709,7 +796,7 @@ def gen_bedrock_mace(lang):
     write_json(f"assets/{MOD}/models/item/{m['id']}.json",
                {"parent": MODEL_PARENT["mace"], "textures": {"layer0": m["texture"]}})
     key = f"book.{MOD}.guidebook.{m['id']}"
-    for code, sfx in (("en_us", "en"), ("it_it", "it")):
+    for code, sfx in (("en_us", "en"),):
         lang[code][f"item.{MOD}.{m['id']}"] = m["name_" + sfx]
         lang[code][f"{key}.name"] = m["name_" + sfx]
         lang[code][f"{key}.page0.text"] = m["page0_" + sfx]
@@ -773,8 +860,8 @@ FUSION = {
         "ink_colors": {"spectrum:purple": ["allthemodium:unobtainium_ingot", "allthemodium:unobtainium_block"]},
     },
     # T9 Alloy (2026-11-19, indicazioni dell'utente): Dragonrot; ingredienti = pezzo T8 (primo), 1 lingotto per ciascuna
-    # delle 3 leghe, Colorful Shooting Star e Stardust, quantità per oggetto (campi "stars" e "stardust" della riga, vedi
-    # t9_fusion_ingredients): 1 + 3 + 1 + 1 = 6 slot su 7, 7 con 2 stelle (una per slot, si impilano a 1).
+    # delle 3 leghe, Colorful Shooting Star (1) o Pure Diamond (7 attrezzi semplici) e Stardust, quantità per oggetto (campi
+    # "stars", "pure_diamond" e "stardust" della riga, vedi t9_fusion_ingredients): 1 + 3 + 1 + 1 = 6 slot su 7.
     "t9": {
         "fluid": "spectrum:dragonrot",
         # Colori delle leghe (ricerca/14 §6): VA verde-acqua → ciano, UA viola/magenta → magenta, UV viola → viola.
@@ -952,12 +1039,13 @@ def t8_fusion_ingredients(obj):
 
 
 def t9_fusion_ingredients(obj):
-    """Ingredienti dopo la base per il T9: 1 lingotto per lega, N Colorful Shooting Star e M Stardust."""
+    """Ingredienti dopo la base per il T9: 1 lingotto per lega, N Colorful Shooting Star, Pure Diamond (se > 0) e M Stardust."""
     # La Colorful Shooting Star si impila a 1 (jar: ShootingStarItem, IS.of(1, UNCOMMON)): uno slot della Fusion Shrine non
-    # può tenerne 2, quindi una ricetta con "count": 2 non si completerebbe mai. Ogni stella ha il suo slot (count 1):
-    # 4 slot fissi + stelle + Stardust = 7 al massimo, con 2 stelle.
+    # può tenerne 2, quindi una ricetta con "count": 2 non si completerebbe mai. Ogni stella ha il suo slot (count 1).
+    # Il Pure Diamond invece si impila a 64: un solo slot con count N. Base + 3 leghe + stella o Pure Diamond + Stardust = 6 slot.
     return ([{"tag": tag, "count": 1} for tag in TIERS["t9"]["alloys"]]
             + [{"item": "spectrum:colorful_shooting_star", "count": 1}] * obj["stars"]
+            + ([{"item": "spectrum:pure_diamond", "count": obj["pure_diamond"]}] if obj["pure_diamond"] else [])
             + [{"item": "spectrum:stardust", "count": obj["stardust"]}])
 
 
@@ -987,8 +1075,12 @@ def gen_fusion_recipe(obj):
     # Senza, l'upgrade Yield della struttura potrebbe duplicare l'oggetto (checklist D2).
     recipe["disable_yield_upgrades"] = True
     recipe["ingredients"] = ingredients
-    recipe["result"] = {"id": f"{MOD}:{item_id(obj)}", "count": 1,
-                        "components": {"minecraft:enchantments": {"levels": obj["enchantments"]}}}
+    # Niente `minecraft:enchantments` nel result: i livelli dipendono da Apothic Enchanting (SAEnchantLevels) e li mette il
+    # codice dai preimpostati dell'oggetto dopo la copia (GatedSpectrumRecipeMixin). Un JSON solo vale in entrambe le modalità.
+    recipe["result"] = {"id": f"{MOD}:{item_id(obj)}", "count": 1}
+    if T6_BOOTS in obj.get("fusion_extras", []):
+        # Solo per EMI (GatedSpectrumEmiRecipe): gli stivali restituiti dal mixin, mostrati senza incantesimi.
+        recipe["additional_recipe_viewer_results"] = [{"id": T6_BOOTS, "count": 1}]
     recipe["required_advancement"] = f"{MOD}:{unlock_path(obj)}"
     write_json(f"data/{MOD}/recipe/{recipe_path(obj)}.json", recipe)
 
@@ -1001,6 +1093,7 @@ def gen_fusion_recipe(obj):
 # Lucchetto: il T8 (argent), NON prismatic, che richiede già una lega (stallo).
 # Condizione: solo con Allthemodium. Se un'altra mod sa già fare la lega (ATM10 con KubeJS, Tinkers), la nostra ricetta di
 # quella lega la toglie il codice dopo il caricamento (AlloyRecipeGate + RecipeManagerMixin): un pack non basta come segnale.
+SCENIC_ROUTE_ADV = "hidden/the_scenic_route"  # dato dal codice (FloatBlockEntityMixin)
 ALLOY_ACTIVE_ADV = "hidden/alloy_recipes_active"  # dato dal codice se resta attiva almeno una nostra ricetta
 ALLOY_GATE = "t8"
 ALLOY_TIME, ALLOY_XP = 1200, 32.0
@@ -1009,32 +1102,27 @@ ALLOYS = [
      "metals": ["allthemodium", "vibranium"], "gem": (f"{MOD}:stratine_gem_block", 1),
      "pure": ["spectrum:pure_azurite_block", "spectrum:pure_malachite_block"],
      "world": {"time_of_day": "day", "weather": "clear_sky"},
-     "explain_en": "Daytime with sunny weather", "explain_it": "Di giorno, col sereno"},
+     "explain_en": "Daytime with sunny weather"},
     {"id": "unobtainium_allthemodium_alloy", "fluid": "spectrum:midnight_solution",
      "metals": ["allthemodium", "unobtainium"], "gem": (f"{MOD}:paltaeria_gem_block", 1),
      "pure": ["spectrum:pure_azurite_block", "spectrum:pure_bloodstone_block"],
      "world": {"time_of_day": "night"},
-     "explain_en": "Nights only", "explain_it": "Solo di notte"},
+     "explain_en": "Nights only"},
     {"id": "unobtainium_vibranium_alloy", "fluid": "spectrum:dragonrot",
      "metals": ["vibranium", "unobtainium"], "gem": (f"{MOD}:midnight_chip_block", 1),
      "pure": ["spectrum:pure_malachite_block", "spectrum:pure_bloodstone_block"],
      "world": {"weather": "rain"},
-     "explain_en": "Only while it rains", "explain_it": "Solo quando piove"},
+     "explain_en": "Only while it rains"},
 ]
 ALLOY_ENTRY = {
     "x": 3, "y": 4, "parent": f"spectrum:equipment/{MOD}_t8_equipment",
-    "name_en": "Allthemodium Alloys", "name_it": "Leghe di allthemodium",
+    "name_en": "Allthemodium Alloys",
     # BOZZA da far approvare all'utente (2026-11-27).
-    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: on their own, these three "
-                "metals would never mix. At the **Fusion Shrine** each pair wanted its own hour. Gold and green came "
-                "together only in daylight under a clear sky, gold and violet only after dark, green and violet only "
-                "in the rain.\\\n\\\n"
-                "*Every pair has its hour.*",
-    "page0_it": "Oro dalle ancient city, verde dal nether, viola dall'end: da soli questi tre metalli non si "
-                "mescolavano mai. Alla **Fusion Shrine** ogni coppia voleva la sua ora. L'oro e il verde si sono uniti "
-                "solo di giorno, col cielo sereno, l'oro e il viola solo col buio, il verde e il viola solo sotto la "
-                "pioggia.\\\n\\\n"
-                "*Ogni coppia ha la sua ora.*",
+    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: on their "
+                "own, these three metals would never mix. At the [Fusion "
+                "Shrine](entry://general/fusion_shrine) each pair wanted its own hour. Gold and green "
+                "came together only in daylight under a clear sky, gold and violet only after dark, "
+                "green and violet only in the rain.\\\n\\\n*Every pair has its hour.*",
 }
 
 
@@ -1048,11 +1136,11 @@ ALLOY_ENTRY = {
 # Texture: SEGNAPOSTO (texture_placeholder=True) finché l'utente non approva una proposta di design/texture/proposte/<id>/.
 COMPACT_BLOCKS = [
     {"id": "midnight_chip_block", "gem": "spectrum:midnight_chip", "unlock": "spectrum:midgame/collect_midnight_chip",
-     "ink": "spectrum:gray", "name_en": "Block of Midnight Chip", "name_it": "Blocco di Midnight Chip"},
+     "ink": "spectrum:gray", "name_en": "Block of Midnight Chip"},
     {"id": "stratine_gem_block", "gem": "spectrum:stratine_gem", "unlock": "spectrum:hidden/collect_stratine_gem",
-     "ink": "spectrum:red", "name_en": "Block of Stratine Gems", "name_it": "Blocco di gemme di Stratine"},
+     "ink": "spectrum:red", "name_en": "Block of Stratine Gems"},
     {"id": "paltaeria_gem_block", "gem": "spectrum:paltaeria_gem", "unlock": "spectrum:hidden/collect_paltaeria_gem",
-     "ink": "spectrum:light_blue", "name_en": "Block of Paltaeria Gems", "name_it": "Blocco di gemme di Paltaeria"},
+     "ink": "spectrum:light_blue", "name_en": "Block of Paltaeria Gems"},
 ]
 
 
@@ -1089,13 +1177,29 @@ def gen_compact_blocks(lang):
             "ingredients": [{"item": bid}],
             "result": {"id": b["gem"], "count": 9}, "required_advancement": b["unlock"]})
         lang["en_us"][f"block.{MOD}.{b['id']}"] = b["name_en"]
-        lang["it_it"][f"block.{MOD}.{b['id']}"] = b["name_it"]
     for tag in ("mineable/pickaxe", "beacon_base_blocks"):
         write_json(f"data/minecraft/tags/block/{tag}.json", {"values": [f"{MOD}:{b['id']}" for b in COMPACT_BLOCKS]})
 
 
 def alloy_recipe_path(alloy):
     return f"fusion_shrine/alloys/{alloy['id']}_ingot"
+
+
+def gen_scenic_route(lang):
+    """Advancement nascosto spectral_ascension:hidden/the_scenic_route, «The Scenic Route» (issue #12): lo dà FloatBlockEntityMixin ai giocatori vicini a un Hoverblock
+    nato dai nostri blocchi di gemme. Sta sotto hidden/ (il sanity di Spectrum non vuole il suo gotten_previous) e il
+    genitore serve solo a metterlo nella scheda di Spectrum: l'Hoverblock nasce prima che lo si raccolga."""
+    write_json(f"data/{MOD}/advancement/{SCENIC_ROUTE_ADV}.json", {
+        "parent": "spectrum:lategame/collect_hover_block",
+        "display": {"icon": {"id": f"{MOD}:stratine_gem_block"}, "hidden": True,
+                    "title": {"translate": f"advancements.{MOD}.the_scenic_route.title"},
+                    "description": {"translate": f"advancements.{MOD}.the_scenic_route.description"}},
+        "criteria": {"collided": {"trigger": "minecraft:impossible"}}, "requirements": [["collided"]]})
+    for code, title, description in (
+            ("en_us", "The Scenic Route", "Make a Hoverblock from two blocks of gems instead of floatblocks."),
+):
+        lang[code][f"advancements.{MOD}.the_scenic_route.title"] = title
+        lang[code][f"advancements.{MOD}.the_scenic_route.description"] = description
 
 
 def gen_alloys(lang):
@@ -1127,11 +1231,10 @@ def gen_alloys(lang):
             "description": {"type": "translatable", "translate": explain},
         })
         lang["en_us"][explain] = a["explain_en"]
-        lang["it_it"][explain] = a["explain_it"]
         pages.append({"type": "spectrum:fusion_shrine_crafting", "title": f"item.allthemodium.{a['id']}_ingot",
                       "recipe_id": f"{MOD}:{alloy_recipe_path(a)}"})
     e = ALLOY_ENTRY
-    for code, sfx in (("en_us", "en"), ("it_it", "it")):
+    for code, sfx in (("en_us", "en"),):
         lang[code][f"book.{MOD}.guidebook.alloys.name"] = e["name_" + sfx]
         lang[code][f"book.{MOD}.guidebook.alloys.page0.text"] = e["page0_" + sfx]
     write_json(f"data/spectrum/modonomicon/books/guidebook/entries/equipment/{MOD}_alloys.json", {
@@ -1227,9 +1330,7 @@ def gen_rest(obj, lang):
     else:
         gen_models(obj, iid)
     lang["en_us"][f"item.{MOD}.{iid}"] = f"{tier['name_en']} {obj['en']}"
-    lang["it_it"][f"item.{MOD}.{iid}"] = f"{obj['it']} {tier['name_it'][IT_GENDER[obj['kind']]]}"
     lang["en_us"][f"book.{MOD}.guidebook.{obj['tier']}_equipment.{iid}.text"] = obj["guide_en"]
-    lang["it_it"][f"book.{MOD}.guidebook.{obj['tier']}_equipment.{iid}.text"] = obj["guide_it"]
 
 
 def make_texture(iid, suffix, source, tier_id):
@@ -1281,7 +1382,7 @@ def gen_models(obj, iid):
 # concesso dalla Fusion Shrine); le pagine si aprono gratis allo sblocco del tier. Costo 8/24 Moonstone Shard come
 # le idee Moonstone di Spectrum: arrivati alla malachite il giocatore ha già craftato il Pedestal Moonstone (che
 # consuma uno shard) e costruito la struttura complex, quindi li ha di sicuro (checklist §B).
-# Titoli: chiavi di Spectrum (small_clue, concise_instructions); in it_it le definiamo noi, Spectrum non ha l'italiano.
+# Titoli: chiavi di Spectrum (small_clue, concise_instructions).
 HINTS = {
     "t6": {
         "visible_after": "spectrum:lategame/create_malachite_tool",
@@ -1293,22 +1394,12 @@ HINTS = {
             "not an end. Somewhere down in the ancient cities, a golden metal glimmers with more than mere strength.",
             "That golden metal will not be worked on just any bench: it needs an altar worthy of it, and I have a feeling "
             "my best equipment has not had its last word yet.\\\n\\\n*Anything less would only embarrass it.*"],
-        "text_it": [
-            "La bedrock è la cosa più dura con cui abbia mai lavorato, eppure qualcosa mi tormenta: sembra un inizio, "
-            "non una fine. Da qualche parte, giù nelle ancient city, un metallo dorato brilla di qualcosa di più della "
-            "semplice forza.",
-            "Quel metallo dorato non si lascia lavorare su un banco qualsiasi: ha bisogno di un altare alla sua altezza, "
-            "e ho la sensazione che il mio equipaggiamento migliore non abbia ancora detto l'ultima parola.\\\n\\\n"
-            "*Qualunque cosa di meno non farebbe altro che metterla in imbarazzo.*"],
     },
 }
 SPECTRUM_KEYS = {  # chiavi di Spectrum usate dalla nostra Idea: EN identico a Spectrum, IT nostro (Spectrum non l'ha)
     "en_us": {"book.spectrum.guidebook.idea": "An Idea",
               "book.spectrum.guidebook.ideas.small_clue": "An observation",
               "book.spectrum.guidebook.ideas.concise_instructions": "Concise Instructions"},
-    "it_it": {"book.spectrum.guidebook.idea": "Un'idea",
-              "book.spectrum.guidebook.ideas.small_clue": "Un'osservazione",
-              "book.spectrum.guidebook.ideas.concise_instructions": "Istruzioni concise"},
 }
 
 
@@ -1327,9 +1418,9 @@ def gen_tier_hint(tier_id, lang):
                       "cost": {"item": item, "count": count},
                       "amount": {"item": item, "count": count},
                       "text": f"book.{MOD}.guidebook.{tier_id}_hint.page{i}.text"})
-        for code in ("en_us", "it_it"):
+        for code in ("en_us",):
             lang[code][f"book.{MOD}.guidebook.{tier_id}_hint.page{i}.text"] = h["text_" + code[:2]][i]
-    for code in ("en_us", "it_it"):
+    for code in ("en_us",):
         lang[code].update(SPECTRUM_KEYS[code])
         lang[code].pop(f"book.{MOD}.guidebook.{tier_id}_hint.description", None)
     write_json(f"data/spectrum/modonomicon/books/guidebook/entries/general/{MOD}_{tier_id}_hint.json", {
@@ -1486,6 +1577,8 @@ SPECTRUM_BASE_UNLOCKS = [
     ("spectrum:create_onyx_shard", "rivela la Onyx Powder (T7+)"),
     ("spectrum:lategame/collect_moonstone", "rivela la Moonstone Powder (T8+); esplicito per sicurezza"),
     ("spectrum:milestones/unlock_shooting_stars", "rivela la Stardust (T9: camuffata da tintura viola da Revelationary)"),
+    # Pure Diamond (T9, attrezzi semplici): nessuna riga, non è camuffato (jar 1.13: SpectrumItems.PURE_DIAMOND è un Item normale,
+    # nessun milestones/reveal_*). Lo ottiene chi ha già fuso la workstaff glass crest del T6 (8 Pure Diamond).
 ]
 
 
@@ -1659,7 +1752,7 @@ def gen_overenchanting_unlock():
 # sotto il massimo vanilla 5, quindi non si alza) e Thorns (6 -> 5, tetto ATM10). Tutto il resto è copiato da Spectrum 1.13.0
 # (in 1.13 la ricetta di Sniping ha un livello in meno: massimo 4, come scrive Spectrum).
 # Le chiavi vanno in assets/spectrum/lang/en_us.json (stesso file di Spectrum, il nostro pack si carica dopo): nel
-# namespace della mod i namespace sono caricati in ordine alfabetico e «spectrum» vincerebbe. Spectrum non ha it_it.
+# namespace della mod i namespace sono caricati in ordine alfabetico e «spectrum» vincerebbe.
 OVERCHANTING_PAGES = {
     "book.spectrum.guidebook.overchanting.page1.text": "- Clovers' Favor: 3 \u2192 6\n- Disarming: 2 \u2192 4\n- Exuberance: 5 \u2192 8\n- First Strike: 2 \u2192 5\n- Improved Critical: 2 \u2192 4\n- Inertia: 2 \u2192 5\n- Tight Grip: 2 \u2192 4\n- Trophy Hunter: 3 \u2192 5\n- Sniping: 2 \u2192 4",
     "book.spectrum.guidebook.overchanting.page2.text": "- Bane of Arthrop.: 5 \u2192 5\n- Blast Protection: 4 \u2192 8\n- Depth Strider: 3 \u2192 3\n- Efficiency: 5 \u2192 8\n- Feather Falling: 4 \u2192 6\n- Fire Aspect: 2 \u2192 4\n- Fire Protection: 4 \u2192 8\n- Fortune: 3 \u2192 5\n- Frost Walker: 2 \u2192 4\n- Impaling: 5 \u2192 8\n- Knockback: 2 \u2192 5\n- Looting: 3 \u2192 6\n- Loyalty: 3 \u2192 4",
@@ -1667,8 +1760,51 @@ OVERCHANTING_PAGES = {
 }
 
 
+def spectrum_upgrade_caps():
+    """Livello massimo delle ricette spectrum:enchantment_upgrade dei vanilla nel jar di Spectrum (levels + 1)."""
+    import zipfile
+    caps = {}
+    with zipfile.ZipFile(JAR) as z:
+        for name in z.namelist():
+            if name.startswith("data/spectrum/recipe/enchantment_upgrade/minecraft/") and name.endswith(".json"):
+                d = json.loads(z.read(name))
+                caps[d["enchantment"].split(":")[1]] = len(d["levels"]) + 1
+    return caps
+
+
+# Nomi abbreviati nell'elenco del guidebook -> id dell'incantesimo vanilla.
+OVERCHANTING_SHORT_NAMES = {"Bane of Arthrop.": "bane_of_arthropods", "Proj. Protection": "projectile_protection"}
+
+
+def overchanting_pages():
+    """Testi del guidebook: i valori sono quelli CON Apothic (come prima); dove il massimo mostrato senza Apothic è diverso
+    si aggiunge fra parentesi (es. «Thorns: 3 -> 5 (6)»), e la prima riga della pagina 1 spiega la parentesi. Massimo mostrato
+    = min(tetto della ricetta di Spectrum, tetto nostro della modalità, se c'è). Per i vanilla il valore scritto a mano deve
+    coincidere con quello calcolato con Apothic: altrimenti il generatore si ferma."""
+    spectrum, atm, plain = spectrum_upgrade_caps(), atm10_max(), plain_caps()
+    pages = {}
+    for key, text in OVERCHANTING_PAGES.items():
+        lines = []
+        for line in text.split("\n"):
+            m = re.fullmatch("- (.+): (\\d+) \u2192 (\\d+)", line)
+            ench = m and OVERCHANTING_SHORT_NAMES.get(m.group(1), m.group(1).lower().replace(" ", "_"))
+            if m and ench in VANILLA_MAX:
+                # La ricetta non abbassa mai sotto il massimo vanilla (Bane of Arthropods: ricetta 4, massimo 5).
+                recipe_cap = max(spectrum[ench], VANILLA_MAX[ench])
+                shown = int(m.group(3))
+                assert shown == min(recipe_cap, atm[ench]), f"guidebook {line!r}: calcolato {min(recipe_cap, atm[ench])} con Apothic"
+                without = min(recipe_cap, plain.get(ench, recipe_cap))
+                if without != shown:
+                    line += f" ({without})"
+            lines.append(line)
+        if key.endswith("page1.text"):
+            lines.insert(0, "(n): without Apothic Enchanting")
+        pages[key] = "\n".join(lines)
+    return pages
+
+
 def gen_overchanting_guidebook():
-    write_json("assets/spectrum/lang/en_us.json", OVERCHANTING_PAGES)
+    write_json("assets/spectrum/lang/en_us.json", overchanting_pages())
 
 
 # Minerali di Spectrum nella Mining Dimension di Allthemodium (ricerca/12 §3). Quote assolute: la dimensione e' a strati
@@ -1708,18 +1844,22 @@ def gen_mining_dim_ores():
 
 
 ABOUT_MORE = {
-    "title_en": "Descent", "title_it": "Discesa",
+    "title_en": "Descent",
     "text_en": "Gold in the ancient cities, green in the Nether, violet in the End. I carried each one home and watched my Spectrum gear take them in as if it had been waiting all along.<br><br>The last one was different. It did not shine. It *listened*.<br><br>*Some doors only open from the far side of the bedrock.*",
-    "text_it": "Oro nelle ancient city, verde nel Nether, viola nell'End. Li ho portati a casa uno a uno e ho visto il mio equipaggiamento di Spectrum accoglierli come se non aspettasse altro.<br><br>L'ultimo era diverso. Non brillava. *Ascoltava*.<br><br>*Alcune porte si aprono solo dal lato più lontano del bedrock.*",
     "tip_en": "*Pro tip: the built-in resource pack \"Eternal Classics\" gives the equipment a different style. Switch it on in the resource packs menu.*",
-    "tip_it": "*Consiglio: il resource pack integrato «Eternal Classics» dà all'equipaggiamento un altro stile. Accendilo dal menu dei resource pack.*",
+}
+
+
+ABOUT_TEXT = {
+    "text_en": "Spectral Ascension carries Spectrum's equipment into the late game of the [#](bb00bb)Allthemodium[#]() metals: four new tiers, from Trichromatic to Prismatic.<br><br>Perhaps there is a metal out there stronger than bedrock itself, waiting for someone worthy of it.<br><br>This is an **unofficial addon**, made and maintained by its own authors, not by the Spectrum team. Please report its issues to the addon, not to Spectrum.<br><br>Thanks to DaFuqs and the Spectrum team for the permission and for Spectrum itself.",
 }
 
 
 def gen_about_entry(lang):
-    """Voce General «Addon: Spectral Ascension»: pagina 1 (about, testo nel lang) + pagina 2 (Descent) + pagina 3 (consiglio)."""
+    """Voce General «Addon: Spectral Ascension»: pagina 1 (about, ABOUT_TEXT) + pagina 2 (Descent) + pagina 3 (consiglio)."""
     base = f"book.{MOD}.guidebook.{MOD}"
-    for code, sfx in (("en_us", "en"), ("it_it", "it")):
+    for code, sfx in (("en_us", "en"),):
+        lang[code][f"{base}.about.text"] = ABOUT_TEXT["text_" + sfx].replace("<br>", "\\\n")
         lang[code][f"{base}.more.title"] = ABOUT_MORE["title_" + sfx]
         # `<br>` = a capo del lang di Spectrum: backslash + newline
         lang[code][f"{base}.more.text"] = ABOUT_MORE["text_" + sfx].replace("<br>", "\\\n")
@@ -1744,14 +1884,16 @@ def gen_about_entry(lang):
 
 
 def main():
+    check_levels()
     lang = {}
-    for code in ("en_us", "it_it"):
+    for code in ("en_us",):
         with open(os.path.join(RES, f"assets/{MOD}/lang/{code}.json"), encoding="utf-8") as f:
             lang[code] = json.load(f)
     drop_stale_lang(lang)
     gen_about_entry(lang)
     gen_bedrock_mace(lang)
     gen_alloys(lang)
+    gen_scenic_route(lang)
     gen_compact_blocks(lang)
     for obj in OBJECTS:
         gen_object(obj, lang)
@@ -1760,7 +1902,7 @@ def main():
         if objs:
             gen_tier_unlock(tier_id)
             gen_tier_entry(tier_id, objs)
-            for code, suffix in (("en_us", "en"), ("it_it", "it")):
+            for code, suffix in (("en_us", "en"),):
                 page0 = f"book.{MOD}.guidebook.{tier_id}_equipment.page0.text"
                 lang[code][f"book.{MOD}.guidebook.{tier_id}_equipment.name"] = TIERS[tier_id]["entry_name_" + suffix]
                 lang[code][page0] = TIERS[tier_id]["page0_" + suffix]
@@ -1768,58 +1910,45 @@ def main():
             if tier_id in HINTS:
                 gen_tier_hint(tier_id, lang)
             lang["en_us"][f"recipeGroup.spectrum.{MOD}_{tier_id}_tools"] = f"{TIERS[tier_id]['name_en']} Tools"
-            lang["it_it"][f"recipeGroup.spectrum.{MOD}_{tier_id}_tools"] = f"Attrezzi {TIERS[tier_id]['name_it']['mp']}"
             if any(category(o) == "armor" for o in objs):
                 gen_armor_texture(tier_id)
                 lang["en_us"][f"recipeGroup.spectrum.{MOD}_{tier_id}_armor"] = f"{TIERS[tier_id]['name_en']} Armor"
-                lang["it_it"][f"recipeGroup.spectrum.{MOD}_{tier_id}_armor"] = f"Armatura {TIERS[tier_id]['name_it']['f']}"
                 if tier_id in ARMOR_SET_PAGES:
-                    for code, suffix in (("en_us", "en"), ("it_it", "it")):
+                    for code, suffix in (("en_us", "en"),):
                         lang[code][f"book.{MOD}.guidebook.{tier_id}_equipment.armor_set.title"] = ARMOR_SET_PAGES[tier_id]["title_" + suffix]
                         lang[code][f"book.{MOD}.guidebook.{tier_id}_equipment.armor_set.text"] = ARMOR_SET_PAGES[tier_id]["text_" + suffix]
     # Tooltip dell'armatura (SAArmorItem.appendHoverText): uguale per tutti i tier, %s = Dike del set.
     # Workstaff (SATools.Workstaff): costo dell'area in White Ink nel tooltip e messaggio quando l'inchiostro manca.
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_cost"] = "Area mining costs %s White Ink per block"
-    lang["it_it"][f"item.{MOD}.workstaff.aoe_cost"] = "Lo scavo ad area costa %s Ink bianco per blocco"
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_free"] = "Area mining is free (no White Ink)"
-    lang["it_it"][f"item.{MOD}.workstaff.aoe_free"] = "Lo scavo ad area è gratuito (niente Ink bianco)"
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Not enough White Ink for area mining (%s needed)"
-    lang["it_it"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Ink bianco insufficiente per lo scavo ad area (ne servono %s)"
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining needs Ink, which you have not unlocked yet (Spectrum: craft the Pigment Pedestal)"
-    lang["it_it"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Lo scavo ad area usa l'Ink, che non hai ancora sbloccato (Spectrum: crea il Pigment Pedestal)"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_cost"] = "%s White Ink per block"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_free"] = "Free: no White Ink"
+    # Riga dell'area nel tooltip dell'oggetto (arg 1: «5x5»; arg 2: costo). aoe_cost/aoe_free restano per il menu.
+    lang["en_us"][f"item.{MOD}.workstaff.area_cost"] = "%s area: %s White Ink per block"
+    lang["en_us"][f"item.{MOD}.workstaff.area_free"] = "%s area"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Need %s White Ink"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining locked: craft the Pigment Pedestal"
     # Workstaff T7+ (SATools.Workstaff, WorkstaffOption, SAWorkstaffScreen): stato degli interruttori nel tooltip,
     # messaggi sopra la hotbar delle voci nuove del menu, nomi e tooltip delle voci. Le voci di Spectrum usano le sue
     # chiavi item.spectrum.workstaff.gui.* / message.*. Foundry e Inventory Insertion restano in inglese (come Resonance).
     for code, text in (("en_us", {
-            "foundry_paused": "Foundry paused while Silk Touch is selected",
-            "foundry_off": "Foundry turned off (Sneak + Use to turn it on)",
-            "insertion_off": "Inventory Insertion turned off (Sneak + Use to turn it on)",
+            "foundry_paused": "Foundry: paused (Silk Touch)",
+            "foundry_off": "Foundry: off",
+            "insertion_off": "Inventory Insertion: off",
             "message.7x7": "Selected 7x7 mining mode",
             "message.9x9": "Selected 9x9 mining mode",
             "message.foundry_on": "Foundry turned on",
-            "message.foundry_on_fortune": "Foundry turned on: switched from Silk Touch to Fortune",
+            "message.foundry_on_fortune": "Foundry on: Silk Touch changed to Fortune",
             "message.foundry_off": "Foundry turned off",
-            "message.silk_touch_foundry_paused": "Switched to Silk Touch: Foundry paused until you switch back",
+            "message.silk_touch_foundry_paused": "Silk Touch: Foundry paused",
             "message.insertion_on": "Inventory Insertion turned on",
             "message.insertion_off": "Inventory Insertion turned off"}),
-                       ("it_it", {
-            "foundry_paused": "Foundry in pausa finché è scelto Tocco di velluto",
-            "foundry_off": "Foundry spenta (Accovacciati + Usa per accenderla)",
-            "insertion_off": "Inventory Insertion spenta (Accovacciati + Usa per accenderla)",
-            "message.7x7": "Modalità di scavo 7x7 selezionata",
-            "message.9x9": "Modalità di scavo 9x9 selezionata",
-            "message.foundry_on": "Foundry accesa",
-            "message.foundry_on_fortune": "Foundry accesa: passata da Tocco di velluto a Fortuna",
-            "message.foundry_off": "Foundry spenta",
-            "message.silk_touch_foundry_paused": "Passata a Tocco di velluto: Foundry in pausa finché non torni indietro",
-            "message.insertion_on": "Inventory Insertion accesa",
-            "message.insertion_off": "Inventory Insertion spenta"})):
+):
         for key, value in text.items():
             lang[code][f"item.{MOD}.workstaff.{key}"] = value
     for code, text in (("en_us", {
             "larger_area": "Larger Area",
             "larger_area.tooltip_7x7": "7x7 area",
             "larger_area.tooltip_9x9": "7x7 and 9x9 areas",
+            "area": "Area %s", "active": "%s (active)", "remembered": "Remembered: %s",
             "7x7": "Select 7x7 mining mode",
             "9x9": "Select 9x9 mining mode",
             "drops": "Drops",
@@ -1828,79 +1957,51 @@ def main():
             "enable_foundry": "Enable Foundry",
             "disable_foundry": "Disable Foundry",
             "foundry.tooltip": "Smelts the drops, like a furnace",
-            "foundry.tooltip_paused": "Paused while Silk Touch is selected",
-            "foundry.tooltip_to_fortune": "Silk Touch is selected: turning Foundry on switches to Fortune",
-            "silk_touch.tooltip_pauses_foundry": "Pauses Foundry until you switch back to Fortune or Resonance",
+            "foundry.tooltip_paused": "Paused with Silk Touch",
+            "foundry.tooltip_to_fortune": "Switches Silk Touch to Fortune",
+            "silk_touch.tooltip_pauses_foundry": "Pauses Foundry",
             "enable_insertion": "Enable Inventory Insertion",
             "disable_insertion": "Disable Inventory Insertion",
-            "insertion.tooltip": "Drops go straight into your inventory",
+            "insertion.tooltip": "Drops go to your inventory",
             "back": "Back"}),
-                       ("it_it", {
-            "larger_area": "Area più grande",
-            "larger_area.tooltip_7x7": "Area 7x7",
-            "larger_area.tooltip_9x9": "Aree 7x7 e 9x9",
-            "7x7": "Seleziona la modalità di scavo 7x7",
-            "9x9": "Seleziona la modalità di scavo 9x9",
-            "drops": "Drop",
-            "drops.tooltip_t7": "Foundry",
-            "drops.tooltip_t8": "Foundry e Inventory Insertion",
-            "enable_foundry": "Accendi Foundry",
-            "disable_foundry": "Spegni Foundry",
-            "foundry.tooltip": "Fonde i drop, come una fornace",
-            "foundry.tooltip_paused": "In pausa finché è scelto Tocco di velluto",
-            "foundry.tooltip_to_fortune": "È scelto Tocco di velluto: accendere Foundry passa a Fortuna",
-            "silk_touch.tooltip_pauses_foundry": "Mette in pausa Foundry finché non torni a Fortuna o Resonance",
-            "enable_insertion": "Accendi Inventory Insertion",
-            "disable_insertion": "Spegni Inventory Insertion",
-            "insertion.tooltip": "I drop finiscono dritti nell'inventario",
-            "back": "Indietro"})):
+):
         for key, value in text.items():
             lang[code][f"gui.{MOD}.workstaff_menu.{key}"] = value
-    lang["en_us"][f"item.{MOD}.armor.tooltip.set_dike"] = "Full set: grants %s units of Azure Dike"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.set_dike"] = "Set completo: dà %s unità di Azure Dike"
-    # Stivali con lo Shieldgrasp Amulet potenziato a Ink (SAArmorSet, componente dike_bonus): %s = Dike in più del set.
-    lang["en_us"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Infused Shieldgrasp Amulet: %s Azure Dike"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Shieldgrasp Amulet infuso: %s Azure Dike"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.set_dike"] = "Set: %s Azure Dike"
     # Effetti degli accessori fusi dopo il T6 (SAArmorPowers): Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
-    lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Full set (Umbral or better): immune to fire and lava"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set completo (umbrale o superiore): immune a fuoco e lava"
-    lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Full Prismatic set: flight, uses %s White Ink per second"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.flight"] = "Set prismatico completo: volo, consuma %s Ink bianco al secondo"
-    lang["en_us"][f"item.{MOD}.armor.tooltip.flight_free"] = "Full Prismatic set: flight, no Ink needed"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.flight_free"] = "Set prismatico completo: volo senza Ink"
-    for code in ("en_us", "it_it"):  # tooltip rimosso (protezione a Ink dell'armatura eliminata)
-        lang[code].pop(f"item.{MOD}.armor.tooltip.ink_protection", None)
+    lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set: immune to fire and lava"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Set: flight, %s White Ink/s"
+    for code in ("en_us",):  # tooltip rimossi (protezione a Ink dell'armatura eliminata; riga dell'amuleto, volo gratis mai usato)
+        for gone in ("ink_protection", "dike_bonus", "flight_free", "shift_hint"):
+            lang[code].pop(f"item.{MOD}.armor.tooltip.{gone}", None)
     lang["en_us"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
-        "With the full set, Dike trinkets fused into it stop working; other Dike trinkets still add"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
-        "Con il set completo, gli accessori Dike fusi nell'armatura non funzionano; gli altri accessori Dike si sommano"
-    # Bident (SABident): modalità nel tooltip e nel messaggio sopra la hotbar; "stored" = set dell'altra modalità,
-    # "inactive" = incantesimi del set attivo che non si sono potuti applicare (BidentEnchantments). Le righe descrittive delle modalità
+        "Set: fused Dike trinkets off"
+    # Bident (SABident): modalità nel tooltip (con «(Sneak + Use)» accodato) e nel messaggio sopra la hotbar, una riga di descrizione per
+    # modalità. Gli incantesimi memorizzati e non attivi si vedono nel menu (bident_menu.*), non nel tooltip. Le righe descrittive delle modalità
     # sono quelle dei bident glass crest di Spectrum (item.spectrum.*_glass_crest_bident.tooltip*).
     for code, text in (("en_us", {"mode": "Mode: %s", "mode.off": "Off", "mode.ferocious": "Ferocious",
-                                  "mode.fractal": "Fractal", "switch_hint": "Sneak + Use to open the mode menu",
-                                  "stored": "Stored for %s: %s", "inactive": "Inactive in %s: %s"}),
-                       ("it_it", {"mode": "Modalità: %s", "mode.off": "Spenta", "mode.ferocious": "Ferocious",
-                                  "mode.fractal": "Fractal", "switch_hint": "Accovacciati + Usa per aprire il menu delle modalità",
-                                  "stored": "Memorizzati per %s: %s", "inactive": "Non attivi in %s: %s"})):
+                                  "mode.fractal": "Fractal", "switch_hint": "(Sneak + Use)",
+                                  "desc.ferocious": "Riptide without water", "desc.fractal": "Throws a Mirror Image of itself"}),
+):
         for key, value in text.items():
             lang[code][f"item.{MOD}.bident.{key}"] = value
+        for gone in ("stored", "inactive"):  # righe tolte: si vedono nel menu del bident
+            lang[code].pop(f"item.{MOD}.bident.{gone}", None)
     # Menu del bident (BidentScreen, griglia della workstaff di Spectrum): titolo, tooltip di una riga per voce e
     # "%s (attiva)" sulla modalità attiva. I nomi delle voci sono item.<mod>.bident.mode.*.
     for code, text in (("en_us", {"": "Bident Mode", "active": "%s (active)",
-                                  "off": "A plain bident: no abilities, no Ink",
-                                  "ferocious": "Riptide even out of water, hurting whatever you touch (White Ink)",
-                                  "fractal": "Throws a Mirror Image and stays in your hand (White Ink)"}),
-                       ("it_it", {"": "Modalità del bidente", "active": "%s (attiva)",
-                                  "off": "Un bidente normale: nessuna abilità, niente Ink",
-                                  "ferocious": "Riptide anche fuori dall'acqua, ferendo chi tocchi (Ink bianco)",
-                                  "fractal": "Lancia un'immagine speculare e resta in mano (Ink bianco)"})):
+                                  "off": "Plain bident, no Ink",
+                                  "ferocious": "Riptide without water (White Ink)",
+                                  "fractal": "Mirror Image (White Ink)",
+                                  "added": "Added in this mode:", "always": "Always active:", "none": "None",
+                                  "conflict": "%s (conflict)"}),
+):
         for key, value in text.items():
             lang[code][f"gui.{MOD}.bident_menu" + (f".{key}" if key else "")] = value
     # Livelli degli incantesimi oltre il X: vanilla ha le chiavi solo fino a enchantment.level.10, Spectrum non le
     # aggiunge (in ATM10 le definisce Apothic Enchanting, fino a 127). Senza, il tooltip mostra la chiave grezza.
     for n in range(11, 31):
-        for code in ("en_us", "it_it"):
+        for code in ("en_us",):
             lang[code][f"enchantment.level.{n}"] = roman(n)
     drop_stale_recipes()
     gen_tags()
@@ -1909,7 +2010,7 @@ def main():
     gen_overenchanting_unlock()
     gen_overchanting_guidebook()
     gen_mining_dim_ores()
-    for code in ("en_us", "it_it"):
+    for code in ("en_us",):
         write_json(f"assets/{MOD}/lang/{code}.json", lang[code])
     print(f"Generati {len(OBJECTS) + 1} oggetti: {BEDROCK_MACE['id']}, " + ", ".join(item_id(o) for o in OBJECTS))
 

@@ -1,0 +1,108 @@
+// Proposta (tester, 2026-12-04), test B su sa-g1. Solo sviluppo.
+{
+ "description": "Tooltip degli stivali T6-T9: Fire Protection solo T6, Feather Falling principale T7-T9",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival",
+    "clear @s",
+    "time set 6000",
+    "weather clear",
+    "tp @s 700.5 -60 700.5 0 0",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots",
+    "item replace entity @s hotbar.1 with spectral_ascension:umbral_boots",
+    "item replace entity @s hotbar.2 with spectral_ascension:argent_boots",
+    "item replace entity @s hotbar.3 with spectral_ascension:prismatic_boots"
+   ]
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "stivali_t6"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -54,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "stivali_t7"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -36,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "stivali_t8"
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -18,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "screenshot",
+   "name": "stivali_t9"
+  },
+  {
+   "action": "close_screen"
+  }
+ ]
+}
