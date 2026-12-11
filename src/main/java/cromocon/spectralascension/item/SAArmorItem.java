@@ -3,6 +3,7 @@ package cromocon.spectralascension.item;
 import cromocon.spectralascension.SpectralAscension;
 import de.dafuqs.spectrum.items.armor.BedrockArmorItem;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 import java.util.Map;
@@ -81,26 +83,46 @@ public class SAArmorItem extends BedrockArmorItem {
         return textures[(int) ((entity.level().getGameTime() / ARMOR_FRAME_TICKS) % armorFrames)];
     }
 
+    /** Solo per gli scenari di sviluppo (azione {@code shift}): i tooltip si comportano come con Shift premuto. Mai true in gioco. */
+    public static volatile boolean forceShift;
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        // Come il Malachite Bident di Spectrum: Screen.hasShiftDown solo sul client (sul server dedicato la classe non si carica).
+        addSetTooltip(stack, tooltip, FMLEnvironment.dist.isClient() && (forceShift || Screen.hasShiftDown()));
+    }
+
+    /**
+     * Righe nostre del tooltip: in vista Dike del set e, per tier, fuoco (T7, T8) o volo (T9), poi «Shift: details»;
+     * con Shift quella riga sparisce e seguono potenziamento dell'amuleto, fuoco del T9 e accessori fusi.
+     */
+    public void addSetTooltip(ItemStack stack, List<Component> tooltip, boolean shift) {
+        String key = "item." + SpectralAscension.MOD_ID + ".armor.tooltip.";
         // Dike reale del set: per gli stivali il loro potenziamento, per gli altri pezzi quello degli stivali indossati.
-        tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.set_dike",
+        tooltip.add(Component.translatable(key + "set_dike",
                 Component.literal(String.valueOf(SAArmorSet.tooltipSetDike(stack))).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
-        int bonus = SAArmorSet.bonus(stack);
-        if (bonus > 0) {
-            tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.dike_bonus",
-                    Component.literal("+" + SAArmorSet.setIncrease(bonus)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
-        }
         // Effetti degli accessori fusi dopo il T6 (SAArmorPowers): set T7+ immune al fuoco, set T9 vola con Ink bianco.
-        if (tier.compareTo(SATier.T7) >= 0) {
-            tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.fire_immune").withStyle(ChatFormatting.BLUE));
+        if (tier.compareTo(SATier.T7) >= 0 && tier != SATier.ALLOY) {
+            tooltip.add(Component.translatable(key + "fire_immune").withStyle(ChatFormatting.BLUE));
         }
         if (tier == SATier.ALLOY) {
             long cost = SAArmorSet.tooltipFlightCost(stack);
-            tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.flight",
+            tooltip.add(Component.translatable(key + "flight",
                     Component.literal(String.valueOf(cost)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
         }
-        tooltip.add(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.tooltip.trinkets_disabled").withStyle(ChatFormatting.GRAY));
+        if (!shift) {
+            tooltip.add(Component.translatable(key + "shift_hint").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+        int bonus = SAArmorSet.bonus(stack);
+        if (bonus > 0) {
+            tooltip.add(Component.translatable(key + "dike_bonus",
+                    Component.literal("+" + SAArmorSet.setIncrease(bonus)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
+        }
+        if (tier == SATier.ALLOY) {
+            tooltip.add(Component.translatable(key + "fire_immune").withStyle(ChatFormatting.BLUE));
+        }
+        tooltip.add(Component.translatable(key + "trinkets_disabled").withStyle(ChatFormatting.GRAY));
     }
 }

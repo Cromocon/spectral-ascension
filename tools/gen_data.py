@@ -2060,39 +2060,39 @@ def main():
                         lang[code][f"book.{MOD}.guidebook.{tier_id}_equipment.armor_set.text"] = ARMOR_SET_PAGES[tier_id]["text_" + suffix]
     # Tooltip dell'armatura (SAArmorItem.appendHoverText): uguale per tutti i tier, %s = Dike del set.
     # Workstaff (SATools.Workstaff): costo dell'area in White Ink nel tooltip e messaggio quando l'inchiostro manca.
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_cost"] = "Area mining costs %s White Ink per block"
-    lang["it_it"][f"item.{MOD}.workstaff.aoe_cost"] = "Lo scavo ad area costa %s Ink bianco per blocco"
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_free"] = "Area mining is free (no White Ink)"
-    lang["it_it"][f"item.{MOD}.workstaff.aoe_free"] = "Lo scavo ad area è gratuito (niente Ink bianco)"
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Not enough White Ink for area mining (%s needed)"
-    lang["it_it"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Ink bianco insufficiente per lo scavo ad area (ne servono %s)"
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining needs Ink, which you have not unlocked yet (Spectrum: craft the Pigment Pedestal)"
-    lang["it_it"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Lo scavo ad area usa l'Ink, che non hai ancora sbloccato (Spectrum: crea il Pigment Pedestal)"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_cost"] = "%s White Ink per block"
+    lang["it_it"][f"item.{MOD}.workstaff.aoe_cost"] = "%s Ink bianco per blocco"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_free"] = "Free: no White Ink"
+    lang["it_it"][f"item.{MOD}.workstaff.aoe_free"] = "Gratis: niente Ink bianco"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Need %s White Ink"
+    lang["it_it"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Servono %s Ink bianco"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining locked: craft the Pigment Pedestal"
+    lang["it_it"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Scavo ad area bloccato: crea il Pigment Pedestal"
     # Workstaff T7+ (SATools.Workstaff, WorkstaffOption, SAWorkstaffScreen): stato degli interruttori nel tooltip,
     # messaggi sopra la hotbar delle voci nuove del menu, nomi e tooltip delle voci. Le voci di Spectrum usano le sue
     # chiavi item.spectrum.workstaff.gui.* / message.*. Foundry e Inventory Insertion restano in inglese (come Resonance).
     for code, text in (("en_us", {
-            "foundry_paused": "Foundry paused while Silk Touch is selected",
-            "foundry_off": "Foundry turned off (Sneak + Use to turn it on)",
-            "insertion_off": "Inventory Insertion turned off (Sneak + Use to turn it on)",
+            "foundry_paused": "Foundry: paused (Silk Touch)",
+            "foundry_off": "Foundry: off",
+            "insertion_off": "Inventory Insertion: off",
             "message.7x7": "Selected 7x7 mining mode",
             "message.9x9": "Selected 9x9 mining mode",
             "message.foundry_on": "Foundry turned on",
-            "message.foundry_on_fortune": "Foundry turned on: switched from Silk Touch to Fortune",
+            "message.foundry_on_fortune": "Foundry on: Silk Touch changed to Fortune",
             "message.foundry_off": "Foundry turned off",
-            "message.silk_touch_foundry_paused": "Switched to Silk Touch: Foundry paused until you switch back",
+            "message.silk_touch_foundry_paused": "Silk Touch: Foundry paused",
             "message.insertion_on": "Inventory Insertion turned on",
             "message.insertion_off": "Inventory Insertion turned off"}),
                        ("it_it", {
-            "foundry_paused": "Foundry in pausa finché è scelto Tocco di velluto",
-            "foundry_off": "Foundry spenta (Accovacciati + Usa per accenderla)",
-            "insertion_off": "Inventory Insertion spenta (Accovacciati + Usa per accenderla)",
+            "foundry_paused": "Foundry: pausa (Tocco di velluto)",
+            "foundry_off": "Foundry: spenta",
+            "insertion_off": "Inventory Insertion: spenta",
             "message.7x7": "Modalità di scavo 7x7 selezionata",
             "message.9x9": "Modalità di scavo 9x9 selezionata",
             "message.foundry_on": "Foundry accesa",
-            "message.foundry_on_fortune": "Foundry accesa: passata da Tocco di velluto a Fortuna",
+            "message.foundry_on_fortune": "Foundry accesa: da Tocco di velluto a Fortuna",
             "message.foundry_off": "Foundry spenta",
-            "message.silk_touch_foundry_paused": "Passata a Tocco di velluto: Foundry in pausa finché non torni indietro",
+            "message.silk_touch_foundry_paused": "Tocco di velluto: Foundry in pausa",
             "message.insertion_on": "Inventory Insertion accesa",
             "message.insertion_off": "Inventory Insertion spenta"})):
         for key, value in text.items():
@@ -2109,12 +2109,12 @@ def main():
             "enable_foundry": "Enable Foundry",
             "disable_foundry": "Disable Foundry",
             "foundry.tooltip": "Smelts the drops, like a furnace",
-            "foundry.tooltip_paused": "Paused while Silk Touch is selected",
-            "foundry.tooltip_to_fortune": "Silk Touch is selected: turning Foundry on switches to Fortune",
-            "silk_touch.tooltip_pauses_foundry": "Pauses Foundry until you switch back to Fortune or Resonance",
+            "foundry.tooltip_paused": "Paused with Silk Touch",
+            "foundry.tooltip_to_fortune": "Switches Silk Touch to Fortune",
+            "silk_touch.tooltip_pauses_foundry": "Pauses Foundry",
             "enable_insertion": "Enable Inventory Insertion",
             "disable_insertion": "Disable Inventory Insertion",
-            "insertion.tooltip": "Drops go straight into your inventory",
+            "insertion.tooltip": "Drops go to your inventory",
             "back": "Back"}),
                        ("it_it", {
             "larger_area": "Area più grande",
@@ -2128,52 +2128,57 @@ def main():
             "enable_foundry": "Accendi Foundry",
             "disable_foundry": "Spegni Foundry",
             "foundry.tooltip": "Fonde il bottino, come una fornace",
-            "foundry.tooltip_paused": "In pausa finché è scelto Tocco di velluto",
-            "foundry.tooltip_to_fortune": "È scelto Tocco di velluto: accendere Foundry passa a Fortuna",
-            "silk_touch.tooltip_pauses_foundry": "Mette in pausa Foundry finché non torni a Fortuna o Resonance",
+            "foundry.tooltip_paused": "In pausa con Tocco di velluto",
+            "foundry.tooltip_to_fortune": "Da Tocco di velluto a Fortuna",
+            "silk_touch.tooltip_pauses_foundry": "Foundry in pausa",
             "enable_insertion": "Accendi Inventory Insertion",
             "disable_insertion": "Spegni Inventory Insertion",
-            "insertion.tooltip": "Il bottino finisce dritto nell'inventario",
+            "insertion.tooltip": "Il bottino va nell'inventario",
             "back": "Indietro"})):
         for key, value in text.items():
             lang[code][f"gui.{MOD}.workstaff_menu.{key}"] = value
-    lang["en_us"][f"item.{MOD}.armor.tooltip.set_dike"] = "Full set: grants %s units of Azure Dike"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.set_dike"] = "Set completo: dà %s unità di Azure Dike"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.set_dike"] = "Set: %s Azure Dike"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.set_dike"] = "Set: %s Azure Dike"
     # Stivali con lo Shieldgrasp Amulet potenziato a Ink (SAArmorSet, componente dike_bonus): %s = Dike in più del set.
-    lang["en_us"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Infused Shieldgrasp Amulet: %s Azure Dike"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Shieldgrasp Amulet infuso: %s Azure Dike"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Shieldgrasp: %s Azure Dike"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Shieldgrasp: %s Azure Dike"
     # Effetti degli accessori fusi dopo il T6 (SAArmorPowers): Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
-    lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Full set (Umbral or better): immune to fire and lava"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set completo (umbrale o superiore): immune a fuoco e lava"
-    lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Full Prismatic set: flight, uses %s White Ink per second"
-    lang["it_it"][f"item.{MOD}.armor.tooltip.flight"] = "Set prismatico completo: volo, consuma %s Ink bianco al secondo"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set: immune to fire and lava"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set: immune a fuoco e lava"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Set: flight, %s White Ink/s"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.flight"] = "Set: volo, %s Ink bianco/s"
+    # Riga «Shift: details» dei pezzi d'armatura (come press_shift_for_more di Spectrum): le righe di dettaglio compaiono con Shift.
+    lang["en_us"][f"item.{MOD}.armor.tooltip.shift_hint"] = "Shift: details"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.shift_hint"] = "Shift: dettagli"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.flight_free"] = "Set: flight, no Ink"
+    lang["it_it"][f"item.{MOD}.armor.tooltip.flight_free"] = "Set: volo, niente Ink"
     for code in ("en_us", "it_it"):  # tooltip rimosso (protezione a Ink dell'armatura eliminata)
         lang[code].pop(f"item.{MOD}.armor.tooltip.ink_protection", None)
     lang["en_us"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
-        "With the full set, Dike trinkets fused into it stop working; other Dike trinkets still add"
+        "Set: fused Dike trinkets off"
     lang["it_it"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
-        "Con il set completo, gli accessori Dike fusi nell'armatura non funzionano; gli altri accessori Dike si sommano"
+        "Set: accessori Dike fusi spenti"
     # Bident (SABident): modalità nel tooltip e nel messaggio sopra la hotbar; "stored" = set dell'altra modalità,
     # "inactive" = incantesimi del set attivo che non si sono potuti applicare (BidentEnchantments). Le righe descrittive delle modalità
     # sono quelle dei bident glass crest di Spectrum (item.spectrum.*_glass_crest_bident.tooltip*).
     for code, text in (("en_us", {"mode": "Mode: %s", "mode.off": "Off", "mode.ferocious": "Ferocious",
-                                  "mode.fractal": "Fractal", "switch_hint": "Sneak + Use to open the mode menu",
+                                  "mode.fractal": "Fractal", "switch_hint": "Sneak + Use: mode menu",
                                   "stored": "Stored for %s: %s", "inactive": "Inactive in %s: %s"}),
                        ("it_it", {"mode": "Modalità: %s", "mode.off": "Spenta", "mode.ferocious": "Ferocious",
-                                  "mode.fractal": "Fractal", "switch_hint": "Accovacciati + Usa per aprire il menu delle modalità",
+                                  "mode.fractal": "Fractal", "switch_hint": "Accovacciati + Usa: modalità",
                                   "stored": "Memorizzati per %s: %s", "inactive": "Non attivi in %s: %s"})):
         for key, value in text.items():
             lang[code][f"item.{MOD}.bident.{key}"] = value
     # Menu del bident (BidentScreen, griglia della workstaff di Spectrum): titolo, tooltip di una riga per voce e
     # "%s (attiva)" sulla modalità attiva. I nomi delle voci sono item.<mod>.bident.mode.*.
     for code, text in (("en_us", {"": "Bident Mode", "active": "%s (active)",
-                                  "off": "A plain bident: no abilities, no Ink",
-                                  "ferocious": "Riptide even out of water, hurting whatever you touch (White Ink)",
-                                  "fractal": "Throws a Mirror Image and stays in your hand (White Ink)"}),
+                                  "off": "Plain bident, no Ink",
+                                  "ferocious": "Riptide without water (White Ink)",
+                                  "fractal": "Mirror Image (White Ink)"}),
                        ("it_it", {"": "Modalità del bidente", "active": "%s (attiva)",
-                                  "off": "Un bidente normale: nessuna abilità, niente Ink",
-                                  "ferocious": "Risacca anche fuori dall'acqua, ferendo tutto ciò che tocchi (Ink bianco)",
-                                  "fractal": "Lancia un'immagine speculare e resta in mano (Ink bianco)"})):
+                                  "off": "Bidente normale, niente Ink",
+                                  "ferocious": "Risacca senz'acqua (Ink bianco)",
+                                  "fractal": "Immagine speculare (Ink bianco)"})):
         for key, value in text.items():
             lang[code][f"gui.{MOD}.bident_menu" + (f".{key}" if key else "")] = value
     # Livelli degli incantesimi oltre il X: vanilla ha le chiavi solo fino a enchantment.level.10, Spectrum non le

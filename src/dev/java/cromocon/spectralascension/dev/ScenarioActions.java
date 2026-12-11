@@ -133,6 +133,10 @@ public final class ScenarioActions {
             case "use_item" -> useItem(s, runner);
             case "use_on_block" -> useOnBlock(s);
             case "sneak" -> sneak(s, runner);
+            case "shift" -> client(() -> { // tooltip «Shift: details»: Screen.hasShiftDown legge la tastiera vera, qui si forza
+                cromocon.spectralascension.item.SAArmorItem.forceShift = Scenario.bool(s, "value", true);
+                return StepResult.ok("shift dei tooltip=" + cromocon.spectralascension.item.SAArmorItem.forceShift);
+            });
             case "move" -> move(s, runner);
             case "release_use" -> client(() -> {
                 Minecraft mc = Minecraft.getInstance();
