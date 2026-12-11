@@ -1,0 +1,419 @@
+// Tooltip del bident con incantesimi memorizzati (conteggio, non elenco). Solo sviluppo.
+{
+ "description": "Tooltip del bident T9 dopo il cambio di modalit\u00e0: Fractal e Off, righe \u00abStored for\u00bb con il conteggio degli incantesimi; GUI scale 3 e 2",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "difficulty peaceful",
+    "clear @s",
+    "effect clear @s",
+    "time set 6000",
+    "weather clear",
+    "tp @s 0.5 -60 -6.5 180 0"
+   ]
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11,'minecraft:riptide':3,'minecraft:loyalty':3,'minecraft:unbreaking':6,'minecraft:mending':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival"
+   ]
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_fractal_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative"
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11,'minecraft:riptide':3,'minecraft:loyalty':3,'minecraft:unbreaking':6,'minecraft:mending':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival"
+   ]
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_spento_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative"
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11,'minecraft:riptide':3,'minecraft:loyalty':3,'minecraft:unbreaking':6,'minecraft:mending':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    56,
+    -4
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival"
+   ]
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_fractal_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative"
+   ]
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "clear @s",
+    "item replace entity @s hotbar.0 with spectral_ascension:prismatic_bident[minecraft:enchantments={levels:{'minecraft:impaling':11,'minecraft:riptide':3,'minecraft:loyalty':3,'minecraft:unbreaking':6,'minecraft:mending':1}}]"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "BidentScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "BidentScreen",
+   "offset": [
+    -4,
+    -64
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode survival"
+   ]
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_bident_spento_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative"
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  }
+ ]
+}
