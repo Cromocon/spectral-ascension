@@ -1921,6 +1921,9 @@ def main():
     # Workstaff (SATools.Workstaff): costo dell'area in White Ink nel tooltip e messaggio quando l'inchiostro manca.
     lang["en_us"][f"item.{MOD}.workstaff.aoe_cost"] = "%s White Ink per block"
     lang["en_us"][f"item.{MOD}.workstaff.aoe_free"] = "Free: no White Ink"
+    # Riga dell'area nel tooltip dell'oggetto (arg 1: «5x5»; arg 2: costo). aoe_cost/aoe_free restano per il menu.
+    lang["en_us"][f"item.{MOD}.workstaff.area_cost"] = "%s area: %s White Ink per block"
+    lang["en_us"][f"item.{MOD}.workstaff.area_free"] = "%s area"
     lang["en_us"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Need %s White Ink"
     lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining locked: craft the Pigment Pedestal"
     # Workstaff T7+ (SATools.Workstaff, WorkstaffOption, SAWorkstaffScreen): stato degli interruttori nel tooltip,
@@ -1945,7 +1948,7 @@ def main():
             "larger_area": "Larger Area",
             "larger_area.tooltip_7x7": "7x7 area",
             "larger_area.tooltip_9x9": "7x7 and 9x9 areas",
-            "area": "Area %s",
+            "area": "Area %s", "active": "%s (active)", "remembered": "Remembered: %s",
             "7x7": "Select 7x7 mining mode",
             "9x9": "Select 9x9 mining mode",
             "drops": "Drops",
@@ -1973,21 +1976,25 @@ def main():
             lang[code].pop(f"item.{MOD}.armor.tooltip.{gone}", None)
     lang["en_us"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
         "Set: fused Dike trinkets off"
-    # Bident (SABident): modalità nel tooltip e nel messaggio sopra la hotbar; "stored" = set dell'altra modalità,
-    # "inactive" = incantesimi del set attivo che non si sono potuti applicare (BidentEnchantments). Le righe descrittive delle modalità
+    # Bident (SABident): modalità nel tooltip (con «(Sneak + Use)» accodato) e nel messaggio sopra la hotbar, una riga di descrizione per
+    # modalità. Gli incantesimi memorizzati e non attivi si vedono nel menu (bident_menu.*), non nel tooltip. Le righe descrittive delle modalità
     # sono quelle dei bident glass crest di Spectrum (item.spectrum.*_glass_crest_bident.tooltip*).
     for code, text in (("en_us", {"mode": "Mode: %s", "mode.off": "Off", "mode.ferocious": "Ferocious",
-                                  "mode.fractal": "Fractal", "switch_hint": "Sneak + Use: mode menu",
-                                  "stored": "Stored for %s: %s", "inactive": "Inactive in %s: %s"}),
+                                  "mode.fractal": "Fractal", "switch_hint": "(Sneak + Use)",
+                                  "desc.ferocious": "Riptide without water", "desc.fractal": "Throws a Mirror Image of itself"}),
 ):
         for key, value in text.items():
             lang[code][f"item.{MOD}.bident.{key}"] = value
+        for gone in ("stored", "inactive"):  # righe tolte: si vedono nel menu del bident
+            lang[code].pop(f"item.{MOD}.bident.{gone}", None)
     # Menu del bident (BidentScreen, griglia della workstaff di Spectrum): titolo, tooltip di una riga per voce e
     # "%s (attiva)" sulla modalità attiva. I nomi delle voci sono item.<mod>.bident.mode.*.
     for code, text in (("en_us", {"": "Bident Mode", "active": "%s (active)",
                                   "off": "Plain bident, no Ink",
                                   "ferocious": "Riptide without water (White Ink)",
-                                  "fractal": "Mirror Image (White Ink)"}),
+                                  "fractal": "Mirror Image (White Ink)",
+                                  "added": "Added in this mode:", "always": "Always active:", "none": "None",
+                                  "conflict": "%s (conflict)"}),
 ):
         for key, value in text.items():
             lang[code][f"gui.{MOD}.bident_menu" + (f".{key}" if key else "")] = value

@@ -45,9 +45,7 @@
   "item.spectral_ascension.bident.mode.off": "Off",
   "item.spectral_ascension.bident.mode.ferocious": "Ferocious",
   "item.spectral_ascension.bident.mode.fractal": "Fractal",
-  "item.spectral_ascension.bident.switch_hint": "Sneak + Use: mode menu",
-  "item.spectral_ascension.bident.stored": "Stored for %s: %s",
-  "item.spectral_ascension.bident.inactive": "Inactive in %s: %s",
+  "item.spectral_ascension.bident.switch_hint": "(Sneak + Use)",
   "book.spectral_ascension.guidebook.t6_hint.page0.text": "Bedrock is the toughest thing I have ever worked with, yet something nags at me: it feels like a beginning, not an end. Somewhere down in the ancient cities, a golden metal glimmers with more than mere strength.",
   "book.spectral_ascension.guidebook.t6_hint.page1.text": "That golden metal will not be worked on just any bench: it needs an altar worthy of it, and I have a feeling my best equipment has not had its last word yet.\\\n\\\n*Anything less would only embarrass it.*",
   "book.spectrum.guidebook.idea": "An Idea",
@@ -246,5 +244,15 @@
   "item.spectral_ascension.armor.tooltip.flight": "Set: flight, %s White Ink/s",
   "advancements.spectral_ascension.the_scenic_route.title": "The Scenic Route",
   "advancements.spectral_ascension.the_scenic_route.description": "Make a Hoverblock from two blocks of gems instead of floatblocks.",
-  "gui.spectral_ascension.workstaff_menu.area": "Area %s"
+  "gui.spectral_ascension.workstaff_menu.area": "Area %s",
+  "item.spectral_ascension.workstaff.area_cost": "%s area: %s White Ink per block",
+  "item.spectral_ascension.workstaff.area_free": "%s area",
+  "gui.spectral_ascension.workstaff_menu.active": "%s (active)",
+  "gui.spectral_ascension.workstaff_menu.remembered": "Remembered: %s",
+  "item.spectral_ascension.bident.desc.ferocious": "Riptide without water",
+  "item.spectral_ascension.bident.desc.fractal": "Throws a Mirror Image of itself",
+  "gui.spectral_ascension.bident_menu.added": "Added in this mode:",
+  "gui.spectral_ascension.bident_menu.always": "Always active:",
+  "gui.spectral_ascension.bident_menu.none": "None",
+  "gui.spectral_ascension.bident_menu.conflict": "%s (conflict)"
 }

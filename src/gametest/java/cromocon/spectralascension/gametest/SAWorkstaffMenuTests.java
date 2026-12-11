@@ -413,7 +413,7 @@ public final class SAWorkstaffMenuTests {
             ItemStack s = withArea(helper, item, 3);
             List<Component> tip = s.getTooltipLines(context, null, TooltipFlag.NORMAL);
             expect(problems, tooltipHas(tip, "item.spectrum.workstaff.tooltip.mining_range", 7), id(item) + ": il tooltip non dice 7x7");
-            expect(problems, tooltipHas(tip, "item.spectral_ascension.workstaff.aoe_cost", 9L), id(item) + ": il tooltip non dice 9 White Ink");
+            expect(problems, tooltipHas(tip, "item.spectral_ascension.workstaff.area_cost", "7x7"), id(item) + ": il tooltip non dice 7x7 a 9 White Ink");
             // senza Ink: solo il blocco colpito
             Wall none = mineWall(helper, row++, s.copy(), 3, stone, false);
             expect(problems, none.left() == 48, id(item) + " 7x7 senza Ink: rimasti " + none.left() + " invece di 48");
@@ -428,7 +428,7 @@ public final class SAWorkstaffMenuTests {
         ItemStack p = withArea(helper, SAItems.PRISMATIC_WORKSTAFF.get(), 4);
         List<Component> tip = p.getTooltipLines(context, null, TooltipFlag.NORMAL);
         expect(problems, tooltipHas(tip, "item.spectrum.workstaff.tooltip.mining_range", 9), "prismatic_workstaff: il tooltip non dice 9x9");
-        expect(problems, tooltipHas(tip, "item.spectral_ascension.workstaff.aoe_free", null), "prismatic_workstaff: il tooltip non dice gratis");
+        expect(problems, tooltipHas(tip, "item.spectral_ascension.workstaff.area_free", "9x9"), "prismatic_workstaff: il tooltip non dice 9x9 gratis");
         Wall w9 = mineWall(helper, row++, p, 4, stone, false);
         expect(problems, w9.left() == 0 && w9.paid() == 0, "prismatic_workstaff 9x9: rimasti " + w9.left() + "/81, Ink " + w9.paid());
         report.add("prismatic_workstaff 9x9: " + (81 - w9.left()) + " blocchi senza Ink");

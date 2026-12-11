@@ -8,7 +8,10 @@ import cromocon.spectralascension.item.WorkstaffOption;
 import cromocon.spectralascension.menu.WorkstaffMenu;
 import de.dafuqs.spectrum.inventories.QuickNavigationGridScreen;
 import de.dafuqs.spectrum.items.tools.GlassCrestWorkstaffItem;
+import de.dafuqs.spectrum.components.WorkstaffComponent;
 import de.dafuqs.spectrum.registries.SpectrumBlocks;
+import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
+import de.dafuqs.spectrum.registries.SpectrumEnchantmentKeys;
 import de.dafuqs.spectrum.registries.SpectrumItems;
 import de.dafuqs.spectrum.registries.SpectrumSoundEvents;
 import net.minecraft.ChatFormatting;
@@ -16,12 +19,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 import javax.annotation.Nullable;
@@ -74,14 +79,15 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
         // --- Area: tutte le aree del tier in una pagina sola, sui vertici di un poligono (1x1, 5x5, 7x7, 9x9 solo Alloy, 3x3:
         // con 4 voci stanno dov'erano nella griglia di Spectrum). Etichette corte («Area 7x7»): quelle di Spectrum («Select 7x7
         // mining mode») con 5 voci non entrano nelle finestre basse (426x240 = GUI 3 su 1280x720).
+        int range = stack.getItem() instanceof SATools.Workstaff staff ? staff.getAoERange(stack) : 0;
         List<Entry> areas = new ArrayList<>();
-        areas.add(area("1x1", () -> select(WorkstaffOption.SELECT_1x1)));
-        areas.add(area("5x5", () -> select(WorkstaffOption.SELECT_5x5)));
-        areas.add(area("7x7", () -> select(WorkstaffOption.SELECT_7x7), cost(free, 3)));
+        areas.add(area("1x1", range == 0, "item.spectrum.workstaff.gui.1x1", () -> select(WorkstaffOption.SELECT_1x1)));
+        areas.add(area("5x5", range == 2, "item.spectrum.workstaff.gui.5x5", () -> select(WorkstaffOption.SELECT_5x5)));
+        areas.add(area("7x7", range == 3, GUI + "7x7", () -> select(WorkstaffOption.SELECT_7x7), cost(free, 3)));
         if (WorkstaffOption.SELECT_9x9.allowedFor(tier)) {
-            areas.add(area("9x9", () -> select(WorkstaffOption.SELECT_9x9), cost(true, 4)));
+            areas.add(area("9x9", range == 4, GUI + "9x9", () -> select(WorkstaffOption.SELECT_9x9), cost(true, 4)));
         }
-        areas.add(area("3x3", () -> select(WorkstaffOption.SELECT_3x3)));
+        areas.add(area("3x3", range == 1, "item.spectrum.workstaff.gui.3x3", () -> select(WorkstaffOption.SELECT_3x3)));
         Page rangePage = new Page(areas, false);
 
         // --- Drop: Foundry (T7+), Inventory Insertion (T8+) ---
@@ -108,18 +114,47 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
         }
         Page dropPage = new Page(dropEntries, false);
 
-        // --- Incantesimi: come Spectrum, più i drop ---
-        Component[] silkTip = !drops.foundry() ? new Component[0] : new Component[]{
-                Component.translatable("item.spectrum.workstaff.gui.silk_touch"),
-                Component.translatable(GUI + (silk ? "foundry.tooltip_paused" : "silk_touch.tooltip_pauses_foundry"))
-                        .withStyle(silk ? ChatFormatting.YELLOW : ChatFormatting.GRAY)};
+        // --- Incantesimi: come Spectrum, più i drop. Le voci dicono quale è attiva «(active)», Fortune ricorda il livello ---
+        boolean resonance = WorkstaffOption.has(stack, SpectrumEnchantmentKeys.RESONANCE);
+        boolean fortune = WorkstaffOption.has(stack, Enchantments.FORTUNE);
+        List<Component> silkTip = new ArrayList<>();
+        if (silk || drops.foundry()) {
+            silkTip.add(choice("item.spectrum.workstaff.gui.silk_touch", silk));
+            if (drops.foundry()) {
+                silkTip.add(Component.translatable(GUI + (silk ? "foundry.tooltip_paused" : "silk_touch.tooltip_pauses_foundry"))
+                        .withStyle(silk ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
+            }
+        }
+        List<Component> fortuneTip = new ArrayList<>();
+        if (fortune) {
+            fortuneTip.add(choice("item.spectrum.workstaff.gui.fortune", true));
+        } else {
+            WorkstaffComponent remembered = stack.get(SpectrumDataComponentTypes.WORKSTAFF);
+            var level = Minecraft.getInstance().level;
+            if (remembered != null && remembered.fortuneLevel() > 0 && level != null) {
+                fortuneTip.add(Component.translatable("item.spectrum.workstaff.gui.fortune"));
+                fortuneTip.add(Component.translatable(GUI + "remembered", Enchantment.getFullname(
+                        level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), remembered.fortuneLevel()))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        }
+        List<Component> dropsTip = new ArrayList<>(List.of(Component.translatable(GUI + "drops"),
+                Component.translatable(GUI + (insertionAllowed ? "drops.tooltip_t8" : "drops.tooltip_t7")).withStyle(ChatFormatting.GRAY)));
+        if (WorkstaffOption.foundryPaused(stack)) {
+            dropsTip.add(Component.translatable("item.spectral_ascension.workstaff.foundry_paused").withStyle(ChatFormatting.YELLOW));
+        } else if (!drops.foundry()) {
+            dropsTip.add(Component.translatable("item.spectral_ascension.workstaff.foundry_off").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (insertionAllowed && !drops.insertion()) {
+            dropsTip.add(Component.translatable("item.spectral_ascension.workstaff.insertion_off").withStyle(ChatFormatting.DARK_GRAY));
+        }
         Page enchantmentPage = new Page(List.of(
-                item(Items.FEATHER, Component.translatable("item.spectrum.workstaff.gui.silk_touch"), () -> select(WorkstaffOption.SELECT_SILK_TOUCH), silkTip),
-                item(SpectrumItems.RESONANCE_SHARD.get(), Component.translatable("item.spectrum.workstaff.gui.resonance"), () -> select(WorkstaffOption.SELECT_RESONANCE)),
-                item(Items.RAW_IRON, Component.translatable(GUI + "drops"), () -> open(dropPage),
-                        Component.translatable(GUI + "drops"),
-                        Component.translatable(GUI + (insertionAllowed ? "drops.tooltip_t8" : "drops.tooltip_t7")).withStyle(ChatFormatting.GRAY)),
-                item(SpectrumBlocks.FOUR_LEAF_CLOVER.asItem(), Component.translatable("item.spectrum.workstaff.gui.fortune"), () -> select(WorkstaffOption.SELECT_FORTUNE))), false);
+                item(Items.FEATHER, Component.translatable("item.spectrum.workstaff.gui.silk_touch"), () -> select(WorkstaffOption.SELECT_SILK_TOUCH), silkTip.toArray(Component[]::new)),
+                item(SpectrumItems.RESONANCE_SHARD.get(), Component.translatable("item.spectrum.workstaff.gui.resonance"), () -> select(WorkstaffOption.SELECT_RESONANCE),
+                        resonance ? new Component[]{choice("item.spectrum.workstaff.gui.resonance", true)} : new Component[0]),
+                item(Items.RAW_IRON, Component.translatable(GUI + "drops"), () -> open(dropPage), dropsTip.toArray(Component[]::new)),
+                item(SpectrumBlocks.FOUR_LEAF_CLOVER.asItem(), Component.translatable("item.spectrum.workstaff.gui.fortune"), () -> select(WorkstaffOption.SELECT_FORTUNE),
+                        fortuneTip.toArray(Component[]::new))), false);
 
         // --- Principale: come la glass crest di Spectrum ---
         boolean canTill = stack.getItem() instanceof SATools.Workstaff staff && staff.canTill(stack);
@@ -138,9 +173,23 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
         return new Entry(item.getDefaultInstance(), null, label, action, List.of(tooltip));
     }
 
-    /** Una voce dell'area: la misura nella casella, «Area 7x7» sotto, e (7x7, 9x9) il costo nel tooltip. */
-    private static Entry area(String size, Runnable action, Component... tooltip) {
-        return text(size, Component.translatable(GUI + "area", size), action, tooltip);
+    /**
+     * Una voce dell'area: la misura nella casella, «Area 7x7» sotto. Tooltip: se è l'area attuale, «Select 7x7 mining mode
+     * (active)»; 7x7 e 9x9 (che hanno anche il costo) mostrano sempre il titolo.
+     */
+    private static Entry area(String size, boolean current, String titleKey, Runnable action, Component... extra) {
+        List<Component> tip = new ArrayList<>();
+        if (current || extra.length > 0) {
+            tip.add(current ? Component.translatable(GUI + "active", Component.translatable(titleKey)) : Component.translatable(titleKey));
+            tip.addAll(List.of(extra));
+        }
+        return new Entry(null, Component.literal(size), Component.translatable(GUI + "area", size), action, tip);
+    }
+
+    /** «Select Silk Touch (active)»: l'etichetta, con la marca se è la scelta attuale. */
+    private static Component choice(String key, boolean current) {
+        Component label = Component.translatable(key);
+        return current ? Component.translatable(GUI + "active", label) : label;
     }
 
     private static Entry text(String inner, Component label, Runnable action, Component... tooltip) {

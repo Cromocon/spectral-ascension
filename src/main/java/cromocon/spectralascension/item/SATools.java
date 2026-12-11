@@ -20,6 +20,7 @@ import de.dafuqs.spectrum.items.tools.GlassCrestWorkstaffItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import de.dafuqs.spectrum.registries.SpectrumEnchantmentKeys;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -225,28 +226,40 @@ public final class SATools {
             return (long) Math.pow(BASE_COST_PER_AOE_MINING_RANGE_INCREMENT.amount(), Math.min(range, 2));
         }
 
+        /**
+         * Tooltip: la riga dell'area («5x5 area: 9 White Ink per block», «9x9 area» se è gratis) al posto di quella di
+         * Spectrum, che SATooltipEvents (client) toglie; poi gli incantesimi attivi, fino a 3 per riga. Foundry e
+         * Inventory Insertion spente o in pausa non si scrivono (si vedono nel menu). «Able to Till…» e «Ranged Mining
+         * disabled» restano quelle di Spectrum (super).
+         */
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
             super.appendHoverText(stack, context, tooltip, flag);
             int range = getAoERange(stack);
             if (range > 0) {
+                String size = (2 * range + 1) + "x" + (2 * range + 1);
                 tooltip.add(hasFreeAoE()
-                        ? Component.translatable("item.spectral_ascension.workstaff.aoe_free").withStyle(ChatFormatting.GRAY)
-                        : Component.translatable("item.spectral_ascension.workstaff.aoe_cost", aoeInkCost(range))
+                        ? Component.translatable("item.spectral_ascension.workstaff.area_free", size).withStyle(ChatFormatting.GRAY)
+                        : Component.translatable("item.spectral_ascension.workstaff.area_cost", size, aoeInkCost(range))
                         .withStyle(ChatFormatting.GRAY));
             }
-            // Interruttori del menu (T7+): Foundry sospesa da Silk Touch o spenta, Inventory Insertion spenta.
+            ItemEnchantments active = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
             if (hasOwnMenu()) {
                 WorkstaffDrops drops = WorkstaffOption.drops(stack);
-                if (WorkstaffOption.foundryPaused(stack)) {
-                    tooltip.add(Component.translatable("item.spectral_ascension.workstaff.foundry_paused").withStyle(ChatFormatting.GRAY));
-                } else if (!drops.foundry()) {
-                    tooltip.add(Component.translatable("item.spectral_ascension.workstaff.foundry_off").withStyle(ChatFormatting.DARK_GRAY));
-                }
-                if (tier.ordinal() >= SATier.T8.ordinal() && !drops.insertion()) {
-                    tooltip.add(Component.translatable("item.spectral_ascension.workstaff.insertion_off").withStyle(ChatFormatting.DARK_GRAY));
+                boolean noFoundry = !drops.foundry() || WorkstaffOption.foundryPaused(stack);
+                boolean noInsertion = !drops.insertion();
+                if (noFoundry || noInsertion) {
+                    ItemEnchantments.Mutable shown = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+                    active.entrySet().forEach(e -> {
+                        if (!(noFoundry && e.getKey().is(SpectrumEnchantmentKeys.FOUNDRY))
+                                && !(noInsertion && e.getKey().is(SpectrumEnchantmentKeys.INVENTORY_INSERTION))) {
+                            shown.set(e.getKey(), e.getIntValue());
+                        }
+                    });
+                    active = shown.toImmutable();
                 }
             }
+            EnchantmentTooltip.addGrouped(tooltip, active, context, flag, 3);
         }
 
         /** Siamo dentro lo scavo ad area (solo thread del server: gli eventi di rottura arrivano tutti da lì). */

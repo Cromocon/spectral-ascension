@@ -18,6 +18,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import cromocon.spectralascension.item.BidentEnchantments;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -139,7 +146,11 @@ public class BidentScreen extends QuickNavigationGridScreen<BidentMenu> {
         }
     }
 
-    /** Tooltip della voce sotto il mouse: nome (con "attiva") e l'effetto in una riga. */
+    /**
+     * Tooltip della voce sotto il mouse: nome (con "attiva"), l'effetto e l'elenco degli incantesimi, uno per riga.
+     * Off: quelli sempre attivi (la base); Ferocious e Fractal: quelli che la modalità aggiunge (il set memorizzato, anche
+     * se la modalità non è attiva), con «(conflict)» su quelli che non entrerebbero.
+     */
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -151,8 +162,36 @@ public class BidentScreen extends QuickNavigationGridScreen<BidentMenu> {
             if (hovered == active) {
                 name = Component.translatable(prefix + "active", name).withStyle(hovered.color());
             }
-            graphics.renderComponentTooltip(font, List.of(name,
-                    Component.translatable(prefix + hovered.getSerializedName()).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            List<Component> lines = new ArrayList<>(List.of(name,
+                    Component.translatable(prefix + hovered.getSerializedName()).withStyle(ChatFormatting.GRAY)));
+            addEnchantments(lines, hovered, prefix);
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        }
+    }
+
+    /** Intestazione e un incantesimo per riga; «None» se non ce ne sono. */
+    private void addEnchantments(List<Component> lines, BidentMode mode, String prefix) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        BidentEnchantments data = BidentEnchantments.get(iconStack, level.registryAccess());
+        // La base (sempre attiva): da spento sono gli incantesimi dell'oggetto, altrimenti quelli memorizzati.
+        ItemEnchantments base = active == BidentMode.OFF
+                ? iconStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY) : data.base();
+        ItemEnchantments shown = mode == BidentMode.OFF ? base : data.set(mode);
+        lines.add(Component.translatable(prefix + (mode == BidentMode.OFF ? "always" : "added")).withStyle(ChatFormatting.GRAY));
+        if (shown.isEmpty()) {
+            lines.add(Component.translatable(prefix + "none").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+        List<Holder<Enchantment>> conflicts = mode == BidentMode.OFF ? List.of()
+                : BidentEnchantments.conflicting(base, shown, SABident.canApplyConflicting(Minecraft.getInstance().player));
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : shown.entrySet()) {
+            Component full = Enchantment.getFullname(e.getKey(), e.getIntValue());
+            lines.add(conflicts.contains(e.getKey())
+                    ? Component.translatable(prefix + "conflict", full.copy().withStyle(ChatFormatting.DARK_GRAY)).withStyle(ChatFormatting.DARK_GRAY)
+                    : full);
         }
     }
 

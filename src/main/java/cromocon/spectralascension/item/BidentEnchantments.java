@@ -14,6 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Incantesimi "memorizzati" del bident tricromatico (componente spectral_ascension:bident_enchantments), gestiti
  * come la workstaff di Spectrum che ricorda il livello di Fortune quando passi a Silk Touch.
@@ -201,6 +204,28 @@ public record BidentEnchantments(ItemEnchantments base, ItemEnchantments ferocio
         }
         target.set(enchantment, level);
         return true;
+    }
+
+    /**
+     * Incantesimi del set che NON entrerebbero nella modalità per conflitto (stessa simulazione di {@link #tryApply}:
+     * si parte dalla base, nell'ordine del set; quelli che non superano il livello già presente non contano). Con
+     * {@code allowConflicts} (advancement di Spectrum) non ce n'è nessuno. Serve al menu del bident, che segna
+     * «(conflict)» anche per le modalità non attive.
+     */
+    public static List<Holder<Enchantment>> conflicting(ItemEnchantments base, ItemEnchantments set, boolean allowConflicts) {
+        List<Holder<Enchantment>> out = new ArrayList<>();
+        ItemEnchantments.Mutable result = new ItemEnchantments.Mutable(base);
+        for (Object2IntMap.Entry<Holder<Enchantment>> e : set.entrySet()) {
+            if (e.getIntValue() <= result.getLevel(e.getKey())) {
+                continue;
+            }
+            if (!allowConflicts && result.keySet().stream().anyMatch(o -> !o.equals(e.getKey()) && !Enchantment.areCompatible(o, e.getKey()))) {
+                out.add(e.getKey());
+                continue;
+            }
+            result.set(e.getKey(), e.getIntValue());
+        }
+        return out;
     }
 
     // ---------- Fusione ----------

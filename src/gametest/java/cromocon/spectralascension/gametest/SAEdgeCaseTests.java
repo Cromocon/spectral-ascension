@@ -179,7 +179,7 @@ public final class SAEdgeCaseTests {
                 "workstaff.message.9x9", "workstaff.message.foundry_on", "workstaff.message.foundry_on_fortune",
                 "workstaff.message.foundry_off", "workstaff.message.silk_touch_foundry_paused",
                 "workstaff.message.insertion_on", "workstaff.message.insertion_off",
-                "bident.mode", "bident.mode.off", "bident.mode.ferocious", "bident.mode.fractal", "bident.switch_hint", "bident.stored", "bident.inactive")) {
+                "bident.mode", "bident.mode.off", "bident.mode.ferocious", "bident.mode.fractal", "bident.switch_hint", "bident.desc.ferocious", "bident.desc.fractal", "workstaff.area_cost", "workstaff.area_free")) {
             String full = "item.spectral_ascension." + k;
             if (!en.has(full)) problems.add("manca la chiave inglese " + full);
         }
