@@ -82,12 +82,12 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
         int range = stack.getItem() instanceof SATools.Workstaff staff ? staff.getAoERange(stack) : 0;
         List<Entry> areas = new ArrayList<>();
         areas.add(area("1x1", range == 0, "item.spectrum.workstaff.gui.1x1", () -> select(WorkstaffOption.SELECT_1x1)));
-        areas.add(area("5x5", range == 2, "item.spectrum.workstaff.gui.5x5", () -> select(WorkstaffOption.SELECT_5x5)));
+        areas.add(area("5x5", range == 2, "item.spectrum.workstaff.gui.5x5", () -> select(WorkstaffOption.SELECT_5x5), cost(free, 2)));
         areas.add(area("7x7", range == 3, GUI + "7x7", () -> select(WorkstaffOption.SELECT_7x7), cost(free, 3)));
         if (WorkstaffOption.SELECT_9x9.allowedFor(tier)) {
             areas.add(area("9x9", range == 4, GUI + "9x9", () -> select(WorkstaffOption.SELECT_9x9), cost(true, 4)));
         }
-        areas.add(area("3x3", range == 1, "item.spectrum.workstaff.gui.3x3", () -> select(WorkstaffOption.SELECT_3x3)));
+        areas.add(area("3x3", range == 1, "item.spectrum.workstaff.gui.3x3", () -> select(WorkstaffOption.SELECT_3x3), cost(free, 1)));
         Page rangePage = new Page(areas, false);
 
         // --- Drop: Foundry (T7+), Inventory Insertion (T8+) ---
@@ -175,7 +175,7 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
 
     /**
      * Una voce dell'area: la misura nella casella, «Area 7x7» sotto. Tooltip: se è l'area attuale, «Select 7x7 mining mode
-     * (active)»; 7x7 e 9x9 (che hanno anche il costo) mostrano sempre il titolo.
+     * (active)»; le aree con il costo (tutte tranne 1x1) mostrano sempre il titolo e il costo.
      */
     private static Entry area(String size, boolean current, String titleKey, Runnable action, Component... extra) {
         List<Component> tip = new ArrayList<>();
