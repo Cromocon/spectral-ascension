@@ -95,9 +95,10 @@ public class SAArmorItem extends BedrockArmorItem {
 
     /**
      * Righe nostre del tooltip: in vista Dike del set e, per tier, fuoco (T7, T8) o volo (T9), poi «Shift: details»;
-     * con Shift quella riga sparisce e seguono potenziamento dell'amuleto, fuoco del T9 e accessori fusi.
+     * con Shift quella riga sparisce e seguono il fuoco del T9 e gli accessori fusi. Il Dike mostrato è il totale vero
+     * del set (potenziamento degli stivali compreso, {@link SAArmorSet#tooltipSetDike}): niente riga a parte sull'amuleto.
      */
-    public void addSetTooltip(ItemStack stack, List<Component> tooltip, boolean shift) {
+    private void addSetTooltip(ItemStack stack, List<Component> tooltip, boolean shift) {
         String key = "item." + SpectralAscension.MOD_ID + ".armor.tooltip.";
         // Dike reale del set: per gli stivali il loro potenziamento, per gli altri pezzi quello degli stivali indossati.
         tooltip.add(Component.translatable(key + "set_dike",
@@ -114,11 +115,6 @@ public class SAArmorItem extends BedrockArmorItem {
         if (!shift) {
             tooltip.add(Component.translatable(key + "shift_hint").withStyle(ChatFormatting.DARK_GRAY));
             return;
-        }
-        int bonus = SAArmorSet.bonus(stack);
-        if (bonus > 0) {
-            tooltip.add(Component.translatable(key + "dike_bonus",
-                    Component.literal("+" + SAArmorSet.setIncrease(bonus)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
         }
         if (tier == SATier.ALLOY) {
             tooltip.add(Component.translatable(key + "fire_immune").withStyle(ChatFormatting.BLUE));

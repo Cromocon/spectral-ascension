@@ -828,12 +828,6 @@ public final class SACraftTests {
             if (max != w.want()) problems.add(w.name() + ": Dike del set " + max + " invece di " + w.want());
             int shown = cromocon.spectralascension.item.SAArmorSet.tooltipSetDike(w.boots());
             if (shown != w.want()) problems.add(w.name() + ": il tooltip degli stivali dice " + shown + " invece di " + w.want());
-            // la riga del potenziamento sta sotto Shift (solo client): si chiede il tooltip dettagliato direttamente al pezzo
-            java.util.List<net.minecraft.network.chat.Component> detail = new java.util.ArrayList<>();
-            ((cromocon.spectralascension.item.SAArmorItem) w.boots().getItem()).addSetTooltip(w.boots(), detail, true);
-            boolean line = detail.stream()
-                    .anyMatch(cmp -> cmp.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().endsWith("armor.tooltip.dike_bonus"));
-            if (line != (cromocon.spectralascension.item.SAArmorSet.bonus(w.boots()) > 0)) problems.add(w.name() + ": riga del potenziamento nel tooltip " + (line ? "presente" : "assente"));
             report.add(w.name() + ": Dike del set " + max);
         }
         finish(helper, "potenziamento a Ink dello Shieldgrasp Amulet", problems, report);

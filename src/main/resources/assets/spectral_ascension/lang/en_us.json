@@ -227,7 +227,6 @@
   "book.spectral_ascension.guidebook.t8_equipment.argent_mace.text": "A pale flash from above, and the wind throws me back up toward the moon.",
   "item.spectral_ascension.prismatic_mace": "Prismatic Mace",
   "book.spectral_ascension.guidebook.t9_equipment.prismatic_mace.text": "These alloys make it light in my hand and terribly heavy when it lands. The wind it raises now throws me higher than I would ever dare to jump.",
-  "item.spectral_ascension.armor.tooltip.dike_bonus": "Shieldgrasp: %s Azure Dike",
   "book.spectral_ascension.guidebook.spectral_ascension.more.title": "Descent",
   "book.spectral_ascension.guidebook.spectral_ascension.more.text": "Gold in the ancient cities, green in the Nether, violet in the End. I carried each one home and watched my Spectrum gear take them in as if it had been waiting all along.\\\n\\\nThe last one was different. It did not shine. It *listened*.\\\n\\\n*Some doors only open from the far side of the bedrock.*",
   "book.spectral_ascension.guidebook.spectral_ascension.more.tip.text": "*Pro tip: the built-in resource pack \"Eternal Classics\" gives the equipment a different style. Switch it on in the resource packs menu.*",
@@ -245,7 +244,6 @@
   "book.spectral_ascension.guidebook.t7_equipment.armor_set.text": "While I was working the green metal into the helmet, along with an [Ashen Circlet](entry://equipment/trinkets/ashen_circlet), my boots slipped into the [Fusion Shrine](entry://general/fusion_shrine) too. Nothing got destroyed. Strangely, the experiment went well: the helmet took everything in, even something that was not its own. But the boots have lost some of their magic. I only hope I will not have to start over.\\\n\\\n*My experience ;(*\\\n\\\nWith all four pieces on, fire and [#](bb00bb)Lava[#]() no longer hurt me, I never catch fire, and in [#](bb00bb)Lava[#]() I move and see better. It seems to stay with every armor I make from this one.",
   "item.spectral_ascension.armor.tooltip.fire_immune": "Set: immune to fire and lava",
   "item.spectral_ascension.armor.tooltip.flight": "Set: flight, %s White Ink/s",
-  "item.spectral_ascension.armor.tooltip.flight_free": "Set: flight, no Ink",
   "advancements.spectral_ascension.the_scenic_route.title": "The Scenic Route",
   "advancements.spectral_ascension.the_scenic_route.description": "Make a Hoverblock from two blocks of gems instead of floatblocks.",
   "item.spectral_ascension.armor.tooltip.shift_hint": "Shift: details"

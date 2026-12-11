@@ -23,7 +23,7 @@
    "expect": "any",
    "commands": [
     "clear @s",
-    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots",
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots[spectrum:ink_storage={max_energy_total:0L,max_per_color:3276800L,stored_energy:{\"spectrum:blue\":3276800L}}]",
     "item replace entity @s hotbar.1 with spectral_ascension:umbral_boots",
     "item replace entity @s hotbar.2 with spectral_ascension:prismatic_boots[spectral_ascension:dike_bonus=20]",
     "item replace entity @s hotbar.3 with spectral_ascension:umbral_chestplate",
@@ -69,7 +69,7 @@
   },
   {
    "action": "screenshot",
-   "name": "tip_stivali_t6_base_s3"
+   "name": "tip_stivali_t6_bonus_base_s3"
   },
   {
    "action": "gui_click",
@@ -226,7 +226,7 @@
   },
   {
    "action": "screenshot",
-   "name": "tip_stivali_t6_shift_s3"
+   "name": "tip_stivali_t6_bonus_shift_s3"
   },
   {
    "action": "gui_click",
@@ -334,7 +334,7 @@
   },
   {
    "action": "screenshot",
-   "name": "tip_stivali_t6_base_s2"
+   "name": "tip_stivali_t6_bonus_base_s2"
   },
   {
    "action": "gui_click",
@@ -491,7 +491,7 @@
   },
   {
    "action": "screenshot",
-   "name": "tip_stivali_t6_shift_s2"
+   "name": "tip_stivali_t6_bonus_shift_s2"
   },
   {
    "action": "gui_click",
@@ -560,6 +560,150 @@
   {
    "action": "screenshot",
    "name": "tip_corazza_t9_shift_s2"
+  },
+  {
+   "action": "shift",
+   "value": false
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "shift",
+   "value": false
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t6_senza_bonus_base_s3"
+  },
+  {
+   "action": "shift",
+   "value": true
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t6_senza_bonus_shift_s3"
+  },
+  {
+   "action": "shift",
+   "value": false
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "item replace entity @s hotbar.0 with spectral_ascension:trichromatic_boots"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "open_screen",
+   "screen": "inventory"
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "shift",
+   "value": false
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t6_senza_bonus_base_s2"
+  },
+  {
+   "action": "shift",
+   "value": true
+  },
+  {
+   "action": "gui_click",
+   "offset": [
+    -72,
+    67
+   ],
+   "click": false,
+   "screen": "InventoryScreen"
+  },
+  {
+   "action": "wait",
+   "ticks": 4
+  },
+  {
+   "action": "screenshot",
+   "name": "tip_stivali_t6_senza_bonus_shift_s2"
   },
   {
    "action": "shift",

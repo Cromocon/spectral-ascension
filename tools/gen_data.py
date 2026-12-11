@@ -1964,16 +1964,14 @@ def main():
         for key, value in text.items():
             lang[code][f"gui.{MOD}.workstaff_menu.{key}"] = value
     lang["en_us"][f"item.{MOD}.armor.tooltip.set_dike"] = "Set: %s Azure Dike"
-    # Stivali con lo Shieldgrasp Amulet potenziato a Ink (SAArmorSet, componente dike_bonus): %s = Dike in più del set.
-    lang["en_us"][f"item.{MOD}.armor.tooltip.dike_bonus"] = "Shieldgrasp: %s Azure Dike"
     # Effetti degli accessori fusi dopo il T6 (SAArmorPowers): Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
     lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set: immune to fire and lava"
     lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Set: flight, %s White Ink/s"
     # Riga «Shift: details» dei pezzi d'armatura (come press_shift_for_more di Spectrum): le righe di dettaglio compaiono con Shift.
     lang["en_us"][f"item.{MOD}.armor.tooltip.shift_hint"] = "Shift: details"
-    lang["en_us"][f"item.{MOD}.armor.tooltip.flight_free"] = "Set: flight, no Ink"
-    for code in ("en_us",):  # tooltip rimosso (protezione a Ink dell'armatura eliminata)
-        lang[code].pop(f"item.{MOD}.armor.tooltip.ink_protection", None)
+    for code in ("en_us",):  # tooltip rimossi (protezione a Ink dell'armatura eliminata; riga dell'amuleto, volo gratis mai usato)
+        for gone in ("ink_protection", "dike_bonus", "flight_free"):
+            lang[code].pop(f"item.{MOD}.armor.tooltip.{gone}", None)
     lang["en_us"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
         "Set: fused Dike trinkets off"
     # Bident (SABident): modalità nel tooltip e nel messaggio sopra la hotbar; "stored" = set dell'altra modalità,
