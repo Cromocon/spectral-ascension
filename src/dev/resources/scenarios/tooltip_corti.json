@@ -1,6 +1,6 @@
 // Tooltip e messaggi accorciati (design/tooltip_revisione_v2_2026-12-11.md, sezione FINALE). Solo sviluppo.
 {
- "description": "Tooltip corti (revisione 2026-12-11): armatura con e senza Shift, workstaff T9 spenta/con Silk Touch/T8, bident, menu del bident, messaggi sulla barra (menu workstaff e scavo ad area); GUI scale 3 e 2",
+ "description": "Tooltip corti (revisione 2026-12-11): armatura, workstaff T9 spenta/con Silk Touch/T8, bident, menu del bident, messaggi sulla barra (menu workstaff e scavo ad area); GUI scale 3 e 2",
  "stop_on_fail": false,
  "steps": [
   {
@@ -49,10 +49,6 @@
   {
    "action": "wait",
    "ticks": 8
-  },
-  {
-   "action": "shift",
-   "value": false
   },
   {
    "action": "gui_click",
@@ -208,99 +204,6 @@
    "name": "tip_corazza_t9_base_s3"
   },
   {
-   "action": "shift",
-   "value": true
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -72,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_stivali_t6_bonus_shift_s3"
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -54,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_stivali_t7_shift_s3"
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -36,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_stivali_t9_bonus_shift_s3"
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -18,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_corazza_t7_shift_s3"
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    72,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_corazza_t9_shift_s3"
-  },
-  {
-   "action": "shift",
-   "value": false
-  },
-  {
    "action": "close_screen"
   },
   {
@@ -314,10 +217,6 @@
   {
    "action": "wait",
    "ticks": 8
-  },
-  {
-   "action": "shift",
-   "value": false
   },
   {
    "action": "gui_click",
@@ -473,99 +372,6 @@
    "name": "tip_corazza_t9_base_s2"
   },
   {
-   "action": "shift",
-   "value": true
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -72,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_stivali_t6_bonus_shift_s2"
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -54,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_stivali_t7_shift_s2"
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -36,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_stivali_t9_bonus_shift_s2"
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -18,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_corazza_t7_shift_s2"
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    72,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_corazza_t9_shift_s2"
-  },
-  {
-   "action": "shift",
-   "value": false
-  },
-  {
    "action": "close_screen"
   },
   {
@@ -592,10 +398,6 @@
    "ticks": 8
   },
   {
-   "action": "shift",
-   "value": false
-  },
-  {
    "action": "gui_click",
    "offset": [
     -72,
@@ -611,31 +413,6 @@
   {
    "action": "screenshot",
    "name": "tip_stivali_t6_senza_bonus_base_s3"
-  },
-  {
-   "action": "shift",
-   "value": true
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -72,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_stivali_t6_senza_bonus_shift_s3"
-  },
-  {
-   "action": "shift",
-   "value": false
   },
   {
    "action": "close_screen"
@@ -664,10 +441,6 @@
    "ticks": 8
   },
   {
-   "action": "shift",
-   "value": false
-  },
-  {
    "action": "gui_click",
    "offset": [
     -72,
@@ -683,31 +456,6 @@
   {
    "action": "screenshot",
    "name": "tip_stivali_t6_senza_bonus_base_s2"
-  },
-  {
-   "action": "shift",
-   "value": true
-  },
-  {
-   "action": "gui_click",
-   "offset": [
-    -72,
-    67
-   ],
-   "click": false,
-   "screen": "InventoryScreen"
-  },
-  {
-   "action": "wait",
-   "ticks": 4
-  },
-  {
-   "action": "screenshot",
-   "name": "tip_stivali_t6_senza_bonus_shift_s2"
-  },
-  {
-   "action": "shift",
-   "value": false
   },
   {
    "action": "close_screen"

@@ -245,6 +245,5 @@
   "item.spectral_ascension.armor.tooltip.fire_immune": "Set: immune to fire and lava",
   "item.spectral_ascension.armor.tooltip.flight": "Set: flight, %s White Ink/s",
   "advancements.spectral_ascension.the_scenic_route.title": "The Scenic Route",
-  "advancements.spectral_ascension.the_scenic_route.description": "Make a Hoverblock from two blocks of gems instead of floatblocks.",
-  "item.spectral_ascension.armor.tooltip.shift_hint": "Shift: details"
+  "advancements.spectral_ascension.the_scenic_route.description": "Make a Hoverblock from two blocks of gems instead of floatblocks."
 }

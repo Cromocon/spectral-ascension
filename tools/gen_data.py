@@ -1967,10 +1967,8 @@ def main():
     # Effetti degli accessori fusi dopo il T6 (SAArmorPowers): Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
     lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set: immune to fire and lava"
     lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Set: flight, %s White Ink/s"
-    # Riga «Shift: details» dei pezzi d'armatura (come press_shift_for_more di Spectrum): le righe di dettaglio compaiono con Shift.
-    lang["en_us"][f"item.{MOD}.armor.tooltip.shift_hint"] = "Shift: details"
     for code in ("en_us",):  # tooltip rimossi (protezione a Ink dell'armatura eliminata; riga dell'amuleto, volo gratis mai usato)
-        for gone in ("ink_protection", "dike_bonus", "flight_free"):
+        for gone in ("ink_protection", "dike_bonus", "flight_free", "shift_hint"):
             lang[code].pop(f"item.{MOD}.armor.tooltip.{gone}", None)
     lang["en_us"][f"item.{MOD}.armor.tooltip.trinkets_disabled"] = \
         "Set: fused Dike trinkets off"
