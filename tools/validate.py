@@ -98,7 +98,7 @@ ADVS = {os.path.relpath(p, os.path.join(RES, f"data/{MOD}/advancement"))[:-5].re
 RECIPES = {os.path.relpath(p, os.path.join(RES, f"data/{MOD}/recipe"))[:-5].replace(os.sep, "/")
            for p in walk(f"data/{MOD}/recipe") if p.endswith(".json")}
 LANG = {}
-for lang in ("en_us", "it_it"):
+for lang in ("en_us",):
     LANG[lang] = load_json(os.path.join(RES, f"assets/{MOD}/lang/{lang}.json")) or {}
 
 
@@ -656,11 +656,6 @@ for _name in sorted(os.listdir(os.path.join(RES, f"data/{MOD}/worldgen/placed_fe
         err(f"mining_dim/{_ore}: manca la condizione mod_loaded allthemodium")
     if {"type": f"{MOD}:mining_dimension_ores"} not in _bm.get("neoforge:conditions", []):
         err(f"mining_dim/{_ore}: manca la condizione {MOD}:mining_dimension_ores (config)")
-
-# ---------- Lingue allineate ----------
-
-for k in set(LANG["en_us"]) ^ set(LANG["it_it"]):
-    err(f"traduzione presente solo in {'en_us' if k in LANG['en_us'] else 'it_it'}: {k}")
 
 print(f"Item: {len(ITEMS)} · Ricette: {len(RECIPES)} · Advancement: {len(ADVS)}")
 for w in warnings:

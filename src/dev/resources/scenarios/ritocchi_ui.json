@@ -1,6 +1,6 @@
-// Ritocchi UI della release 1.2.0: Bottino, Drop T8, Ink bianco nel libro. Lingua = options.txt. Solo sviluppo.
+// Ritocchi UI della release 1.2.0: Bottino, Drop T8, Ink bianco nel libro. Solo sviluppo.
 {
- "description": "Tre ritocchi UI: etichetta Bottino (workstaff, Incantesimi), pulsanti del menu Drop T8, Ink bianco nel libro (T9, set completo); GUI scale 3 e 2, nella lingua di options.txt",
+ "description": "Tre ritocchi UI: etichetta Bottino (workstaff, Incantesimi), pulsanti del menu Drop T8, Ink bianco nel libro (T9, set completo); GUI scale 3 e 2",
  "stop_on_fail": false,
  "steps": [
   {

@@ -115,22 +115,19 @@ public final class SAEdgeCaseTests {
                     "_glass_oversized", "_topaz_oversized", "_amethyst_oversized", "_citrine_oversized", "_onyx_oversized", "_moonstone_oversized"));
 
     /**
-     * Ogni oggetto: nome in inglese e in italiano, modello, ogni modello degli override (stati) e ogni texture nostra
+     * Ogni oggetto: nome in inglese, modello, ogni modello degli override (stati) e ogni texture nostra
      * che i modelli usano. Armatura: 20 fotogrammi indossati per tier (40 l'Alloy). Chiavi di traduzione dei tooltip.
      */
     @GameTest(template = EMPTY)
     public static void assets_and_names(GameTestHelper helper) throws IOException {
         List<String> problems = new ArrayList<>();
         JsonObject en = json("assets/spectral_ascension/lang/en_us.json");
-        JsonObject it = json("assets/spectral_ascension/lang/it_it.json");
         int models = 0, textures = 0;
         for (var holder : SAItems.all()) {
             Item item = holder.get();
             String id = id(item);
             String key = item.getDescriptionId();
             if (!en.has(key) || en.get(key).getAsString().isBlank()) problems.add(id + ": manca il nome inglese " + key);
-            if (!it.has(key) || it.get(key).getAsString().isBlank()) problems.add(id + ": manca il nome italiano " + key);
-            if (en.has(key) && it.has(key) && en.get(key).equals(it.get(key)) && !id.contains("workstaff")) problems.add(id + ": nome italiano uguale all'inglese");
             Set<String> seen = new HashSet<>();
             List<String> todo = new ArrayList<>(List.of("spectral_ascension:item/" + id));
             while (!todo.isEmpty()) {
@@ -185,7 +182,6 @@ public final class SAEdgeCaseTests {
                 "bident.mode", "bident.mode.off", "bident.mode.ferocious", "bident.mode.fractal", "bident.switch_hint", "bident.stored", "bident.inactive")) {
             String full = "item.spectral_ascension." + k;
             if (!en.has(full)) problems.add("manca la chiave inglese " + full);
-            if (!it.has(full)) problems.add("manca la chiave italiana " + full);
         }
         finish(helper, "nomi, modelli e texture", problems, List.of(SAItems.all().size() + " oggetti, " + models + " modelli e "
                 + textures + " riferimenti a texture controllati, armatura 3 × 20 + 40 (Alloy) fotogrammi"));
@@ -284,13 +280,12 @@ public final class SAEdgeCaseTests {
     /**
      * Voci del guidebook (checklist §A): per ogni tier la voce è sbloccata dal tier; ogni oggetto ha una pagina ricetta
      * del tipo giusto (Fusion Shrine / Pedestal) con la ricetta che esiste e la condizione = l'advancement
-     * dell'oggetto, lo stesso della ricetta; tutte le chiavi di testo esistono in inglese e in italiano.
+     * dell'oggetto, lo stesso della ricetta; tutte le chiavi di testo esistono in inglese.
      */
     @GameTest(template = EMPTY)
     public static void guidebook_pages(GameTestHelper helper) throws IOException {
         List<String> problems = new ArrayList<>();
         JsonObject en = json("assets/spectral_ascension/lang/en_us.json");
-        JsonObject it = json("assets/spectral_ascension/lang/it_it.json");
         var manager = helper.getLevel().getServer().getRecipeManager();
         int pages = 0;
         for (SATier tier : List.of(SATier.T6, SATier.T7, SATier.T8, SATier.ALLOY)) {
@@ -309,7 +304,6 @@ public final class SAEdgeCaseTests {
                     if (page.has(field)) {
                         String key = page.get(field).getAsString();
                         if (!en.has(key) && !key.startsWith("item.spectrum.")) problems.add(t + ": chiave inglese mancante " + key);
-                        if (!it.has(key) && !key.startsWith("item.spectrum.")) problems.add(t + ": chiave italiana mancante " + key);
                     }
                 }
                 if (page.has("recipe_id")) byRecipe.put(page.get("recipe_id").getAsString(), page);

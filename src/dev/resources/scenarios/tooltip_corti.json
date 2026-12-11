@@ -1,6 +1,6 @@
-// Tooltip e messaggi accorciati (design/tooltip_revisione_v2_2026-12-11.md, sezione FINALE). Lingua = options.txt. Solo sviluppo.
+// Tooltip e messaggi accorciati (design/tooltip_revisione_v2_2026-12-11.md, sezione FINALE). Solo sviluppo.
 {
- "description": "Tooltip corti (revisione 2026-12-11): armatura con e senza Shift, workstaff T9 spenta/con Silk Touch/T8, bident, menu del bident, messaggi sulla barra (menu workstaff e scavo ad area); GUI scale 3 e 2, nella lingua di options.txt",
+ "description": "Tooltip corti (revisione 2026-12-11): armatura con e senza Shift, workstaff T9 spenta/con Silk Touch/T8, bident, menu del bident, messaggi sulla barra (menu workstaff e scavo ad area); GUI scale 3 e 2",
  "stop_on_fail": false,
  "steps": [
   {
