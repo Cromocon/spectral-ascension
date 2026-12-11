@@ -275,8 +275,9 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
     private int hovered(Layout l, double mouseX, double mouseY) {
         Page page = pages.peek();
         double x = mouseX - l.cx(), y = mouseY - l.cy();
+        int half = WorkstaffMenuLayout.boxSize(l.v().length) / 2;
         for (int i = 0; i < l.v().length; i++) {
-            if (Math.abs(x - l.v()[i][0]) <= WorkstaffMenuLayout.BOX / 2 && Math.abs(y - l.v()[i][1]) <= WorkstaffMenuLayout.BOX / 2) {
+            if (Math.abs(x - l.v()[i][0]) <= half && Math.abs(y - l.v()[i][1]) <= half) {
                 return i;
             }
         }
@@ -333,6 +334,28 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     }
 
+    /**
+     * Casella di Spectrum (38×38 a (10,0) della texture) disegnata di lato {@code size}: a 38 è la texture com'è; più piccola,
+     * i 9 px degli angoli e dei bordi restano interi e si accorcia il tratto di mezzo, così la cornice non si sfoca.
+     */
+    private static void drawBox(GuiGraphics g, int x, int y, int size) {
+        var tex = QuickNavigationGridScreen.BACKGROUND;
+        int c = 9, mid = WorkstaffMenuLayout.BOX - 2 * c, inner = size - 2 * c;
+        if (inner == mid) {
+            g.blit(tex, x, y, 10, 0, size, size);
+            return;
+        }
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                int dx = col == 0 ? 0 : col == 1 ? c : size - c, dw = col == 1 ? inner : c;
+                int dy = row == 0 ? 0 : row == 1 ? c : size - c, dh = row == 1 ? inner : c;
+                int u = 10 + (col == 0 ? 0 : col == 1 ? c : c + mid), v = row == 0 ? 0 : row == 1 ? c : c + mid;
+                int uw = col == 1 ? mid : c, vh = row == 1 ? mid : c;
+                g.blit(tex, x + dx, y + dy, dw, dh, u, v, uw, vh, 256, 256);
+            }
+        }
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -348,16 +371,17 @@ public class SAWorkstaffScreen extends AbstractContainerScreen<WorkstaffMenu> {
             graphics.drawCenteredString(font, back.inner(), x + 14, y + 10, color);
             graphics.drawCenteredString(font, back.label(), x + 14, y + 34, color);
         }
+        int size = WorkstaffMenuLayout.boxSize(l.v().length);
         for (int i = 0; i < l.v().length; i++) {
             Entry e = page.options().get(i);
-            int x = l.cx() + l.v()[i][0] - 19, y = l.cy() + l.v()[i][1] - 19;
-            graphics.blit(QuickNavigationGridScreen.BACKGROUND, x, y, 10, 0, 38, 38);
+            int x = l.cx() + l.v()[i][0] - size / 2, y = l.cy() + l.v()[i][1] - size / 2;
+            drawBox(graphics, x, y, size);
             if (e.icon() != null) {
-                graphics.renderItem(e.icon(), x + 10, y + 10);
+                graphics.renderItem(e.icon(), x + (size - 18) / 2, y + (size - 18) / 2);
             } else {
-                graphics.drawCenteredString(font, e.inner(), x + 19, y + 15, color);
+                graphics.drawCenteredString(font, e.inner(), x + size / 2, y + (size - 8) / 2, color);
             }
-            graphics.drawCenteredString(font, e.label(), x + 19, y + 40, color);
+            graphics.drawCenteredString(font, e.label(), x + size / 2, y + size + 2, color);
         }
         if (l.controlsY() >= 0) {
             graphics.drawCenteredString(font, CONTROLS_1, l.cx(), l.controlsY(), color);

@@ -53,10 +53,12 @@ class WorkstaffMenuLayoutTest {
         assertTrue(b >= r && b <= r + WorkstaffMenuLayout.BREATHING, "da " + r + " a " + b);
         assertEquals(r + WorkstaffMenuLayout.BREATHING, b, "qui c'è posto per tutti i 4 px");
         assertTrue(WorkstaffMenuLayout.rects(b, labels, 41).stream().allMatch(a -> a[0] >= bounds[0] && a[2] <= bounds[2]));
-        int[] tight = {-240, -135, 239, 113}; // 4 etichette da 112 px a GUI 4: r = 83 è già al limite, si allarga di 1 px al massimo
+        int[] tight = {-240, -135, 239, 113}; // 4 etichette da 112 px a GUI 4: poco margine, si allarga solo finché sta nei limiti
         int[] wide = {112, 112, 112, 112};
         int rt = WorkstaffMenuLayout.radius(wide, 41, tight);
-        assertTrue(WorkstaffMenuLayout.breathe(rt, wide, 41, tight) - rt <= 1);
+        int bt = WorkstaffMenuLayout.breathe(rt, wide, 41, tight);
+        assertTrue(bt >= rt && bt <= rt + WorkstaffMenuLayout.BREATHING);
+        assertTrue(WorkstaffMenuLayout.rects(bt, wide, 41).stream().allMatch(a -> a[0] >= tight[0] && a[1] >= tight[1] && a[2] <= tight[2] && a[3] <= tight[3]));
     }
 
     /**
@@ -100,5 +102,23 @@ class WorkstaffMenuLayoutTest {
         assertEquals(1, WorkstaffMenuLayout.pick(v, 1, 0));
         assertEquals(3, WorkstaffMenuLayout.pick(v, 0, 1)); // pari merito tra le due voci in basso: l'ultima in senso orario
         assertEquals(4, WorkstaffMenuLayout.pick(v, -1, 0));
+    }
+
+    /**
+     * Le caselle delle voci si rimpiccioliscono col numero di voci, ma di poco: 1-2 voci come Spectrum (38), poi 37, 36, 34;
+     * un passo vale al massimo 2 px (niente salti fra il quadrato del T7/T8 e il pentagono del T9), con 5 voci restano più
+     * larghe di «Indietro» di almeno 6 px e contengono l'icona da 16 con 8 px di bordo per lato.
+     */
+    @Test
+    void boxesShrinkSlowlyWithMoreEntries() {
+        assertEquals(WorkstaffMenuLayout.BOX, WorkstaffMenuLayout.boxSize(1));
+        assertEquals(WorkstaffMenuLayout.BOX, WorkstaffMenuLayout.boxSize(2));
+        for (int n = 2; n <= 5; n++) {
+            int step = WorkstaffMenuLayout.boxSize(n - 1) - WorkstaffMenuLayout.boxSize(n);
+            assertTrue(step >= 0 && step <= 2, "da " + (n - 1) + " a " + n + " voci il lato cambia di " + step);
+        }
+        assertTrue(WorkstaffMenuLayout.boxSize(5) >= WorkstaffMenuLayout.SMALL + 6, "5 voci: troppo vicine a «Indietro»");
+        assertTrue(WorkstaffMenuLayout.boxSize(5) >= 16 + 2 * 8, "5 voci: l'icona non entra con il bordo");
+        assertTrue(WorkstaffMenuLayout.boxSize(4) - WorkstaffMenuLayout.boxSize(5) <= 2);
     }
 }

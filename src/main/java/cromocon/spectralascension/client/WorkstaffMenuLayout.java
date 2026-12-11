@@ -12,6 +12,7 @@ import java.util.List;
  * piccolo 28×28 (etichetta 20 px sotto), o il puntino 10×10 della griglia principale (senza etichetta).
  */
 public final class WorkstaffMenuLayout {
+    /** Lato della casella della texture di Spectrum (e delle pagine con 1 o 2 voci); con più voci si disegna più piccola, vedi {@link #boxSize}. */
     public static final int BOX = 38;
     public static final int SMALL = 28;
     public static final int DOT = 10;
@@ -20,6 +21,20 @@ public final class WorkstaffMenuLayout {
     private static final int LINE = 9;
 
     private WorkstaffMenuLayout() {
+    }
+
+    /**
+     * Lato delle caselle delle voci (non di «Indietro» né del puntino) in una pagina con n voci: più voci ci sono, più
+     * piccole sono, ma di pochi pixel per passo: 1-2 voci 38 (come Spectrum), 3 → 37, 4 → 36, 5 → 34. Con 5 voci
+     * restano comunque 6 px più larghe di «Indietro» (28) e contengono l'icona da 16 con 9 px di bordo per lato.
+     */
+    public static int boxSize(int n) {
+        return switch (n) {
+            case 0, 1, 2 -> BOX;
+            case 3 -> 37;
+            case 4 -> 36;
+            default -> 34;
+        };
     }
 
     /** Vertici [dx, dy] delle n voci a distanza r dal centro (arrotondati all'intero). */
@@ -59,9 +74,10 @@ public final class WorkstaffMenuLayout {
     public static List<int[]> rects(int r, int[] labels, int centerLabel) {
         List<int[]> out = new ArrayList<>();
         int[][] v = vertices(labels.length, r);
+        int size = boxSize(labels.length);
         for (int i = 0; i < v.length; i++) {
-            out.add(box(v[i][0], v[i][1], BOX));
-            out.add(label(v[i][0], v[i][1] + BOX / 2 + 2, labels[i]));
+            out.add(box(v[i][0], v[i][1], size));
+            out.add(label(v[i][0], v[i][1] + size / 2 + 2, labels[i]));
         }
         if (centerLabel < 0) {
             out.add(box(0, 0, DOT));

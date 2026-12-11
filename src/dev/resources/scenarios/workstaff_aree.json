@@ -1,6 +1,6 @@
-// Pagina Area del menu della workstaff: quadrato (T7, T8) e pentagono (T9). Solo sviluppo.
+// Pagine del menu della workstaff: principale (4 voci), Area (quadrato T7/T8, pentagono T9), Drop (1-2 voci). Solo sviluppo.
 {
- "description": "Menu della workstaff, pagina Area (tutte le aree del tier sui vertici di un poligono): T7, T8, T9 a GUI scale 3 e 2, T9 anche a 4 (su 1280x720 Minecraft tiene 3)",
+ "description": "Menu della workstaff, tutte le pagine (principale, Area, Drop) per T7, T8 e T9 a GUI scale 3 e 2: dimensione delle caselle in funzione del numero di voci",
  "stop_on_fail": false,
  "steps": [
   {
@@ -23,19 +23,65 @@
    "action": "command",
    "expect": "any",
    "commands": [
-    "item replace entity @s hotbar.1 with spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8,'spectrum:foundry':1}}]"
+    "item replace entity @s hotbar.1 with spectral_ascension:argent_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':8,'minecraft:efficiency':8,'spectrum:foundry':1,'spectrum:inventory_insertion':1}}]"
    ]
   },
   {
    "action": "command",
    "expect": "any",
    "commands": [
-    "item replace entity @s hotbar.2 with spectral_ascension:prismatic_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':11,'minecraft:efficiency':12,'spectrum:foundry':1}}]"
+    "item replace entity @s hotbar.2 with spectral_ascension:prismatic_workstaff[minecraft:enchantments={levels:{'minecraft:fortune':11,'minecraft:efficiency':12,'spectrum:foundry':1,'spectrum:inventory_insertion':1}}]"
    ]
   },
   {
    "action": "wait",
    "ticks": 10
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "principale_t7_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
   },
   {
    "action": "gui_scale",
@@ -118,6 +164,114 @@
    "action": "gui_click",
    "screen": "SAWorkstaffScreen",
    "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "drop_t7_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "principale_t7_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
     0,
     -64
    ]
@@ -133,6 +287,114 @@
   {
    "action": "screenshot",
    "name": "aree_t7_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 0
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "drop_t7_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "principale_t8_s3"
   },
   {
    "action": "close_screen"
@@ -226,6 +488,114 @@
    "action": "gui_click",
    "screen": "SAWorkstaffScreen",
    "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "drop_t8_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "principale_t8_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
     0,
     -64
    ]
@@ -241,6 +611,114 @@
   {
    "action": "screenshot",
    "name": "aree_t8_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 1
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "drop_t8_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "principale_t9_s3"
   },
   {
    "action": "close_screen"
@@ -334,6 +812,114 @@
    "action": "gui_click",
    "screen": "SAWorkstaffScreen",
    "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
+    0,
+    64
+   ]
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "drop_t9_s3"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 6
+  },
+  {
+   "action": "screenshot",
+   "name": "principale_t9_s2"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "sneak",
+   "value": false
+  },
+  {
+   "action": "wait",
+   "ticks": 5
+  },
+  {
+   "action": "gui_scale",
+   "value": 2
+  },
+  {
+   "action": "hold",
+   "slot": 2
+  },
+  {
+   "action": "wait",
+   "ticks": 8
+  },
+  {
+   "action": "sneak",
+   "value": true
+  },
+  {
+   "action": "use_item"
+  },
+  {
+   "action": "assert_screen",
+   "screen": "SAWorkstaffScreen"
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
     0,
     -64
    ]
@@ -388,13 +974,21 @@
    "action": "gui_click",
    "screen": "SAWorkstaffScreen",
    "offset": [
+    -64,
+    0
+   ]
+  },
+  {
+   "action": "gui_click",
+   "screen": "SAWorkstaffScreen",
+   "offset": [
     0,
-    -64
+    64
    ]
   },
   {
    "action": "gui_scale",
-   "value": 4
+   "value": 2
   },
   {
    "action": "wait",
@@ -402,7 +996,7 @@
   },
   {
    "action": "screenshot",
-   "name": "aree_t9_s4"
+   "name": "drop_t9_s2"
   },
   {
    "action": "close_screen"
