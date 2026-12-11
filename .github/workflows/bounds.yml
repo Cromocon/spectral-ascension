@@ -33,7 +33,9 @@ jobs:
             check_args: ''
           - name: spectrum-latest
             spectrum: latest
-            gradle_args: ''
+            # Spectrum 1.13.1 refuses to load with Modonomicon 1.123.0 (the dev dependency in gradle.properties,
+            # the version of the instance): it needs 1.123.2. -P overrides gradle.properties, only for this entry.
+            gradle_args: -Pmodonomicon_version=1.123.2
             check_args: ''
           - name: area-budget
             # SAMeasureTests adds GameTests to the run: the number is not the one in tools/gametest_count.txt.
