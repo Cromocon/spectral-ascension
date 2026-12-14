@@ -8,6 +8,8 @@ import cromocon.spectralascension.registry.SAItems;
 import de.dafuqs.spectrum.api.ink.InkPowered;
 import de.dafuqs.spectrum.api.ink.color.InkColors;
 import de.dafuqs.spectrum.attachment_types.AzureDikeAttachmentType;
+import de.dafuqs.spectrum.attachment_types.PrimordialFireAttachmentType;
+import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
 import de.dafuqs.spectrum.items.trinkets.SpectrumCurioItem;
 import de.dafuqs.spectrum.registries.SpectrumItems;
 import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
@@ -513,6 +515,115 @@ public final class SAArmorPowerTests {
         }
         report.add("16 pezzi non lasciano congelare, " + ours + " oggetti nella lista nera del Replicator");
         finish(helper, "tag freeze_immune_wearables e replicator_blacklist", problems, report);
+    }
+
+    /**
+     * Revisione G3-1: col set T9 la caduta fa danno solo se l'Ink drenabile non basta per un decollo. Senza Ink: con il
+     * Dike scarico si perde vita, con il Dike carico il potere del Puff Circlet la annulla (2 Dike, come in Spectrum);
+     * con l'Ink o con un'altra fonte di volo nessun danno (e il Dike non si tocca).
+     */
+    @GameTest(template = EMPTY)
+    public static void prismatic_set_fall_damage(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+        unlockInk(helper, player);
+        wear(player, SATier.ALLOY);
+        tick(player, 1);
+        if (!player.mayFly()) problems.add("set T9: volo non concesso");
+        var dike = player.getData(AzureDikeAttachmentType.ATTACHMENT_TYPE);
+
+        float lost = fall(player);
+        if (lost <= 0) problems.add("senza Ink e senza Dike: la caduta non fa danno");
+        report.add("senza Ink, Dike scarico: -" + lost + " vita");
+        // il moltiplicatore della caduta resta quello del blocco: fieno (0,2) attutisce, slime (0) annulla
+        float hay = fall(player, 0.2F), slime = fall(player, 0F);
+        if (hay >= lost || slime != 0) problems.add("fieno -" + hay + " e slime -" + slime + " contro -" + lost);
+        for (int i = 0; i < 4000 && dike.getCurrentCharges() < dike.getMaxCharges(); i++) dike.serverTick(player);
+        float before = dike.getCurrentCharges();
+        lost = fall(player);
+        if (lost != 0 || before - dike.getCurrentCharges() != 2F) problems.add("senza Ink, Dike carico: -" + lost + " vita, -" + (before - dike.getCurrentCharges()) + " Dike");
+
+        player.getInventory().setItem(9, fullPalette());
+        before = dike.getCurrentCharges();
+        lost = fall(player);
+        if (lost != 0 || dike.getCurrentCharges() != before) problems.add("con l'Ink: -" + lost + " vita, Dike " + before + " → " + dike.getCurrentCharges());
+
+        player.getInventory().items.clear();
+        var flight = player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+        flight.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SpectralAscension.id("test_other_flight"), 1,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        lost = fall(player);
+        if (lost != 0 || dike.getCurrentCharges() != before) problems.add("con un'altra fonte di volo: -" + lost + " vita");
+        if (!flight.hasModifier(SpectralAscension.id("prismatic_set_flight"))) problems.add("il nostro modificatore non è tornato");
+        report.add("Dike carico: -2 Dike e niente danno; con Ink o un altro volo nessun danno");
+        finish(helper, "caduta col set T9", problems, report);
+    }
+
+    /** Vita persa in una caduta di 10 blocchi (il giocatore torna sano dopo). */
+    private static float fall(ServerPlayer player) {
+        return fall(player, 1F);
+    }
+
+    private static float fall(ServerPlayer player, float multiplier) {
+        player.setHealth(player.getMaxHealth());
+        player.invulnerableTime = 0;
+        player.causeFallDamage(10F, multiplier, player.level().damageSources().fall());
+        float lost = player.getMaxHealth() - player.getHealth();
+        player.setHealth(player.getMaxHealth());
+        return lost;
+    }
+
+    /**
+     * Primordial Fire col set T7+ (utente 2026-12-14): come l'Ashen Circlet lo spegne con la sua ricarica (sull'elmo), e
+     * il danno resta pieno; col T6 niente; con un circlet vero addosso lo fa lui.
+     */
+    @GameTest(template = EMPTY)
+    public static void armor_primordial_fire(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        float full = 0.1F * player.getMaxHealth();
+        for (SATier tier : List.of(SATier.T6, SATier.T7, SATier.ALLOY)) {
+            wear(player, tier);
+            float damage = PrimordialFireAttachmentType.getDamage(player);
+            if (damage != full) problems.add("set " + tier + ": danno del Primordial Fire " + damage + " invece di " + full);
+        }
+
+        wear(player, SATier.T7);
+        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+        ready(helmet, helper);
+        burn(player);
+        if (PrimordialFireAttachmentType.isOnPrimordialFire(player)) problems.add("set T7: non spegne il Primordial Fire");
+        if (helmet.getOrDefault(SpectrumDataComponentTypes.LAST_COOLDOWN_START, 0L) != helper.getLevel().getGameTime()) problems.add("ricarica non partita");
+        burn(player);
+        if (!PrimordialFireAttachmentType.isOnPrimordialFire(player)) problems.add("set T7: spegne anche durante la ricarica");
+
+        wear(player, SATier.T6);
+        ready(player.getItemBySlot(EquipmentSlot.HEAD), helper);
+        burn(player);
+        if (!PrimordialFireAttachmentType.isOnPrimordialFire(player)) problems.add("set T6: spegne il Primordial Fire");
+
+        ServerPlayer real = mockPlayer(helper);
+        real.setGameMode(GameType.SURVIVAL);
+        CuriosApi.getCuriosInventory(real).orElseThrow().setEquippedCurio("head", 0, new ItemStack(SpectrumItems.ASHEN_CIRCLET.get()));
+        wear(real, SATier.T7);
+        ready(real.getItemBySlot(EquipmentSlot.HEAD), helper);
+        burn(real);
+        if (!PrimordialFireAttachmentType.isOnPrimordialFire(real)) problems.add("con un circlet vero: ha spento anche il set");
+        report.add("danno pieno " + full + "; T7 spegne e ricarica, T6 no, col circlet vero ci pensa lui");
+        finish(helper, "Primordial Fire col set", problems, report);
+    }
+
+    /** Ricarica finita sull'elmo (un elmo senza storia conta la ricarica dall'inizio del mondo, come il circlet). */
+    private static void ready(ItemStack helmet, GameTestHelper helper) {
+        helmet.set(SpectrumDataComponentTypes.LAST_COOLDOWN_START, helper.getLevel().getGameTime() - de.dafuqs.spectrum.items.trinkets.AshenCircletItem.COOLDOWN_TICKS);
+    }
+
+    private static void burn(ServerPlayer player) {
+        PrimordialFireAttachmentType.setPrimordialFireTicks(player, 200);
+        SAArmorPowers.putOutPrimordialFire(new PlayerTickEvent.Post(player));
     }
 
     /** Armatura totale per tier (elmo + petto + gambali + stivali): 36 / 46 / 58 / 72 (difesa-dike.md, 2026-12-04). */

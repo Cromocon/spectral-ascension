@@ -3,14 +3,20 @@ package cromocon.spectralascension.item;
 import cromocon.spectralascension.SpectralAscension;
 import de.dafuqs.spectrum.api.ink.InkPowered;
 import de.dafuqs.spectrum.api.ink.color.InkColors;
+import de.dafuqs.spectrum.attachment_types.PrimordialFireAttachmentType;
 import de.dafuqs.spectrum.items.trinkets.AshenCircletItem;
 import de.dafuqs.spectrum.items.trinkets.RingOfAerialGraceItem;
+import de.dafuqs.spectrum.items.trinkets.SpectrumCurioItem;
+import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
 import de.dafuqs.spectrum.registries.SpectrumItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +35,9 @@ import java.util.WeakHashMap;
  * <ul>
  *   <li><b>T6+ (Puff Circlet nell'elmo T6):</b> i poteri del circlet ({@link #hasFusedPuffCirclet}, letto da
  *       mixin/SpectrumCurioItemMixin: per Spectrum è come indossarlo).</li>
- *   <li><b>T7+ (Ashen Circlet nell'elmo T7):</b> immunità a fuoco e lava ({@link #fireImmune}, letto da
+ *   <li><b>T7+ (Ashen Circlet nell'elmo T7):</b> spegne il Primordial Fire come il circlet vero, con la sua ricarica
+ *       ({@link #putOutPrimordialFire}; il danno di quel fuoco resta pieno, mixin/PrimordialFireMixin).</li>
+ *   <li><b>T7+:</b> immunità a fuoco e lava ({@link #fireImmune}, letto da
  *       mixin/EntityMixin su {@code Entity.fireImmune}: niente danno IS_FIRE, niente fiamme, vale su server e client
  *       perché l'armatura indossata è sincronizzata) + gli attributi del circlet (lava_speed, lava_visibility).</li>
  *   <li><b>T9 (Ring of Aerial Grace negli stivali T9):</b> volo da creativa con l'attributo {@code neoforge:creative_flight}
@@ -145,11 +153,44 @@ public final class SAArmorPowers {
 
     /** Ink finito in volo o al decollo: si ricade e lo si dice; il volo resta concesso per il prossimo tentativo. */
     private static void noInk(ServerPlayer player, AttributeInstance flight) {
-        stopFlight(player, flight);
-        flight.addTransientModifier(flightModifier());
-        if (player.getAbilities().flying) return; // lo tiene in aria un'altra fonte di volo: non diciamo che si è fermato
+        if (otherFlight(player, flight)) return; // lo tiene in aria un'altra fonte di volo: non diciamo che si è fermato
+        player.getAbilities().flying = false;
+        player.onUpdateAbilities();
         player.displayClientMessage(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.flight_no_ink")
                 .withStyle(ChatFormatting.RED), true);
+    }
+
+    /** Un'altra mod fa volare questo giocatore (abilità, valore base o un modificatore che non è il nostro). */
+    private static boolean otherFlight(Player player, AttributeInstance flight) {
+        return player.getAbilities().mayfly || flight.getBaseValue() > 0
+                || flight.getModifiers().stream().anyMatch(m -> !m.id().equals(FLIGHT_ID) && m.amount() > 0);
+    }
+
+    /**
+     * Chi «può volare» non subisce danni da caduta (NeoForge), e col set T9 il volo è sempre concesso: la caduta resta
+     * annullata solo se l'Ink drenabile basterebbe per un decollo. Vero quando invece la caduta va trattata come per chi
+     * non vola (letto da mixin/PlayerFallMixin dentro {@code Player.causeFallDamage}, così restano moltiplicatore,
+     * Feather Falling, Puff Circlet ed eventi). Con un'altra fonte di volo non cambia niente.
+     */
+    public static boolean fallsWithoutInk(Player player) {
+        if (!(player instanceof ServerPlayer) || player.isCreative() || player.isSpectator()) return false;
+        AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
+        if (flight == null || !flight.hasModifier(FLIGHT_ID) || otherFlight(player, flight)) return false;
+        return !InkDrain.has(player, InkColors.WHITE, flightCost(player));
+    }
+
+    /**
+     * Game bus: il Primordial Fire col set T7+ si spegne come con l'Ashen Circlet indossato (AshenCircletItem.curioTick
+     * di Spectrum): se la ricarica è finita, {@code putOut} di Spectrum, il suo suono e la sua ricarica, tenuta
+     * sull'elmo nello stesso componente. Con un circlet vero addosso lo fa lui (una sola copia, come in Spectrum).
+     */
+    public static void putOutPrimordialFire(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !PrimordialFireAttachmentType.isOnPrimordialFire(player)) return;
+        if (!fireImmune(player) || SpectrumCurioItem.hasEquipped(player, SpectrumItems.ASHEN_CIRCLET.get())) return;
+        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+        if (AshenCircletItem.getCooldownTicks(helmet, player.level()) != 0 || !PrimordialFireAttachmentType.putOut(player)) return;
+        player.level().playSound(null, player.blockPosition(), SoundEvents.SPLASH_POTION_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
+        helmet.set(SpectrumDataComponentTypes.LAST_COOLDOWN_START, player.level().getGameTime());
     }
 
     private static AttributeModifier flightModifier() {
