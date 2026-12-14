@@ -39,6 +39,18 @@ Comando di sviluppo (solo `runClient`, non è nel jar), serve il permesso di op 
 - Con l'id di un oggetto concede solo il suo sblocco e le sue dipendenze. Il gioco però concede da sé, al tick dopo, ogni altro sblocco i cui requisiti risultano soddisfatti (per esempio altri pezzi dello stesso tier).
 - Non toglie niente: per ripartire da zero `/advancement revoke @s everything` (la guida di Modonomicon tiene comunque le pagine già aperte, vedi l'azione `reset_book`).
 
+### In un'istanza vera: il jar `spectral_ascension_dev`
+
+Il comando si può usare anche fuori da `runClient`, con un jar a parte che contiene solo lui (niente scenario runner, EMI o JEI). Non fa parte di `build` né delle release.
+
+```
+./gradlew build devToolsJar
+```
+
+- La mod è in `build/libs/`, il jar con il comando in `build/devtools/spectral_ascension_dev-<versione>.jar`.
+- Vanno tutti e due nella cartella `mods/` dell'istanza, con il gioco e il launcher chiusi. Prima spostare via il jar vecchio di `spectral_ascension` (due versioni insieme non partono). Serve Modonomicon (lo richiede già Spectrum).
+- Nel mondo servono i trucchi (op). Il comando concede solo advancement; le ricompense proprie degli advancement di Spectrum restano (per esempio la guida dalla radice `spectrum:spectrum`).
+
 ### Configurazioni opzionali (solo sviluppo, scaricate da Gradle da Modrinth)
 
 Per default il dev carica EMI + JEI, senza SpectrumJEI e senza Apothic. Due varianti, scelte con una property di Gradle:

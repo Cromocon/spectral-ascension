@@ -110,6 +110,17 @@ neoForge {
 neoForge.addModdingDependenciesTo(sourceSets.dev)
 neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
+// Jar a parte con il solo /sa_unlock, da mettere a mano in un'istanza di prova (tools/SCENARI.md). Non fa parte di
+// `build`: il jar di rilascio e la CI non cambiano. Sta in build/devtools, non in build/libs.
+tasks.register('devToolsJar', Jar) {
+    group = 'build'
+    archiveBaseName = "${mod_id}_dev"
+    destinationDirectory = layout.buildDirectory.dir('devtools')
+    from(sourceSets.dev.output.classesDirs) { include 'cromocon/spectralascension/dev/Unlock*.class' }
+    from('src/devtools')
+    dependsOn sourceSets.dev.classesTaskName
+}
+
 // Mod di ATM10 per i profili di compatibilità -Pultimine e -Patm (solo sviluppo e test, mai nel jar della mod).
 // Versioni = ATM10 8.5 (manifest.json del server pack 8.5: projectID e fileID di CurseForge), scaricate da curse.maven
 // ("curse.maven:<slug>-<projectId>:<fileId>"). Se libs/<profilo> contiene dei jar (copiati dall'istanza ATM10, cartella
