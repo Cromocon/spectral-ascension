@@ -16,8 +16,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -32,6 +40,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 
 import static cromocon.spectralascension.gametest.SATestUtil.*;
 
@@ -229,7 +238,7 @@ public final class SAArmorPowerTests {
 
         player.getAbilities().flying = true;
         long before = InkPowered.getAvailableInk(player, InkColors.WHITE);
-        for (int s = 3; s <= 7; s++) tick(player, s * 20);  // 5 secondi in volo
+        for (int i = 0; i < 100; i++) tick(player, 60 + i);  // 5 secondi in volo
         long used = before - InkPowered.getAvailableInk(player, InkColors.WHITE);
         if (used != 5 * SAArmorPowers.flightCost(0)) problems.add("5 s di volo: " + used + " Ink bianco invece di " + 5 * SAArmorPowers.flightCost(0));
         report.add("5 s di volo: " + used + " Ink bianco");
@@ -289,6 +298,67 @@ public final class SAArmorPowerTests {
         finish(helper, "volo del set T9", problems, report);
     }
 
+    /**
+     * Revisione G1-2 e G1-3: il costo si paga dal tick in cui si comincia a volare, anche per un volo di meno di un
+     * secondo, e poi a ogni secondo di volo; il volo si concede al primo tick utile; finito l'Ink arriva un solo avviso.
+     */
+    @GameTest(template = EMPTY)
+    public static void prismatic_short_flight(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        List<Component> messages = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        var connection = player.connection;
+        player.connection = new ServerGamePacketListenerImpl(helper.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), player,
+                CommonListenerCookie.createInitial(player.getGameProfile(), false)) {
+            @Override
+            public void send(Packet<?> packet) {
+                if (packet instanceof ClientboundSystemChatPacket chat && chat.overlay()) messages.add(chat.content());
+            }
+
+            @Override
+            public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+                send(packet);
+            }
+        };
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 10, 1.5)));
+        player.setOnGround(false);
+        unlockInk(helper, player);
+        wear(player, SATier.ALLOY);
+        player.getInventory().setItem(9, fullPalette());
+        long cost = SAArmorPowers.flightCost(0);
+        long start = InkPowered.getAvailableInk(player, InkColors.WHITE);
+
+        tick(player, 3); // non multiplo di 20
+        if (!player.mayFly()) problems.add("set e Ink al tick 3: volo non concesso subito");
+        for (int flight = 1; flight <= 3; flight++) { // tre voletti di 5 tick
+            player.getAbilities().flying = true;
+            for (int i = 0; i < 5; i++) tick(player, 3);
+            player.getAbilities().flying = false;
+            tick(player, 3);
+        }
+        long used = start - InkPowered.getAvailableInk(player, InkColors.WHITE);
+        if (used != 3 * cost) problems.add("tre voli di 5 tick: " + used + " Ink invece di " + 3 * cost);
+        player.getAbilities().flying = true;
+        for (int i = 0; i < 41; i++) tick(player, 3); // decollo, poi ai tick di volo 20 e 40
+        long longer = start - used - InkPowered.getAvailableInk(player, InkColors.WHITE);
+        if (longer != 3 * cost) problems.add("41 tick di volo: " + longer + " Ink invece di " + 3 * cost);
+        if (!messages.isEmpty()) problems.add("avviso con l'Ink ancora presente");
+
+        player.getInventory().items.clear();
+        for (int i = 0; i < 60; i++) tick(player, i);
+        if (player.mayFly() || player.getAbilities().flying) problems.add("senza Ink: vola ancora");
+        if (messages.size() != 1 || !messages.getFirst().getString().equals("Not enough White Ink to fly")) {
+            problems.add("avvisi senza Ink: " + messages.stream().map(Component::getString).toList());
+        }
+        equip(player, EquipmentSlot.FEET, ItemStack.EMPTY);
+        tick(player, 1);
+        if (messages.size() != 1) problems.add("tolto un pezzo: avviso dato di nuovo");
+        player.connection = connection;
+        report.add("3 voli di 5 tick = " + used + " Ink, 41 tick = " + longer + ", un solo avviso senza Ink");
+        finish(helper, "volo breve e avviso", problems, report);
+    }
+
     /** Ring of Aerial Grace con questa quantità di Ink bianco. */
     private static ItemStack ring(long ink) {
         ItemStack stack = new ItemStack(de.dafuqs.spectrum.registries.SpectrumItems.RING_OF_AERIAL_GRACE.get());
@@ -314,7 +384,7 @@ public final class SAArmorPowerTests {
         if (!player.mayFly()) return -1;
         player.getAbilities().flying = true;
         long before = InkPowered.getAvailableInk(player, InkColors.WHITE);
-        for (int t = 2; t <= 6; t++) tick(player, t * 20);
+        for (int i = 0; i < 100; i++) tick(player, 40 + i);
         if (!player.mayFly() || !player.getAbilities().flying) return -2;
         return before - InkPowered.getAvailableInk(player, InkColors.WHITE);
     }

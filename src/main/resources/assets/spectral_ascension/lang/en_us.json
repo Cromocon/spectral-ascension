@@ -87,7 +87,7 @@
   "recipeGroup.spectrum.spectral_ascension_t7_armor": "Umbral Armor",
   "item.spectral_ascension.workstaff.aoe_cost": "%s White Ink per block",
   "item.spectral_ascension.workstaff.aoe_no_ink": "Need %s White Ink",
-  "item.spectral_ascension.workstaff.aoe_ink_locked": "Area mining locked: craft the Pigment Pedestal",
+  "item.spectral_ascension.workstaff.aoe_ink_locked": "Area mining locked: upgrade your Pigment Pedestal with Onyx",
   "item.spectral_ascension.workstaff.aoe_free": "Free: no White Ink",
   "item.spectral_ascension.argent_workstaff": "Argent Workstaff",
   "book.spectral_ascension.guidebook.t8_equipment.argent_workstaff.text": "Stone parts before it like mist in moonlight, and what it digs never even touches the ground: I find it already in my pack. I keep looking at the floor for things I already have.",
@@ -255,5 +255,6 @@
   "gui.spectral_ascension.bident_menu.always": "Always active:",
   "gui.spectral_ascension.bident_menu.none": "None",
   "gui.spectral_ascension.bident_menu.conflict": "%s (conflict)",
-  "item.spectral_ascension.armor.tooltip.puff_circlet": "Set: deflects projectiles, soft falls"
+  "item.spectral_ascension.armor.tooltip.puff_circlet": "Set: deflects projectiles, soft falls",
+  "item.spectral_ascension.armor.flight_no_ink": "Not enough White Ink to fly"
 }

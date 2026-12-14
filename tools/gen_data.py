@@ -1934,7 +1934,7 @@ def main():
     lang["en_us"][f"item.{MOD}.workstaff.area_cost"] = "%s area: %s White Ink per block"
     lang["en_us"][f"item.{MOD}.workstaff.area_free"] = "%s area"
     lang["en_us"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Need %s White Ink"
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining locked: craft the Pigment Pedestal"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining locked: upgrade your Pigment Pedestal with Onyx"
     # Workstaff T7+ (SATools.Workstaff, WorkstaffOption, SAWorkstaffScreen): stato degli interruttori nel tooltip,
     # messaggi sopra la hotbar delle voci nuove del menu, nomi e tooltip delle voci. Le voci di Spectrum usano le sue
     # chiavi item.spectrum.workstaff.gui.* / message.*. Foundry e Inventory Insertion restano in inglese (come Resonance).
@@ -1981,6 +1981,7 @@ def main():
     lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set: immune to fire and lava"
     lang["en_us"][f"item.{MOD}.armor.tooltip.puff_circlet"] = "Set: deflects projectiles, soft falls"
     lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Set: flight, %s White Ink/s"
+    lang["en_us"][f"item.{MOD}.armor.flight_no_ink"] = "Not enough White Ink to fly"  # sopra la hotbar, in rosso
     for code in ("en_us",):  # tooltip rimossi (protezione a Ink dell'armatura eliminata; riga dell'amuleto, volo gratis mai usato)
         for gone in ("ink_protection", "dike_bonus", "flight_free", "shift_hint"):
             lang[code].pop(f"item.{MOD}.armor.tooltip.{gone}", None)

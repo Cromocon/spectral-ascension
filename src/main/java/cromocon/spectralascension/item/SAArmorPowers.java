@@ -6,7 +6,9 @@ import de.dafuqs.spectrum.api.ink.color.InkColors;
 import de.dafuqs.spectrum.items.trinkets.AshenCircletItem;
 import de.dafuqs.spectrum.items.trinkets.RingOfAerialGraceItem;
 import de.dafuqs.spectrum.registries.SpectrumItems;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -17,6 +19,11 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Effetti del set completo che vengono dagli accessori fusi dopo il T6 (decisioni utente 2026-12-02). «Set completo» =
@@ -41,6 +48,10 @@ public final class SAArmorPowers {
     private static final ResourceLocation FLIGHT_ID = SpectralAscension.id("prismatic_set_flight");
     private static final ResourceLocation LAVA_SPEED_ID = SpectralAscension.id("umbral_set_lava_speed");
     private static final ResourceLocation LAVA_VISIBILITY_ID = SpectralAscension.id("umbral_set_lava_visibility");
+
+    /** Tick di volo dall'ultimo decollo (per pagare a ogni secondo di volo) e chi è già stato avvisato che manca l'Ink. */
+    private static final Map<ServerPlayer, Integer> FLYING_TICKS = new WeakHashMap<>();
+    private static final Set<ServerPlayer> OUT_OF_INK = Collections.newSetFromMap(new WeakHashMap<>());
 
     private SAArmorPowers() {
     }
@@ -98,23 +109,44 @@ public final class SAArmorPowers {
         else if (!on) instance.removeModifier(id);
     }
 
-    /** Game bus: volo del set T9. Lato server; creativo e spettatore non si toccano. */
+    /**
+     * Game bus: volo del set T9. Lato server; creativo e spettatore non si toccano. Il volo si concede appena set e Ink
+     * lo permettono; in aria il costo di un secondo si paga nel tick in cui si comincia a volare e poi ogni 20 tick di
+     * volo, così anche un volo breve costa (mai gratis). Quando il volo si spegne o è negato perché manca l'Ink lo si
+     * dice una volta sopra la hotbar; togliendo un pezzo no.
+     */
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
         AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (flight == null) return;
         boolean has = flight.hasModifier(FLIGHT_ID);
         if (!flightSet(player)) {
+            FLYING_TICKS.remove(player);
+            OUT_OF_INK.remove(player);
             if (has) stopFlight(player, flight);
             return;
         }
-        if (player.tickCount % 20 != 0) return; // Ink controllato (e pagato, se vola) una volta al secondo
         long cost = flightCost(player);
-        boolean ink = player.getAbilities().flying
-                ? InkPowered.tryDrainEnergy(player, InkColors.WHITE, cost)
-                : InkPowered.hasAvailableInk(player, InkColors.WHITE, cost);
-        if (ink && !has) flight.addTransientModifier(new AttributeModifier(FLIGHT_ID, 1, AttributeModifier.Operation.ADD_VALUE));
-        else if (!ink && has) stopFlight(player, flight);
+        boolean ink;
+        if (has && player.getAbilities().flying) {
+            int ticks = FLYING_TICKS.getOrDefault(player, 0);
+            ink = ticks % 20 != 0 || InkPowered.tryDrainEnergy(player, InkColors.WHITE, cost);
+            FLYING_TICKS.put(player, ticks + 1);
+        } else {
+            FLYING_TICKS.remove(player);
+            ink = InkPowered.hasAvailableInk(player, InkColors.WHITE, cost);
+        }
+        if (ink) {
+            OUT_OF_INK.remove(player);
+            if (!has) flight.addTransientModifier(new AttributeModifier(FLIGHT_ID, 1, AttributeModifier.Operation.ADD_VALUE));
+            return;
+        }
+        FLYING_TICKS.remove(player);
+        if (has) stopFlight(player, flight);
+        if (OUT_OF_INK.add(player)) {
+            player.displayClientMessage(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.flight_no_ink")
+                    .withStyle(ChatFormatting.RED), true);
+        }
     }
 
     private static void stopFlight(ServerPlayer player, AttributeInstance flight) {
