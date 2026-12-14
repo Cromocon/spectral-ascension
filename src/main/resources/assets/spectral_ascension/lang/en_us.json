@@ -233,7 +233,7 @@
   "spectral_ascension.recipe.fusion_shrine.explanation.unobtainium_allthemodium_alloy": "Nights only",
   "spectral_ascension.recipe.fusion_shrine.explanation.unobtainium_vibranium_alloy": "Only while it rains",
   "book.spectral_ascension.guidebook.alloys.name": "Allthemodium Alloys",
-  "book.spectral_ascension.guidebook.alloys.page0.text": "Gold from the ancient cities, green from the Nether, violet from the End: on their own, these three metals would never mix. At the [Fusion Shrine](entry://general/fusion_shrine) each pair wanted its own hour. Gold and green came together only in daylight under a clear sky, gold and violet only after dark, green and violet only in the rain.\\\n\\\n*Every pair has its hour.*",
+  "book.spectral_ascension.guidebook.alloys.page0.text": "Gold from the ancient cities, green from the Nether, violet from the End: left alone, these metals want nothing to do with each other. At the [Fusion Shrine](entry://general/fusion_shrine) they can be talked into it, but I have learned to look at the sky first.\\\n\\\n*The sky has the last word.*",
   "block.spectral_ascension.midnight_chip_block": "Block of Midnight Chip",
   "block.spectral_ascension.stratine_gem_block": "Block of Stratine Gems",
   "block.spectral_ascension.paltaeria_gem_block": "Block of Paltaeria Gems",
@@ -256,5 +256,8 @@
   "gui.spectral_ascension.bident_menu.none": "None",
   "gui.spectral_ascension.bident_menu.conflict": "%s (conflict)",
   "item.spectral_ascension.armor.tooltip.puff_circlet": "Set: deflects projectiles, soft falls",
-  "item.spectral_ascension.armor.flight_no_ink": "Not enough White Ink to fly"
+  "item.spectral_ascension.armor.flight_no_ink": "Not enough White Ink to fly",
+  "book.spectral_ascension.guidebook.alloys.vibranium_allthemodium_alloy.text": "Gold and green would only mix on a bright, dry day. I suppose they like the sun.",
+  "book.spectral_ascension.guidebook.alloys.unobtainium_allthemodium_alloy.text": "I tried all day for nothing. Gold and violet, it turns out, wait for dark.",
+  "book.spectral_ascension.guidebook.alloys.unobtainium_vibranium_alloy.text": "I got soaked for this one. Green and violet seem to mix only while it rains."
 }

@@ -1104,29 +1104,32 @@ ALLOYS = [
      "metals": ["allthemodium", "vibranium"], "gem": (f"{MOD}:stratine_gem_block", 1),
      "pure": ["spectrum:pure_azurite_block", "spectrum:pure_malachite_block"],
      "world": {"time_of_day": "day", "weather": "clear_sky"},
-     "explain_en": "Daytime with sunny weather"},
+     "explain_en": "Daytime with sunny weather",
+     "page_en": "Gold and green would only mix on a bright, dry day. I suppose they like the sun."},
     {"id": "unobtainium_allthemodium_alloy", "fluid": "spectrum:midnight_solution",
      "metals": ["allthemodium", "unobtainium"], "gem": (f"{MOD}:paltaeria_gem_block", 1),
      "pure": ["spectrum:pure_azurite_block", "spectrum:pure_bloodstone_block"],
      "world": {"time_of_day": "night"},
-     "explain_en": "Nights only"},
+     "explain_en": "Nights only",
+     "page_en": "I tried all day for nothing. Gold and violet, it turns out, wait for dark."},
     {"id": "unobtainium_vibranium_alloy", "fluid": "spectrum:dragonrot",
      "metals": ["vibranium", "unobtainium"], "gem": (f"{MOD}:midnight_chip_block", 1),
      "pure": ["spectrum:pure_malachite_block", "spectrum:pure_bloodstone_block"],
      "world": {"weather": "rain"},
-     "explain_en": "Only while it rains"},
+     "explain_en": "Only while it rains",
+     "page_en": "I got soaked for this one. Green and violet seem to mix only while it rains."},
 ]
 ALLOY_ENTRY = {
     # (1,4), sotto la voce T7: libera in Spectrum 1.13 e in Spectral Decorations (in (3,4) c'è la sua colorazione delle
     # Bottomless Bundle); freccia dritta, senza attraversare altre voci. tools/validate.py controlla le sovrapposizioni.
     "x": 1, "y": 4, "parent": f"spectrum:equipment/{MOD}_t7_equipment",
     "name_en": "Allthemodium Alloys",
-    # BOZZA da far approvare all'utente (2026-11-27).
-    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: on their "
-                "own, these three metals would never mix. At the [Fusion "
-                "Shrine](entry://general/fusion_shrine) each pair wanted its own hour. Gold and green "
-                "came together only in daylight under a clear sky, gold and violet only after dark, "
-                "green and violet only in the rain.\\\n\\\n*Every pair has its hour.*",
+    # Testi approvati dall'utente il 2026-12-14 (design/testi_leghe_2026-12-14.md): la prima pagina dice solo la storia
+    # comune, l'ora o il meteo di ogni coppia sta nel testo della sua pagina (ALLOYS), così sparisce con la ricetta.
+    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: left alone, these "
+                "metals want nothing to do with each other. At the [Fusion "
+                "Shrine](entry://general/fusion_shrine) they can be talked into it, but I have learned to look at "
+                "the sky first.\\\n\\\n*The sky has the last word.*",
 }
 
 
@@ -1239,8 +1242,11 @@ def gen_alloys(lang):
             "description": {"type": "translatable", "translate": explain},
         })
         lang["en_us"][explain] = a["explain_en"]
+        page_key = f"book.{MOD}.guidebook.alloys.{a['id']}.text"
+        lang["en_us"][page_key] = a["page_en"]
         pages.append({"type": "spectrum:fusion_shrine_crafting", "title": f"item.allthemodium.{a['id']}_ingot",
                       "recipe_id": f"{MOD}:{alloy_recipe_path(a)}",
+                      "text": page_key,
                       "condition": {"type": "modonomicon:advancement",
                                     "advancement_id": f"{MOD}:{ALLOY_ACTIVE_ADV.replace('recipes_active', 'recipe_active')}/{a['id']}"}})
     e = ALLOY_ENTRY

@@ -6,7 +6,7 @@
 - **AttributeFix is now required** (21.1.3 or newer, part of ATM10; it brings Bookshelf and Prickle). Vanilla stops the armor attribute at 30 points, and every tier of our armor goes past it. Outside ATM10, add it before updating.
 
 ### Fixes
-- **Guidebook, alloys:** each alloy recipe page is now shown only if that recipe exists (another mod may already make some of the alloys), instead of leaving empty pages.
+- **Guidebook, alloys:** each alloy recipe page is now shown only if that recipe exists (another mod may already make some of the alloys), instead of leaving empty pages, and each one tells the time or weather its pair needs, instead of the first page listing all three.
 - **Prismatic flight:** the White Ink of one second is now paid as soon as you take off, then every second in the air, so short flights are no longer free; flight is also granted right away instead of up to a second late.
 - **Prismatic flight without Ink:** with the full set you can always try to take off; if there is not enough White Ink you drop back at once and a red message says so, at every attempt when there isn't enough White Ink. Only Ink that can actually be spent counts (a Pigment Palette or an Ink flask, not the Ink stored in boots or trinkets), and a failed attempt takes none of it.
 - **Workstaff:** the "area mining locked" message now points to the right step (upgrading the Pigment Pedestal with Onyx).
