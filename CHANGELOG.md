@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changes
+- **AttributeFix is now required** (21.1.3 or newer, part of ATM10; it brings Bookshelf and Prickle). Vanilla stops the armor attribute at 30 points, and every tier of our armor goes past it. Outside ATM10, add it before updating.
+
 ### Fixes
 - **Guidebook, alloys:** each alloy recipe page is now shown only if that recipe exists (another mod may already make some of the alloys), instead of leaving empty pages.
 - **Guidebook, Trichromatic armor:** the sentence about the Puff Circlet's powers moved from the helmet page to "The Full Set".

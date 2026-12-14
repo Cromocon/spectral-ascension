@@ -183,6 +183,11 @@ dependencies {
     // della guida di Spectrum. Non è nel mods.toml.
     compileOnly    "maven.modrinth:spectral-decorations:${spectral_decorations_version}"
 
+    // AttributeFix (richiesto dalla mod) e le sue dipendenze: 21.1.3, 21.1.81 e 21.1.11, come in ATM10.
+    runtimeOnly "maven.modrinth:attributefix:${attributefix_modrinth}"
+    runtimeOnly "maven.modrinth:bookshelf-lib:${bookshelf_modrinth}"
+    runtimeOnly "maven.modrinth:prickle:${prickle_modrinth}"
+
     // Librerie che Spectrum include al suo interno (jar-in-jar): servono per compilare se usiamo le loro classi.
     compileOnly "de.dafuqs:Fractal:${fractal_version}"     // CreativeSubTabEvent (sotto-tab del creativo di Spectrum)
     compileOnly "de.dafuqs:arrowhead:${arrowhead_version}" // serve per estendere le balestre di Spectrum
