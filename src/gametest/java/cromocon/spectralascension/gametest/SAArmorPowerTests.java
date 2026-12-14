@@ -7,6 +7,9 @@ import cromocon.spectralascension.item.SATier;
 import cromocon.spectralascension.registry.SAItems;
 import de.dafuqs.spectrum.api.ink.InkPowered;
 import de.dafuqs.spectrum.api.ink.color.InkColors;
+import de.dafuqs.spectrum.attachment_types.AzureDikeAttachmentType;
+import de.dafuqs.spectrum.items.trinkets.SpectrumCurioItem;
+import de.dafuqs.spectrum.registries.SpectrumItems;
 import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
 import de.dafuqs.spectrum.registries.SpectrumEnchantmentKeys;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,8 +21,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import top.theillusivec4.curios.api.CuriosApi;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -30,7 +36,7 @@ import java.util.List;
 import static cromocon.spectralascension.gametest.SATestUtil.*;
 
 /**
- * Effetti degli accessori fusi dopo il T6 (SAArmorPowers, 2026-12-02): fuoco e lava col set T7+, Inexorable sulla
+ * Effetti degli accessori fusi nell'armatura (SAArmorPowers, 2026-12-02): poteri del Puff Circlet col set T6+, fuoco e lava col set T7+, Inexorable sulla
  * corazza T8 (e poi T9), volo del set T9 che consuma Ink bianco.
  */
 @GameTestHolder(SpectralAscension.MOD_ID)
@@ -115,6 +121,89 @@ public final class SAArmorPowerTests {
         if (p != 1) problems.add("corazza T9 dalla T8: Inexorable " + p);
         report.add("T8 Inexorable " + a + " → T9 Inexorable " + p);
         finish(helper, "Inexorable sulla corazza T8 e T9", problems, report);
+    }
+
+    /**
+     * Poteri del Puff Circlet fuso nell'elmo T6 (2026-12-14): col set completo (T6 o più, tier misti) si hanno quelli di
+     * Spectrum — farmland non calpestata, caduta annullata al costo di 2 Dike, freccia respinta al costo di 4 —; con
+     * tre pezzi no. Il circlet vero nello slot Curios insieme al set non raddoppia nulla (stessi consumi, Dike 40).
+     */
+    @GameTest(template = EMPTY)
+    public static void armor_puff_circlet_powers(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+        if (!CuriosApi.getCuriosInventory(player).flatMap(i -> i.getStacksHandler("head")).map(h -> h.getSlots() > 0).orElse(false)) {
+            helper.fail("slot Curios 'head' assente sul giocatore finto");
+            return;
+        }
+        var puff = SpectrumItems.PUFF_CIRCLET.get();
+
+        wear(player, SATier.T6);
+        puffCase(helper, player, "set T6", true, problems);
+        wear(player, SATier.T7);
+        equip(player, EquipmentSlot.FEET, new ItemStack(SAItems.TRICHROMATIC_BOOTS.get())); // senza Feather Falling
+        puffCase(helper, player, "elmo T7 + stivali T6", true, problems);
+
+        wear(player, SATier.T6);
+        equip(player, EquipmentSlot.FEET, ItemStack.EMPTY);
+        puffCase(helper, player, "tre pezzi", false, problems);
+        // Circlet vero: su un giocatore nuovo, perché Curios ricorda per tutto il tick che al primo non l'aveva trovato.
+        ServerPlayer real = mockPlayer(helper);
+        real.setGameMode(GameType.SURVIVAL);
+        real.moveTo(player.position());
+        CuriosApi.getCuriosInventory(real).orElseThrow().setEquippedCurio("head", 0, new ItemStack(puff));
+        if (!SpectrumCurioItem.hasEquipped(real, puff)) problems.add("circlet vero senza set: non risulta indossato");
+        if (farmlandTurnsToDirt(helper, real)) problems.add("circlet vero senza set: farmland calpestata");
+
+        wear(real, SATier.T6);
+        AzureDikeAttachmentType.recalculate(real);
+        float max = real.getData(AzureDikeAttachmentType.ATTACHMENT_TYPE).getMaxCharges();
+        if (max != SAArmorSet.dikeStats().max()) problems.add("set + circlet vero: Dike " + max);
+        puffCase(helper, real, "set T6 + circlet vero", true, problems);
+        report.add("set T6 e misto: farmland intatta, caduta -2 Dike, freccia -4; tre pezzi no; col circlet vero uguale, Dike " + max);
+        finish(helper, "poteri del Puff Circlet col set", problems, report);
+    }
+
+    /** Vero se il salto ha trasformato la farmland in terra (la regola vanilla, con l'evento di NeoForge). */
+    private static boolean farmlandTurnsToDirt(GameTestHelper helper, ServerPlayer player) {
+        var pos = helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
+        var level = helper.getLevel();
+        level.setBlockAndUpdate(pos, Blocks.FARMLAND.defaultBlockState());
+        Blocks.FARMLAND.fallOn(level, level.getBlockState(pos), pos, player, 10F);
+        return !level.getBlockState(pos).is(Blocks.FARMLAND);
+    }
+
+    /** Farmland, caduta e freccia per chi indossa quello che ha addosso ora; {@code powers} = il circlet deve valere. */
+    private static void puffCase(GameTestHelper helper, ServerPlayer player, String name, boolean powers, List<String> problems) {
+        boolean dirt = farmlandTurnsToDirt(helper, player);
+        if (dirt == powers) problems.add(name + ": farmland " + (dirt ? "calpestata" : "intatta"));
+        if (!powers) { // tre pezzi: niente Dike del set, la caduta fa danno
+            player.invulnerableTime = 0;
+            player.causeFallDamage(10F, 1F, player.level().damageSources().fall());
+            if (player.getHealth() >= player.getMaxHealth()) problems.add(name + ": la caduta non fa danno");
+            player.setHealth(player.getMaxHealth());
+            return;
+        }
+        var dike = player.getData(AzureDikeAttachmentType.ATTACHMENT_TYPE);
+        for (int i = 0; i < 2000 && dike.getCurrentCharges() < dike.getMaxCharges(); i++) dike.serverTick(player);
+        float before = dike.getCurrentCharges();
+        player.setHealth(player.getMaxHealth());
+        player.invulnerableTime = 0;
+        player.causeFallDamage(10F, 1F, player.level().damageSources().fall());
+        float fall = before - dike.getCurrentCharges();
+        var arrow = new Arrow(net.minecraft.world.entity.EntityType.ARROW, player.level());
+        arrow.setPos(player.getX() + 2, player.getY() + 1, player.getZ());
+        arrow.setDeltaMovement(-1, 0, 0);
+        before = dike.getCurrentCharges();
+        player.invulnerableTime = 0;
+        player.hurt(player.level().damageSources().arrow(arrow, null), 6F);
+        float shot = before - dike.getCurrentCharges();
+        // senza i poteri il Dike assorbirebbe tutto il danno (7 la caduta, 6 la freccia)
+        if (fall != 2F || shot != 4F || player.getHealth() != player.getMaxHealth()) {
+            problems.add(name + ": caduta -" + fall + " Dike, freccia -" + shot + ", vita " + player.getHealth());
+        }
     }
 
     private static void tick(ServerPlayer player, int tickCount) {

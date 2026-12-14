@@ -5,12 +5,14 @@ import de.dafuqs.spectrum.api.ink.InkPowered;
 import de.dafuqs.spectrum.api.ink.color.InkColors;
 import de.dafuqs.spectrum.items.trinkets.AshenCircletItem;
 import de.dafuqs.spectrum.items.trinkets.RingOfAerialGraceItem;
+import de.dafuqs.spectrum.registries.SpectrumItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
@@ -20,6 +22,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Effetti del set completo che vengono dagli accessori fusi dopo il T6 (decisioni utente 2026-12-02). «Set completo» =
  * {@link SAArmorSet#wornSetTier}: 4 pezzi nostri, tier misti ammessi, conta il più basso.
  * <ul>
+ *   <li><b>T6+ (Puff Circlet nell'elmo T6):</b> i poteri del circlet ({@link #hasFusedPuffCirclet}, letto da
+ *       mixin/SpectrumCurioItemMixin: per Spectrum è come indossarlo).</li>
  *   <li><b>T7+ (Ashen Circlet nell'elmo T7):</b> immunità a fuoco e lava ({@link #fireImmune}, letto da
  *       mixin/EntityMixin su {@code Entity.fireImmune}: niente danno IS_FIRE, niente fiamme, vale su server e client
  *       perché l'armatura indossata è sincronizzata) + gli attributi del circlet (lava_speed, lava_visibility).</li>
@@ -45,6 +49,11 @@ public final class SAArmorPowers {
     public static boolean fireImmune(Player player) {
         SATier tier = SAArmorSet.wornSetTier(player);
         return tier != null && tier.compareTo(SATier.T7) >= 0;
+    }
+
+    /** Vero se {@code item} è il Puff Circlet e il set completo (di qualsiasi tier: parte dal T6) è indossato. */
+    public static boolean hasFusedPuffCirclet(Player player, Item item) {
+        return item == SpectrumItems.PUFF_CIRCLET.get() && SAArmorSet.wornSetTier(player) != null;
     }
 
     /** Livello 0-5 di un Ring of Aerial Grace: il «bonus» di Spectrum (GravityRingItem.getBonus, 0 sotto 100 Ink) limitato a 6 (ring pieno). */

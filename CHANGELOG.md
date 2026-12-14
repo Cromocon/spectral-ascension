@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Puff Circlet in the helmet:** the Trichromatic, Umbral, Argent and Prismatic helmets only passed on the circlet's Azure Dike. With a full set you now also get its powers, as if you wore it: projectiles are deflected, falls are cushioned and farmland is not trampled. Like in Spectrum, deflecting and cushioning use up some Azure Dike.
+
 ## 1.2.0
 
 ### Changes
