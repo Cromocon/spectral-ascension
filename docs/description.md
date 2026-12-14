@@ -94,10 +94,10 @@ Spectral Ascension adds its own chapters to Spectrum's guidebook, written as jou
 | Revelationary | 1.5.2 | Required by Spectrum. Not included in ATM10: add it yourself |
 | Allthemodium | 3.2.1 or newer | Required. Included in ATM10 |
 | Curios | 9.5.1 or newer | Required. Included in ATM10 |
+| AttributeFix | 21.1.3 or newer | Required. Part of ATM10 (needs Bookshelf and Prickle) |
 | Apothic Enchanting, Apotheosis | any | Optional. Part of ATM10 |
 | SpectrumJEI | any | Optional. Shows Spectrum's recipes in JEI. Not part of ATM10 |
 | Overloaded Armor Bar | any | Optional. Shows the armor points above a full bar. Part of ATM10 |
-| AttributeFix | 21.1.x | Optional, recommended. Vanilla caps armor at 30 points: without it the higher tiers give 30 armor at most. Part of ATM10 |
 
 Spectrum's own dependencies must be installed as well: Spectrum also needs Modonomicon, and Allthemodium needs GeckoLib (ATM10 includes both). Java 21.
 

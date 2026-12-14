@@ -7,14 +7,13 @@
 
 ### Fixes
 - **Guidebook, alloys:** each alloy recipe page is now shown only if that recipe exists (another mod may already make some of the alloys), instead of leaving empty pages.
-- **Guidebook, Trichromatic armor:** the sentence about the Puff Circlet's powers moved from the helmet page to "The Full Set".
 - **Prismatic flight:** the White Ink of one second is now paid as soon as you take off, then every second in the air, so short flights are no longer free; flight is also granted right away instead of up to a second late.
-- **Prismatic flight without Ink:** when flight stops or is refused because the White Ink ran out, a red message now says so.
+- **Prismatic flight without Ink:** with the full set you can always try to take off; if there is not enough White Ink you drop back at once and a red message says so, at every attempt when there isn't enough White Ink. Only Ink that can actually be spent counts (a Pigment Palette or an Ink flask, not the Ink stored in boots or trinkets), and a failed attempt takes none of it.
 - **Workstaff:** the "area mining locked" message now points to the right step (upgrading the Pigment Pedestal with Onyx).
 - **Powder snow:** the Trichromatic, Umbral, Argent and Prismatic armor pieces keep you from freezing, like Spectrum's bedrock armor.
 - **Modern Industrialization:** our items can no longer be copied with the Replicator, like Spectrum's gear.
 - **Guidebook:** with Spectral Decorations installed, the "Allthemodium Alloys" entry no longer sits on top of its "Bottomless Bundle Coloring" entry; it now branches off below the Umbral equipment.
-- **Puff Circlet in the helmet:** the Trichromatic, Umbral, Argent and Prismatic helmets only passed on the circlet's Azure Dike. With a full set you now also get its powers, as if you wore it: projectiles are deflected, falls are cushioned and farmland is not trampled. Like in Spectrum, deflecting and cushioning use up some Azure Dike. The armor tooltip and the Trichromatic helmet page of the guidebook now say so.
+- **Puff Circlet in the helmet:** the Trichromatic, Umbral, Argent and Prismatic helmets only passed on the circlet's Azure Dike. With a full set you now also get its powers, as if you wore it: projectiles are deflected, falls are cushioned and farmland is not trampled. Like in Spectrum, deflecting and cushioning use up some Azure Dike. The armor tooltip and "The Full Set" page of the guidebook now mention the powers.
 
 ## 1.2.0
 
