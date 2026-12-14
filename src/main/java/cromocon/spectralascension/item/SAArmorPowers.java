@@ -20,9 +20,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.util.Collections;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -38,7 +36,7 @@ import java.util.WeakHashMap;
  *       (sincronizzato al client), che consuma Ink bianco al secondo mentre si vola: {@link #flightCost}
  *       = 456, 380, 300, 230, 160, 100, 50 per livello 0-6 del ring fuso negli stivali. Mai gratis (utente 2026-12-03:
  *       con il Vantaclast di Spectrum 1.13 riempire gli stivali è facile, il volo deve restare legato all'Ink).
- *       Senza Ink o togliendo un pezzo il volo si spegne e si cade; il Feather Falling degli stivali attutisce l'atterraggio.</li>
+ *       Senza Ink si ricade subito dal decollo, togliendo un pezzo il volo si spegne; il Feather Falling degli stivali attutisce l'atterraggio.</li>
  * </ul>
  */
 public final class SAArmorPowers {
@@ -49,9 +47,8 @@ public final class SAArmorPowers {
     private static final ResourceLocation LAVA_SPEED_ID = SpectralAscension.id("umbral_set_lava_speed");
     private static final ResourceLocation LAVA_VISIBILITY_ID = SpectralAscension.id("umbral_set_lava_visibility");
 
-    /** Tick di volo dall'ultimo decollo (per pagare a ogni secondo di volo) e chi è già stato avvisato che manca l'Ink. */
+    /** Tick di volo dall'ultimo decollo, per pagare a ogni secondo di volo. */
     private static final Map<ServerPlayer, Integer> FLYING_TICKS = new WeakHashMap<>();
-    private static final Set<ServerPlayer> OUT_OF_INK = Collections.newSetFromMap(new WeakHashMap<>());
 
     private SAArmorPowers() {
     }
@@ -110,43 +107,53 @@ public final class SAArmorPowers {
     }
 
     /**
-     * Game bus: volo del set T9. Lato server; creativo e spettatore non si toccano. Il volo si concede appena set e Ink
-     * lo permettono; in aria il costo di un secondo si paga nel tick in cui si comincia a volare e poi ogni 20 tick di
-     * volo, così anche un volo breve costa (mai gratis). Quando il volo si spegne o è negato perché manca l'Ink lo si
-     * dice una volta sopra la hotbar; togliendo un pezzo no.
+     * Game bus: volo del set T9. Lato server; creativo e spettatore non si toccano. Col set completo e l'Ink sbloccato il
+     * volo è sempre concesso; l'Ink si controlla al decollo e poi ogni 20 tick di volo (anche un volo breve costa, mai
+     * gratis). Si paga solo se l'Ink <b>drenabile</b> basta ({@link InkDrain#has}): altrimenti non si toglie niente, il
+     * volo si ferma e si ricade, e sopra la hotbar lo si dice, a ogni tentativo.
      */
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.isCreative() || player.isSpectator()) {
+            FLYING_TICKS.remove(player);
+            return;
+        }
         AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (flight == null) return;
         boolean has = flight.hasModifier(FLIGHT_ID);
-        if (!flightSet(player)) {
+        if (!flightSet(player) || !InkPowered.canUse(player)) {
             FLYING_TICKS.remove(player);
-            OUT_OF_INK.remove(player);
             if (has) stopFlight(player, flight);
             return;
         }
-        long cost = flightCost(player);
-        boolean ink;
-        if (has && player.getAbilities().flying) {
-            int ticks = FLYING_TICKS.getOrDefault(player, 0);
-            ink = ticks % 20 != 0 || InkPowered.tryDrainEnergy(player, InkColors.WHITE, cost);
-            FLYING_TICKS.put(player, ticks + 1);
-        } else {
+        if (!has) flight.addTransientModifier(flightModifier());
+        if (!player.getAbilities().flying) {
             FLYING_TICKS.remove(player);
-            ink = InkPowered.hasAvailableInk(player, InkColors.WHITE, cost);
-        }
-        if (ink) {
-            OUT_OF_INK.remove(player);
-            if (!has) flight.addTransientModifier(new AttributeModifier(FLIGHT_ID, 1, AttributeModifier.Operation.ADD_VALUE));
             return;
         }
-        FLYING_TICKS.remove(player);
-        if (has) stopFlight(player, flight);
-        if (OUT_OF_INK.add(player)) {
-            player.displayClientMessage(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.flight_no_ink")
-                    .withStyle(ChatFormatting.RED), true);
+        int ticks = FLYING_TICKS.getOrDefault(player, 0);
+        if (ticks % 20 == 0) {
+            long cost = flightCost(player);
+            if (!InkDrain.has(player, InkColors.WHITE, cost) || !InkPowered.tryDrainEnergy(player, InkColors.WHITE, cost)) {
+                FLYING_TICKS.remove(player);
+                noInk(player, flight);
+                return;
+            }
         }
+        FLYING_TICKS.put(player, ticks + 1);
+    }
+
+    /** Ink finito in volo o al decollo: si ricade e lo si dice; il volo resta concesso per il prossimo tentativo. */
+    private static void noInk(ServerPlayer player, AttributeInstance flight) {
+        stopFlight(player, flight);
+        flight.addTransientModifier(flightModifier());
+        if (player.getAbilities().flying) return; // lo tiene in aria un'altra fonte di volo: non diciamo che si è fermato
+        player.displayClientMessage(Component.translatable("item." + SpectralAscension.MOD_ID + ".armor.flight_no_ink")
+                .withStyle(ChatFormatting.RED), true);
+    }
+
+    private static AttributeModifier flightModifier() {
+        return new AttributeModifier(FLIGHT_ID, 1, AttributeModifier.Operation.ADD_VALUE);
     }
 
     private static void stopFlight(ServerPlayer player, AttributeInstance flight) {

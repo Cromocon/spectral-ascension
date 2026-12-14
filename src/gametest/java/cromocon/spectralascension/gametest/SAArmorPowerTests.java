@@ -251,8 +251,8 @@ public final class SAArmorPowerTests {
         player.fallDistance = 7;
         player.getInventory().items.clear(); // non clearContent: toglierebbe anche l'armatura
         tick(player, 200);
-        if (player.mayFly() || player.getAbilities().flying) problems.add("senza Ink: vola ancora");
-        if (player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT).hasModifier(SpectralAscension.id("prismatic_set_flight"))) problems.add("senza Ink: modificatore di volo ancora presente");
+        if (player.getAbilities().flying) problems.add("senza Ink: vola ancora");
+        if (!player.mayFly()) problems.add("senza Ink: il set non concede più il volo");
         if (player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("senza Ink in aria: Slow Falling dato subito");
         tick(player, 205);
         tick(player, 220);
@@ -307,19 +307,7 @@ public final class SAArmorPowerTests {
         List<String> problems = new ArrayList<>(), report = new ArrayList<>();
         List<Component> messages = new ArrayList<>();
         ServerPlayer player = mockPlayer(helper);
-        var connection = player.connection;
-        player.connection = new ServerGamePacketListenerImpl(helper.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), player,
-                CommonListenerCookie.createInitial(player.getGameProfile(), false)) {
-            @Override
-            public void send(Packet<?> packet) {
-                if (packet instanceof ClientboundSystemChatPacket chat && chat.overlay()) messages.add(chat.content());
-            }
-
-            @Override
-            public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
-                send(packet);
-            }
-        };
+        capture(helper, player, messages);
         player.setGameMode(GameType.SURVIVAL);
         player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 10, 1.5)));
         player.setOnGround(false);
@@ -347,16 +335,93 @@ public final class SAArmorPowerTests {
 
         player.getInventory().items.clear();
         for (int i = 0; i < 60; i++) tick(player, i);
-        if (player.mayFly() || player.getAbilities().flying) problems.add("senza Ink: vola ancora");
+        if (player.getAbilities().flying) problems.add("senza Ink: vola ancora");
         if (messages.size() != 1 || !messages.getFirst().getString().equals("Not enough White Ink to fly")) {
             problems.add("avvisi senza Ink: " + messages.stream().map(Component::getString).toList());
         }
+        player.getAbilities().flying = true; // un altro tentativo
+        tick(player, 61);
+        if (messages.size() != 2 || player.getAbilities().flying) problems.add("secondo tentativo: avvisi " + messages.size() + ", in volo " + player.getAbilities().flying);
         equip(player, EquipmentSlot.FEET, ItemStack.EMPTY);
-        tick(player, 1);
-        if (messages.size() != 1) problems.add("tolto un pezzo: avviso dato di nuovo");
-        player.connection = connection;
-        report.add("3 voli di 5 tick = " + used + " Ink, 41 tick = " + longer + ", un solo avviso senza Ink");
+        tick(player, 62);
+        if (messages.size() != 2 || player.mayFly()) problems.add("tolto un pezzo: avvisi " + messages.size() + ", può volare " + player.mayFly());
+        report.add("3 voli di 5 tick = " + used + " Ink, 41 tick = " + longer + ", un avviso per tentativo senza Ink");
         finish(helper, "volo breve e avviso", problems, report);
+    }
+
+    /** Sostituisce la connessione del giocatore finto con una che raccoglie i messaggi sopra la hotbar. */
+    private static void capture(GameTestHelper helper, ServerPlayer player, List<Component> messages) {
+        player.connection = new ServerGamePacketListenerImpl(helper.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), player,
+                CommonListenerCookie.createInitial(player.getGameProfile(), false)) {
+            @Override
+            public void send(Packet<?> packet) {
+                if (packet instanceof ClientboundSystemChatPacket chat && chat.overlay()) messages.add(chat.content());
+            }
+
+            @Override
+            public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+                send(packet);
+            }
+        };
+    }
+
+    /**
+     * Revisione G2-1 e G2-2: si paga solo Ink drenabile. Stivali T9 di scorta pieni (non drenabili) o una palette in mano
+     * con Ink tra metà costo e il costo (che Spectrum conta due volte) non bastano: decollo rifiutato, Ink intatta, avviso.
+     * Indossare il set senza Ink non avvisa; con un'altra fonte di volo non si dice che il volo si è fermato.
+     */
+    @GameTest(template = EMPTY)
+    public static void prismatic_flight_drainable_ink(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        List<Component> messages = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        capture(helper, player, messages);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 10, 1.5)));
+        player.setOnGround(false);
+        unlockInk(helper, player);
+        wear(player, SATier.ALLOY);
+        for (int i = 0; i < 25; i++) tick(player, i);
+        if (!player.mayFly()) problems.add("set T9 senza Ink: volo non concesso");
+        if (!messages.isEmpty()) problems.add("avviso appena indossato il set");
+        long cost = SAArmorPowers.flightCost(0);
+
+        var bootsItem = (cromocon.spectralascension.item.SAInkBootsItem) SAItems.PRISMATIC_BOOTS.get();
+        ItemStack spare = new ItemStack(bootsItem);
+        bootsItem.setEnergyStorage(spare, new de.dafuqs.spectrum.api.ink.storage.FixedSingleInkStorage(
+                de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK, InkColors.WHITE, 100_000));
+        player.getInventory().setItem(9, spare);
+        takeOff(player, problems, "stivali di scorta pieni");
+        if (bootsItem.ink(player.getInventory().getItem(9)) != 100_000) problems.add("l'Ink degli stivali di scorta è cambiata");
+
+        ItemStack palette = new ItemStack(SpectrumItems.PIGMENT_PALETTE.get());
+        @SuppressWarnings("unchecked")
+        var storageItem = (de.dafuqs.spectrum.api.ink.storage.InkStorageItem<de.dafuqs.spectrum.api.ink.storage.InkStorage>) palette.getItem();
+        var storage = storageItem.getEnergyStorage(palette);
+        storage.addEnergy(InkColors.WHITE, cost * 3 / 4);
+        storageItem.setEnergyStorage(palette, storage);
+        player.getInventory().items.clear();
+        player.getInventory().selected = 0;
+        player.getInventory().setItem(0, palette);
+        takeOff(player, problems, "palette in mano con 3/4 del costo");
+        long left = storageItem.getEnergyStorage(player.getMainHandItem()).getEnergy(InkColors.WHITE);
+        if (left != cost * 3 / 4) problems.add("la palette è passata da " + cost * 3 / 4 + " a " + left + " Ink");
+        if (messages.size() != 2) problems.add("avvisi dopo due tentativi: " + messages.size());
+
+        var flight = player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+        flight.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SpectralAscension.id("test_other_flight"), 1,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        player.getAbilities().flying = true;
+        tick(player, 30);
+        if (!player.getAbilities().flying || messages.size() != 2) problems.add("con un'altra fonte di volo: in volo " + player.getAbilities().flying + ", avvisi " + messages.size());
+        report.add("Ink non drenabile o insufficiente: decollo rifiutato, Ink intatta, un avviso per tentativo; nessuno indossando il set o con un altro volo");
+        finish(helper, "volo solo con Ink drenabile", problems, report);
+    }
+
+    private static void takeOff(ServerPlayer player, List<String> problems, String name) {
+        player.getAbilities().flying = true;
+        tick(player, 7);
+        if (player.getAbilities().flying) problems.add(name + ": decollo accettato");
     }
 
     /** Ring of Aerial Grace con questa quantità di Ink bianco. */
@@ -376,16 +441,14 @@ public final class SAArmorPowerTests {
         player.setOnGround(false);
         wear(player, SATier.ALLOY);
         equip(player, EquipmentSlot.FEET, boots.copy());
-        if (withInk) {
-            unlockInk(helper, player);
-            player.getInventory().setItem(9, fullPalette());
-        }
+        unlockInk(helper, player);
+        if (withInk) player.getInventory().setItem(9, fullPalette());
         tick(player, 20);
         if (!player.mayFly()) return -1;
         player.getAbilities().flying = true;
         long before = InkPowered.getAvailableInk(player, InkColors.WHITE);
         for (int i = 0; i < 100; i++) tick(player, 40 + i);
-        if (!player.mayFly() || !player.getAbilities().flying) return -2;
+        if (!player.getAbilities().flying) return withInk ? -2 : -1; // senza Ink: ricaduto al decollo
         return before - InkPowered.getAvailableInk(player, InkColors.WHITE);
     }
 

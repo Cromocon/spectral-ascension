@@ -2,7 +2,6 @@ package cromocon.spectralascension.item;
 
 import de.dafuqs.spectrum.api.ink.InkPowered;
 import de.dafuqs.spectrum.api.ink.color.InkColor;
-import de.dafuqs.spectrum.api.ink.storage.InkStorageItem;
 import de.dafuqs.spectrum.api.item.AoEBreakingTool;
 import de.dafuqs.spectrum.items.tools.WorkstaffItem;
 import net.minecraft.core.BlockPos;
@@ -19,14 +18,9 @@ import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotResult;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.Set;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -199,46 +193,13 @@ public final class WorkstaffArea {
             return false;
         }
         if (stack.getItem() instanceof SATools.Workstaff ours) {
-            return ours.hasFreeAoE() || hasInk(player, SATools.Workstaff.AOE_INK_COLOR, SATools.Workstaff.aoeInkCost(range));
+            return ours.hasFreeAoE() || InkDrain.has(player, SATools.Workstaff.AOE_INK_COLOR, SATools.Workstaff.aoeInkCost(range));
         }
         if (stack.getItem().getClass() == WorkstaffItem.class
                 || stack.getItem().getClass() == de.dafuqs.spectrum.items.tools.GlassCrestWorkstaffItem.class) {
             // WorkstaffItem.canUseAoE: 3^raggio di White Ink.
-            return hasInk(player, SATools.Workstaff.AOE_INK_COLOR, (long) Math.pow(SATools.Workstaff.AOE_INK_BASE, range));
+            return InkDrain.has(player, SATools.Workstaff.AOE_INK_COLOR, (long) Math.pow(SATools.Workstaff.AOE_INK_BASE, range));
         }
         return false;
-    }
-
-    private static boolean hasInk(Player player, InkColor color, long amount) {
-        if (player.isCreative()) {
-            return true;
-        }
-        if (!InkPowered.canUse(player)) {
-            return false;
-        }
-        // Le mani sono anche in inventory.items: tryDrainEnergy le svuota al primo giro, qui non vanno contate due volte.
-        Set<ItemStack> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (ItemStack s : player.getHandSlots()) {
-            amount -= drainable(s, color, seen);
-            if (amount <= 0) return true;
-        }
-        for (SlotResult r : CuriosApi.getCuriosInventory(player)
-                .map(inv -> inv.findCurios(s -> s.getItem() instanceof InkStorageItem<?>))
-                .orElse(List.of())) {
-            amount -= drainable(r.stack(), color, seen);
-            if (amount <= 0) return true;
-        }
-        for (ItemStack s : player.getInventory().items) {
-            amount -= drainable(s, color, seen);
-            if (amount <= 0) return true;
-        }
-        return false;
-    }
-
-    private static long drainable(ItemStack stack, InkColor color, Set<ItemStack> seen) {
-        if (seen.add(stack) && stack.getItem() instanceof InkStorageItem<?> storage && storage.canDrain(true)) {
-            return storage.getEnergyStorage(stack).getEnergy(color);
-        }
-        return 0L;
     }
 }
