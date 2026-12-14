@@ -6,6 +6,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.dafuqs.spectrum.api.block.PlayerOwned;
+import de.dafuqs.spectrum.api.item.Preenchanted;
 import de.dafuqs.spectrum.api.ink.color.InkColor;
 import de.dafuqs.spectrum.api.ink.color.InkColors;
 import de.dafuqs.spectrum.api.ink.storage.InkStorageBlockEntity;
@@ -13,6 +14,7 @@ import de.dafuqs.spectrum.api.recipe.IngredientStack;
 import de.dafuqs.spectrum.recipe.GatedStackSpectrumRecipe;
 import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
 import de.dafuqs.spectrum.registries.SpectrumBlocks;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -22,12 +24,15 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -38,9 +43,11 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
@@ -50,32 +57,48 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 
 /**
  * Comando SERVER di sviluppo (permesso 2): {@code /sa_setup} prepara un banco di prova in un mondo nuovo, a nord del
  * giocatore e al suo stesso piano (l'area viene svuotata): il Pedestal Moonstone con la struttura completa, la Fusion
- * Shrine con la sua, 16 Color Picker pieni di un Ink ciascuno con sopra la lana dello stesso colore e, a sud, delle
- * casse con gli ingredienti per un craft di ogni ricetta della mod (lette dal gioco) e un secchio per ogni fluido.
+ * Shrine con la sua, 16 Color Picker pieni di un Ink ciascuno con sopra il blocco di pigmento dello stesso colore e, a
+ * sud, due file di casse che si guardano: a ovest gli ingredienti per un craft di ogni ricetta della mod (lette dal gioco)
+ * e i secchi, a est un pezzo di ogni nostro oggetto. Ogni cassa ha davanti un cartello, sopra una cornice con un oggetto
+ * e il nome nella schermata, così si capisce cosa contiene senza aprirla.
  */
 final class SetupCommand {
     private static final String NS = "spectral_ascension";
 
-    /** Un Ink e la lana che lo indica, nell'ordine chiesto (quello di Spectrum). */
-    record Ink(InkColor color, Block wool) {
+    /** Un Ink e il blocco di pigmento che lo indica, nell'ordine chiesto (quello di Spectrum). */
+    record Ink(InkColor color, Supplier<? extends Block> pigment) {
     }
 
     static final List<Ink> INKS = List.of(
-            new Ink(InkColors.CYAN, Blocks.CYAN_WOOL), new Ink(InkColors.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL),
-            new Ink(InkColors.BLUE, Blocks.BLUE_WOOL), new Ink(InkColors.PURPLE, Blocks.PURPLE_WOOL),
-            new Ink(InkColors.MAGENTA, Blocks.MAGENTA_WOOL), new Ink(InkColors.PINK, Blocks.PINK_WOOL),
-            new Ink(InkColors.RED, Blocks.RED_WOOL), new Ink(InkColors.ORANGE, Blocks.ORANGE_WOOL),
-            new Ink(InkColors.YELLOW, Blocks.YELLOW_WOOL), new Ink(InkColors.LIME, Blocks.LIME_WOOL),
-            new Ink(InkColors.GREEN, Blocks.GREEN_WOOL), new Ink(InkColors.BROWN, Blocks.BROWN_WOOL),
-            new Ink(InkColors.BLACK, Blocks.BLACK_WOOL), new Ink(InkColors.GRAY, Blocks.GRAY_WOOL),
-            new Ink(InkColors.LIGHT_GRAY, Blocks.LIGHT_GRAY_WOOL), new Ink(InkColors.WHITE, Blocks.WHITE_WOOL));
+            new Ink(InkColors.CYAN, SpectrumBlocks.CYAN_BLOCK),
+            new Ink(InkColors.LIGHT_BLUE, SpectrumBlocks.LIGHT_BLUE_BLOCK),
+            new Ink(InkColors.BLUE, SpectrumBlocks.BLUE_BLOCK),
+            new Ink(InkColors.PURPLE, SpectrumBlocks.PURPLE_BLOCK),
+            new Ink(InkColors.MAGENTA, SpectrumBlocks.MAGENTA_BLOCK),
+            new Ink(InkColors.PINK, SpectrumBlocks.PINK_BLOCK),
+            new Ink(InkColors.RED, SpectrumBlocks.RED_BLOCK),
+            new Ink(InkColors.ORANGE, SpectrumBlocks.ORANGE_BLOCK),
+            new Ink(InkColors.YELLOW, SpectrumBlocks.YELLOW_BLOCK),
+            new Ink(InkColors.LIME, SpectrumBlocks.LIME_BLOCK),
+            new Ink(InkColors.GREEN, SpectrumBlocks.GREEN_BLOCK),
+            new Ink(InkColors.BROWN, SpectrumBlocks.BROWN_BLOCK),
+            new Ink(InkColors.BLACK, SpectrumBlocks.BLACK_BLOCK),
+            new Ink(InkColors.GRAY, SpectrumBlocks.GRAY_BLOCK),
+            new Ink(InkColors.LIGHT_GRAY, SpectrumBlocks.LIGHT_GRAY_BLOCK),
+            new Ink(InkColors.WHITE, SpectrumBlocks.WHITE_BLOCK));
+
+    /** Una cassa del banco: il gruppo (scritto sul cartello), il tipo ("Ingredients", "Crafted", "Buckets") e il contenuto. */
+    record Chest(String group, String kind, int part, int parts, List<ItemStack> items) {
+    }
 
     private SetupCommand() {
     }
@@ -88,31 +111,38 @@ final class SetupCommand {
         ServerPlayer player = c.getSource().getPlayerOrException();
         ServerLevel level = player.serverLevel();
         BlockPos p = player.blockPosition();
-        Multiblock pedestal = ModonomiconAPI.get().getMultiblock(net.minecraft.resources.ResourceLocation.parse("spectrum:pedestal_complex"));
-        Multiblock shrine = ModonomiconAPI.get().getMultiblock(net.minecraft.resources.ResourceLocation.parse("spectrum:fusion_shrine"));
+        Multiblock pedestal = ModonomiconAPI.get().getMultiblock(ResourceLocation.parse("spectrum:pedestal_complex"));
+        Multiblock shrine = ModonomiconAPI.get().getMultiblock(ResourceLocation.parse("spectrum:fusion_shrine"));
         if (pedestal == null || shrine == null) {
             c.getSource().sendFailure(Component.literal("sa_setup: multiblocchi di Spectrum non trovati"));
             return 0;
         }
-        clear(level, p);
+        MinecraftServer server = c.getSource().getServer();
+        List<Chest> ingredients = split(contents(server), "Ingredients"), crafted = split(crafted(server), "Crafted");
+        // lunghezza a sud: una cassa ogni 2 blocchi nella fila più lunga
+        int south = 4 + 2 * Math.max(ingredients.size(), crafted.size());
+        AABB area = new AABB(p.offset(-20, -3, -26).getCenter(), p.offset(16, 14, south + 4).getCenter());
+        level.getEntitiesOfClass(ItemFrame.class, area).forEach(Entity::discard); // di un banco precedente
+        clear(level, p, south);
 
         BlockPos pedestalPos = p.offset(-9, 0, -15), shrinePos = p.offset(5, 0, -15);
         boolean pedestalOk = build(level, player, pedestal, pedestalPos, SpectrumBlocks.PEDESTAL_MOONSTONE.get());
         boolean shrineOk = build(level, player, shrine, shrinePos, SpectrumBlocks.FUSION_SHRINE_BASALT.get());
         pickers(level, p);
-        int chests = chests(c.getSource().getServer(), level, p);
-        level.getEntitiesOfClass(ItemEntity.class, new AABB(p.offset(-20, -3, -26).getCenter(), p.offset(16, 14, 12).getCenter()))
-                .forEach(Entity::discard);
+        chests(level, p.offset(-4, 0, 2), Direction.EAST, ingredients);
+        chests(level, p.offset(4, 0, 2), Direction.WEST, crafted);
+        level.getEntitiesOfClass(ItemEntity.class, area).forEach(Entity::discard);
 
         c.getSource().sendSuccess(() -> Component.literal("sa_setup: Pedestal " + (pedestalOk ? "completo" : "INCOMPLETO")
                 + " a " + pedestalPos.toShortString() + ", Fusion Shrine " + (shrineOk ? "completa" : "INCOMPLETA") + " a "
-                + shrinePos.toShortString() + ", 16 Color Picker a nord, " + chests + " casse a sud. Per craftare: /sa_unlock t9."), false);
+                + shrinePos.toShortString() + ", 16 Color Picker a nord; a sud " + ingredients.size()
+                + " casse di ingredienti (ovest) e " + crafted.size() + " di oggetti pronti (est). Per craftare: /sa_unlock t9."), false);
         return pedestalOk && shrineOk ? 1 : 0;
     }
 
     /** Aria sopra un pavimento di pietra liscia nel rettangolo del banco di prova. */
-    private static void clear(ServerLevel level, BlockPos p) {
-        for (BlockPos q : BlockPos.betweenClosed(p.offset(-16, -1, -22), p.offset(11, 12, 8))) {
+    private static void clear(ServerLevel level, BlockPos p, int south) {
+        for (BlockPos q : BlockPos.betweenClosed(p.offset(-16, -1, -22), p.offset(11, 12, south))) {
             BlockState wanted = q.getY() < p.getY() ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState();
             if (level.getBlockState(q) != wanted) level.setBlock(q, wanted, Block.UPDATE_CLIENTS);
         }
@@ -143,7 +173,7 @@ final class SetupCommand {
                 ((BlockEntity) tank).setChanged();
                 level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), Block.UPDATE_CLIENTS);
             }
-            level.setBlock(pos.above(), INKS.get(i).wool().defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(pos.above(), INKS.get(i).pigment().get().defaultBlockState(), Block.UPDATE_ALL);
         }
     }
 
@@ -170,7 +200,7 @@ final class SetupCommand {
         List<ItemStack> buckets = new ArrayList<>();
         for (Fluid fluid : fluids) if (fluid.getBucket() != Items.AIR) buckets.add(new ItemStack(fluid.getBucket()));
         buckets.add(new ItemStack(Items.BUCKET));
-        out.put("fluidi", buckets);
+        out.put("fluids", buckets);
         groups.forEach((name, items) -> {
             List<ItemStack> stacks = new ArrayList<>();
             items.values().stream().sorted(Comparator.comparing((ItemStack s) -> BuiltInRegistries.ITEM.getKey(s.getItem()).toString()))
@@ -214,23 +244,85 @@ final class SetupCommand {
         return fallback;
     }
 
-    /** Casse in file da 9 a sud del giocatore, col gruppo nel nome; tornano le casse piazzate. */
-    private static int chests(MinecraftServer server, ServerLevel level, BlockPos p) {
-        int n = 0;
-        for (var group : contents(server).entrySet()) {
-            List<ItemStack> items = group.getValue();
-            for (int from = 0, part = 1; from < items.size(); from += 27, part++, n++) {
-                BlockPos pos = p.offset(-8 + (n % 9) * 2, 0, 3 + (n / 9) * 2);
-                level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
-                if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
-                    ItemStack label = new ItemStack(Items.CHEST);
-                    label.set(DataComponents.CUSTOM_NAME, Component.literal("SA " + group.getKey() + (items.size() > 27 ? " " + part : "")));
-                    chest.applyComponentsFromItemStack(label);
-                    for (int slot = 0; slot < 27 && from + slot < items.size(); slot++) chest.setItem(slot, items.get(from + slot).copy());
-                    chest.setChanged();
-                }
+    /** Un pezzo di ogni nostro oggetto, com'è nel creativo (incantesimi di base), per tier. */
+    static Map<String, List<ItemStack>> crafted(MinecraftServer server) {
+        Map<String, List<ItemStack>> groups = new LinkedHashMap<>();
+        for (String g : List.of("t6", "t7", "t8", "t9", "other")) groups.put(g, new ArrayList<>());
+        BuiltInRegistries.ITEM.keySet().stream().filter(id -> id.getNamespace().equals(NS))
+                .sorted(Comparator.comparing(ResourceLocation::getPath)).forEach(id -> {
+                    Item item = BuiltInRegistries.ITEM.get(id);
+                    ItemStack stack = new ItemStack(item);
+                    if (item instanceof Preenchanted preenchanted) {
+                        stack.set(DataComponents.ENCHANTMENTS, Preenchanted.buildDefaultEnchantments(server.registryAccess(), preenchanted));
+                    }
+                    String path = id.getPath();
+                    groups.get(path.startsWith("trichromatic_") ? "t6" : path.startsWith("umbral_") ? "t7"
+                            : path.startsWith("argent_") ? "t8" : path.startsWith("prismatic_") ? "t9" : "other").add(stack);
+                });
+        groups.values().removeIf(List::isEmpty);
+        return groups;
+    }
+
+    /** I gruppi a pezzi da 27, uno per cassa. */
+    private static List<Chest> split(Map<String, List<ItemStack>> groups, String kind) {
+        List<Chest> out = new ArrayList<>();
+        groups.forEach((name, items) -> {
+            String group = name.matches("t[0-9]") ? name.toUpperCase(Locale.ROOT)
+                    : name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
+            int parts = (items.size() + 26) / 27;
+            for (int i = 0; i < parts; i++) {
+                out.add(new Chest(group, name.equals("fluids") ? "Buckets" : kind, i + 1, parts,
+                        items.subList(i * 27, Math.min(items.size(), (i + 1) * 27))));
             }
+        });
+        return out;
+    }
+
+    /**
+     * Una fila di casse da {@code first} verso sud, rivolte verso {@code facing} (il corridoio): dietro un muro bianco,
+     * davanti a ogni cassa il cartello, sopra la cornice con un oggetto del contenuto.
+     */
+    private static void chests(ServerLevel level, BlockPos first, Direction facing, List<Chest> list) {
+        for (int z = -1; z <= 2 * list.size() - 1; z++) {
+            BlockPos wall = first.relative(facing.getOpposite()).south(z);
+            level.setBlock(wall, Blocks.WHITE_CONCRETE.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(wall.above(), Blocks.WHITE_CONCRETE.defaultBlockState(), Block.UPDATE_ALL);
         }
-        return n;
+        for (int n = 0; n < list.size(); n++) {
+            Chest content = list.get(n);
+            BlockPos pos = first.south(2 * n);
+            level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing), Block.UPDATE_ALL);
+            String part = content.parts() > 1 ? content.part() + " of " + content.parts() : "";
+            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
+                ItemStack label = new ItemStack(Items.CHEST);
+                label.set(DataComponents.CUSTOM_NAME, Component.literal(content.group() + " — "
+                        + content.kind().toLowerCase(Locale.ROOT) + (part.isEmpty() ? "" : " (" + part + ")")));
+                chest.applyComponentsFromItemStack(label);
+                for (int slot = 0; slot < content.items().size(); slot++) chest.setItem(slot, content.items().get(slot).copy());
+                chest.setChanged();
+            }
+            BlockPos signPos = pos.relative(facing);
+            level.setBlock(signPos, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, facing), Block.UPDATE_ALL);
+            if (level.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
+                sign.updateText(text -> text
+                        .setMessage(0, Component.literal(content.group()).withStyle(ChatFormatting.BOLD))
+                        .setMessage(1, Component.literal(content.kind()).withStyle(ChatFormatting.BOLD))
+                        .setMessage(2, Component.literal(part))
+                        .setHasGlowingText(true), true); // col contorno chiaro si legge anche da qualche blocco
+                sign.setWaxed(true);
+            }
+            ItemFrame frame = new ItemFrame(level, pos.above(), facing);
+            frame.setItem(representative(content).copyWithCount(1), false);
+            frame.setInvulnerable(true);
+            level.addFreshEntity(frame);
+        }
+    }
+
+    /** L'oggetto in cornice: per gli ingredienti un lingotto, per gli oggetti pronti la spada del tier; se non c'è, il primo. */
+    private static ItemStack representative(Chest chest) {
+        return chest.items().stream().filter(s -> {
+            String path = BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
+            return chest.kind().equals("Crafted") ? path.endsWith("_sword") : path.endsWith("_ingot");
+        }).findFirst().orElse(chest.items().getFirst());
     }
 }

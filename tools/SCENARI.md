@@ -43,11 +43,14 @@ Comando di sviluppo (solo `runClient`, non è nel jar), serve il permesso di op 
 
 ### `/sa_setup`: il banco di prova in un mondo nuovo
 
-Serve op. Lavora **a nord del giocatore, sul suo stesso piano**, e **svuota** il rettangolo da 16 blocchi a ovest a 11 a est e da 22 a nord a 8 a sud (pavimento di pietra liscia, aria per 12 blocchi): usarlo solo in un mondo di prova, in piano.
+Serve op. Lavora **sul piano del giocatore** e **svuota** il rettangolo da 16 blocchi a ovest a 11 a est e da 22 a nord a circa 30 a sud (dipende dal numero di casse; pavimento di pietra liscia, aria per 12 blocchi): usarlo solo in un mondo di prova, in piano.
 
 - Pedestal Moonstone con la struttura completa (`spectrum:pedestal_complex`), a nord-ovest (9 a ovest, 15 a nord), e Fusion Shrine di basalto con la sua (5 a est, 15 a nord), tutti e due del giocatore.
-- 16 Color Picker pieni (un Ink ciascuno, da ciano a bianco, da ovest a est) 4 blocchi a nord, con la lana dello stesso colore sopra. Il Pedestal non prende Ink dai Color Picker (usa le polveri di pigmento): servono a caricare accessori e Pigment Palette.
-- Casse a sud, col gruppo nel nome (`SA fluidi`, `SA t6`…): gli ingredienti per un craft di **ogni** ricetta della mod, letti dal gioco (per i tag il primo oggetto), e un secchio per fluido (la Fusion Shrine non lo consuma) più uno vuoto.
+- 16 Color Picker pieni (un Ink ciascuno, da ciano a bianco, da ovest a est) 4 blocchi a nord, con il blocco di pigmento dello stesso colore sopra. Il Pedestal non prende Ink dai Color Picker (usa le polveri di pigmento): servono a caricare accessori e Pigment Palette.
+- A sud due file di casse che si guardano, col corridoio in mezzo:
+  - **ovest**: gli ingredienti per un craft di **ogni** ricetta della mod, letti dal gioco (per i tag il primo oggetto), per gruppo, e un secchio per fluido (la Fusion Shrine non lo consuma) più uno vuoto;
+  - **est**: un pezzo di **ogni** nostro oggetto, com'è nel creativo, per tier (`T6`–`T9`, `Other`).
+- Ogni cassa ha un cartello davanti (gruppo, `Ingredients`/`Crafted`/`Buckets`, parte), una cornice con un oggetto sul muro dietro e il nome nella schermata (`T6 — ingredients (1 of 2)`).
 - Per craftare servono gli sblocchi: `/sa_unlock t9` (o lo stadio voluto).
 
 ### In un'istanza vera: il jar `spectral_ascension_dev`
@@ -307,7 +310,7 @@ Prova `/sa_unlock`: toglie tutti gli advancement, sblocca `t6` (e controlla che 
 
 ## Scenario `sa_setup`
 
-Esegue `/sa_setup` in `sa_test`, controlla strutture, Color Picker e casse (`assert_setup`), poi sblocca il T6 e fa un craft vero (elmo Trichromatic) alla Fusion Shrine appena costruita.
+Esegue `/sa_setup` in `sa_test`, controlla strutture, Color Picker, casse (un craft di ogni ricetta, un pezzo di ogni oggetto, nome, cartello e cornice: `assert_setup`), poi sblocca il T6 e fa un craft vero (elmo Trichromatic) alla Fusion Shrine appena costruita.
 
 ## Scenario `balestra`
 

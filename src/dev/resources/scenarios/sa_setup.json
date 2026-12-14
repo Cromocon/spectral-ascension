@@ -104,6 +104,69 @@
   },
   {
    "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "tp @s 0.5 -60 -1.5 0 15"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "screenshot",
+   "name": "casse_ingresso"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "tp @s 1.0 -60 5.5 90 12"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "screenshot",
+   "name": "casse_ovest"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "gamemode creative",
+    "tp @s 0.0 -60 5.5 -90 12"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "screenshot",
+   "name": "casse_est"
+  },
+  {
+   "action": "command",
+   "expect": "any",
+   "commands": [
+    "tp @s -1.6 -60 6.5 90 22"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "screenshot",
+   "name": "cartello_vicino"
+  },
+  {
+   "action": "command",
    "commands": [
     "gamemode creative",
     "sa_unlock t6",

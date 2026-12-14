@@ -5,6 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.klikli_dev.modonomicon.api.ModonomiconAPI;
 import com.klikli_dev.modonomicon.api.multiblock.Multiblock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import de.dafuqs.spectrum.recipe.pedestal.PedestalRecipeTier;
 import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
@@ -1253,15 +1255,33 @@ public final class ScenarioActions {
                 else if (tank.getInkStorage().getEnergy(ink.color()) != tank.getInkStorage().getMaxTotal()) {
                     bad.add("Color Picker " + i + ": " + tank.getInkStorage().getEnergy(ink.color()) + " di " + tank.getInkStorage().getMaxTotal());
                 }
-                if (!level.getBlockState(pos.above()).is(ink.wool())) bad.add("Color Picker " + i + ": sopra " + level.getBlockState(pos.above()));
+                if (!level.getBlockState(pos.above()).is(ink.pigment().get())) bad.add("Color Picker " + i + ": sopra " + level.getBlockState(pos.above()));
             }
-            List<ItemStack> pool = new ArrayList<>();
-            int chests = 0;
-            for (BlockPos q : BlockPos.betweenClosed(p.offset(-16, 0, 0), p.offset(11, 0, 8))) {
-                if (level.getBlockEntity(q) instanceof ChestBlockEntity chest) {
+            // Casse: a ovest (x - 4) gli ingredienti, a est (x + 4) gli oggetti pronti; ognuna con nome, cartello e cornice.
+            List<ItemStack> pool = new ArrayList<>(), ready = new ArrayList<>();
+            int chests = 0, labelled = 0;
+            for (int side : new int[]{-1, 1}) {
+                Direction facing = side < 0 ? Direction.EAST : Direction.WEST;
+                for (int z = 2; z <= 60; z += 2) {
+                    BlockPos q = p.offset(4 * side, 0, z);
+                    if (!(level.getBlockEntity(q) instanceof ChestBlockEntity chest)) continue;
                     chests++;
-                    for (int i = 0; i < chest.getContainerSize(); i++) if (!chest.getItem(i).isEmpty()) pool.add(chest.getItem(i).copy());
+                    for (int i = 0; i < chest.getContainerSize(); i++) {
+                        if (!chest.getItem(i).isEmpty()) (side < 0 ? pool : ready).add(chest.getItem(i).copy());
+                    }
+                    String name = chest.getCustomName() == null ? "" : chest.getCustomName().getString();
+                    String sign = level.getBlockEntity(q.relative(facing)) instanceof SignBlockEntity board
+                            ? board.getFrontText().getMessage(0, false).getString() + "/" + board.getFrontText().getMessage(1, false).getString() : "";
+                    boolean framed = level.getEntitiesOfClass(ItemFrame.class, new AABB(q.above())).stream().anyMatch(f -> !f.getItem().isEmpty());
+                    boolean signed = sign.matches("[^/]+/" + (side < 0 ? "(Ingredients|Buckets)" : "Crafted"));
+                    if (name.isEmpty() || !signed || !framed) bad.add("cassa " + q.toShortString() + ": nome '" + name + "', cartello '" + sign + "', cornice " + framed);
+                    else labelled++;
                 }
+            }
+            for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
+                if (!id.getNamespace().equals("spectral_ascension")) continue;
+                int n = ready.stream().filter(st -> st.is(BuiltInRegistries.ITEM.get(id))).mapToInt(ItemStack::getCount).sum();
+                if (n != 1) bad.add(id + ": " + n + " nelle casse degli oggetti pronti");
             }
             int items = pool.stream().mapToInt(ItemStack::getCount).sum();
             var recipes = SetupCommand.ours(server);
@@ -1296,7 +1316,8 @@ public final class ScenarioActions {
                 }
             }
             int spare = pool.stream().mapToInt(ItemStack::getCount).sum();
-            String summary = recipes.size() + " ricette, " + chests + " casse, " + items + " oggetti, " + spare + " avanzano (i secchi)";
+            String summary = recipes.size() + " ricette, " + chests + " casse (" + labelled + " con nome, cartello e cornice), " + items
+                    + " ingredienti, " + spare + " avanzano (i secchi), " + ready.size() + " oggetti nostri pronti";
             return StepResult.of(bad.isEmpty(), bad.isEmpty() ? summary : summary + "; " + String.join(" | ", bad.subList(0, Math.min(10, bad.size()))));
         });
     }
