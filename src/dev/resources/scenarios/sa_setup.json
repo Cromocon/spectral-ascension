@@ -1,0 +1,257 @@
+// Il comando di sviluppo /sa_setup (richiesta Cromocon 2026-12-14). Solo sviluppo.
+{
+ "description": "/sa_setup: Pedestal e Fusion Shrine riconosciuti, Color Picker pieni, casse con un craft di ogni ricetta",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "time set 6000",
+    "weather clear",
+    "tp @s 0.5 -60 0.5 180 0"
+   ],
+   "expect": "any"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "command",
+   "commands": [
+    "sa_setup"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "assert_multiblock",
+   "multiblock": "spectrum:pedestal_complex",
+   "center": [
+    -9,
+    -61,
+    -15
+   ]
+  },
+  {
+   "action": "assert_multiblock",
+   "multiblock": "spectrum:fusion_shrine",
+   "center": [
+    5,
+    -61,
+    -15
+   ]
+  },
+  {
+   "action": "assert_setup",
+   "pos": [
+    0,
+    -60,
+    0
+   ]
+  },
+  {
+   "action": "first_person"
+  },
+  {
+   "action": "command",
+   "commands": [
+    "tp @s 0.5 -42 14 180 42",
+    "gamemode spectator"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "screenshot",
+   "name": "dall_alto"
+  },
+  {
+   "action": "command",
+   "commands": [
+    "tp @s 0.5 -59 1 180 25",
+    "gamemode spectator"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "screenshot",
+   "name": "color_picker"
+  },
+  {
+   "action": "command",
+   "commands": [
+    "tp @s 0.5 -55 -1 0 48",
+    "gamemode spectator"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "screenshot",
+   "name": "casse"
+  },
+  {
+   "action": "command",
+   "commands": [
+    "gamemode creative",
+    "sa_unlock t6",
+    "clear @s",
+    "tp @s 5.5 -60 -11.5 180 20"
+   ],
+   "expect": "any"
+  },
+  {
+   "action": "wait",
+   "ticks": 30
+  },
+  {
+   "action": "hold",
+   "slot": 0,
+   "item": "minecraft:air"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "hold",
+   "slot": 1,
+   "item": "spectrum:dragonrot_bucket"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "hold",
+   "slot": 2,
+   "item": "spectrum:bedrock_helmet"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "hold",
+   "slot": 3,
+   "item": "spectrum:puff_circlet"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "hold",
+   "slot": 4,
+   "item": "allthemodium:allthemodium_ingot 5"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "hold",
+   "slot": 5,
+   "item": "spectrum:bedrock_dust 5"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "hold",
+   "slot": 6,
+   "item": "spectrum:amethyst_powder 32"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "hold",
+   "slot": 7,
+   "item": "spectrum:citrine_powder 32"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "hold",
+   "slot": 8,
+   "item": "spectrum:topaz_powder 32"
+  },
+  {
+   "action": "use_on_block",
+   "pos": [
+    5,
+    -60,
+    -15
+   ],
+   "face": "south"
+  },
+  {
+   "action": "assert_item",
+   "item": "spectral_ascension:trichromatic_helmet",
+   "pos": [
+    5,
+    -58,
+    -15
+   ],
+   "radius": 4,
+   "within": 2400
+  }
+ ]
+}

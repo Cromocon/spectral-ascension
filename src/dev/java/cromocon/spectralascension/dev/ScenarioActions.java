@@ -5,6 +5,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.klikli_dev.modonomicon.api.ModonomiconAPI;
 import com.klikli_dev.modonomicon.api.multiblock.Multiblock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import de.dafuqs.spectrum.recipe.pedestal.PedestalRecipeTier;
+import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
+import de.dafuqs.spectrum.recipe.GatedStackSpectrumRecipe;
+import de.dafuqs.spectrum.blocks.pedestal.PedestalBlockEntity;
+import de.dafuqs.spectrum.blocks.fusion_shrine.FusionShrineBlockEntity;
+import de.dafuqs.spectrum.api.ink.storage.InkStorageBlockEntity;
 import com.klikli_dev.modonomicon.book.Book;
 import com.klikli_dev.modonomicon.book.conditions.context.BookConditionContext;
 import com.klikli_dev.modonomicon.book.entries.BookEntry;
@@ -164,6 +171,7 @@ public final class ScenarioActions {
             case "assert_item" -> assertItem(s);
             case "assert_block" -> assertBlock(s);
             case "assert_multiblock" -> assertMultiblock(s);
+            case "assert_setup" -> assertSetup(s);
             case "assert_recipe_unlocked" -> assertRecipe(s);
             case "assert_book_entry" -> assertBookEntry(s);
             case "assert_revealed" -> assertRevealed(s);
@@ -1169,7 +1177,7 @@ public final class ScenarioActions {
             if (mbId != null) {
                 Multiblock mb = ModonomiconAPI.get().getMultiblock(rl(mbId));
                 if (mb == null) return StepResult.fail("multiblock inesistente: " + mbId);
-                int placed = placeMultiblock(level, mb, fCenter, rot, clear);
+                int placed = Structures.placeMultiblock(level, mb, fCenter, rot, clear);
                 details.add(mbId + ": " + placed + " blocchi attorno a " + fCenter.toShortString());
                 if (validate) {
                     StepResult v = validateMultiblock(level, mb, fCenter, rot);
@@ -1202,41 +1210,6 @@ public final class ScenarioActions {
         };
     }
 
-    /**
-     * Come Multiblock.place di Modonomicon, ma prima svuota l'ingombro (place salta le posizioni occupate, per esempio
-     * il terreno) e piazza dal basso in alto. Per i caratteri a tag piazza il blocco "display" del JSON del multiblock.
-     */
-    static int placeMultiblock(ServerLevel level, Multiblock mb, BlockPos center, Rotation rot, boolean clear) {
-        mb.setLevel(level);
-        var results = new ArrayList<>(mb.simulate(level, center, rot, false, false).getSecond());
-        results.sort(Comparator.comparingInt(r -> r.getWorldPosition().getY()));
-        if (clear && !results.isEmpty()) {
-            BlockPos min = results.get(0).getWorldPosition(), max = min;
-            for (var r : results) {
-                min = BlockPos.min(min, r.getWorldPosition());
-                max = BlockPos.max(max, r.getWorldPosition());
-            }
-            for (BlockPos p : BlockPos.betweenClosed(min, max)) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-        }
-        BlockPos lo = center, hi = center;
-        for (var r : results) {
-            lo = BlockPos.min(lo, r.getWorldPosition());
-            hi = BlockPos.max(hi, r.getWorldPosition());
-        }
-        int n = 0;
-        long time = level.getGameTime();
-        for (var r : results) {
-            BlockState st = r.getStateMatcher().getDisplayedState(time).rotate(rot);
-            if (st.isAir()) continue;
-            level.setBlock(r.getWorldPosition(), st, Block.UPDATE_ALL);
-            n++;
-        }
-        // oggetti caduti durante la costruzione (blocchi che si staccano mentre i vicini cambiano)
-        level.getEntitiesOfClass(ItemEntity.class, new AABB(Vec3.atLowerCornerOf(lo), Vec3.atLowerCornerOf(hi).add(1, 1, 1)).inflate(2))
-                .forEach(Entity::discard);
-        return n;
-    }
-
     /** Stesso controllo che fanno Pedestal e Fusion Shrine di Spectrum: Multiblock.validate(level, centro, rotazione). */
     static StepResult validateMultiblock(ServerLevel level, Multiblock mb, BlockPos center, Rotation rot) {
         boolean valid = mb.validate(level, center, rot);
@@ -1249,6 +1222,83 @@ public final class ScenarioActions {
             }
         }
         return StepResult.fail("struttura NON valida; differenze: " + String.join(", ", bad));
+    }
+
+    /**
+     * assert_setup: controlla il banco di {@code /sa_setup} fatto in "pos" (i piedi del giocatore): Pedestal di livello
+     * massimo e Fusion Shrine con struttura e proprietario, 16 Color Picker pieni del loro Ink con la lana sopra, e nelle
+     * casse abbastanza oggetti (contati con {@code test} di ogni ingrediente) per un craft di ogni ricetta della mod,
+     * tutte insieme, più il secchio di ogni fluido.
+     */
+    private static Exec assertSetup(JsonObject s) {
+        BlockPos p = Scenario.pos(s, "pos");
+        return onServer((server, sp) -> {
+            ServerLevel level = sp.serverLevel();
+            List<String> bad = new ArrayList<>();
+            if (!(level.getBlockEntity(p.offset(-9, 0, -15)) instanceof PedestalBlockEntity pedestal)) bad.add("niente Pedestal");
+            else {
+                var tier = pedestal.getHighestAvailableRecipeTier();
+                if (tier != PedestalRecipeTier.COMPLEX) bad.add("Pedestal di livello " + tier);
+                if (!sp.getUUID().equals(pedestal.getOwnerUUID())) bad.add("Pedestal senza proprietario");
+            }
+            BlockPos shrinePos = p.offset(5, 0, -15);
+            if (!(level.getBlockEntity(shrinePos) instanceof FusionShrineBlockEntity shrine)) bad.add("niente Fusion Shrine");
+            else if (!sp.getUUID().equals(shrine.getOwnerUUID())) bad.add("Fusion Shrine senza proprietario");
+            Multiblock mb = ModonomiconAPI.get().getMultiblock(rl("spectrum:fusion_shrine"));
+            if (!mb.validate(level, shrinePos.below(), Rotation.NONE)) bad.add("struttura della Fusion Shrine non valida");
+            for (int i = 0; i < SetupCommand.INKS.size(); i++) {
+                var ink = SetupCommand.INKS.get(i);
+                BlockPos pos = p.offset(i - 8, 0, -4);
+                if (!(level.getBlockEntity(pos) instanceof InkStorageBlockEntity<?> tank)) bad.add("niente Color Picker " + i);
+                else if (tank.getInkStorage().getEnergy(ink.color()) != tank.getInkStorage().getMaxTotal()) {
+                    bad.add("Color Picker " + i + ": " + tank.getInkStorage().getEnergy(ink.color()) + " di " + tank.getInkStorage().getMaxTotal());
+                }
+                if (!level.getBlockState(pos.above()).is(ink.wool())) bad.add("Color Picker " + i + ": sopra " + level.getBlockState(pos.above()));
+            }
+            List<ItemStack> pool = new ArrayList<>();
+            int chests = 0;
+            for (BlockPos q : BlockPos.betweenClosed(p.offset(-16, 0, 0), p.offset(11, 0, 8))) {
+                if (level.getBlockEntity(q) instanceof ChestBlockEntity chest) {
+                    chests++;
+                    for (int i = 0; i < chest.getContainerSize(); i++) if (!chest.getItem(i).isEmpty()) pool.add(chest.getItem(i).copy());
+                }
+            }
+            int items = pool.stream().mapToInt(ItemStack::getCount).sum();
+            var recipes = SetupCommand.ours(server);
+            for (var holder : recipes) {
+                List<java.util.function.Predicate<ItemStack>> wanted = new ArrayList<>();
+                List<Integer> counts = new ArrayList<>();
+                if (holder.value() instanceof GatedStackSpectrumRecipe<?> spectrum) {
+                    spectrum.getIngredientStacks().forEach(i -> {
+                        wanted.add(i::test);
+                        counts.add(i.getCount());
+                    });
+                } else {
+                    holder.value().getIngredients().stream().filter(i -> !i.isEmpty()).forEach(i -> {
+                        wanted.add(i::test);
+                        counts.add(1);
+                    });
+                }
+                if (wanted.isEmpty()) bad.add(holder.id() + ": nessun ingrediente letto");
+                for (int i = 0; i < wanted.size(); i++) {
+                    int left = counts.get(i);
+                    for (ItemStack stack : pool) {
+                        if (left == 0 || stack.isEmpty() || !wanted.get(i).test(stack.copyWithCount(Math.max(stack.getCount(), counts.get(i))))) continue;
+                        int taken = Math.min(left, stack.getCount());
+                        stack.shrink(taken);
+                        left -= taken;
+                    }
+                    if (left > 0) bad.add(holder.id() + ": mancano " + left + " dell'ingrediente " + i);
+                }
+                if (holder.value() instanceof FusionShrineRecipe fusion && fusion.getFluid().getStacks().length > 0) {
+                    var bucket = fusion.getFluid().getStacks()[0].getFluid().getBucket();
+                    if (pool.stream().noneMatch(st -> st.is(bucket))) bad.add(holder.id() + ": manca il secchio " + bucket);
+                }
+            }
+            int spare = pool.stream().mapToInt(ItemStack::getCount).sum();
+            String summary = recipes.size() + " ricette, " + chests + " casse, " + items + " oggetti, " + spare + " avanzano (i secchi)";
+            return StepResult.of(bad.isEmpty(), bad.isEmpty() ? summary : summary + "; " + String.join(" | ", bad.subList(0, Math.min(10, bad.size()))));
+        });
     }
 
     private static Exec assertMultiblock(JsonObject s) throws IOException {
