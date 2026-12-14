@@ -25,6 +25,20 @@ Equivale a `./gradlew runClientAuto -PsaScenario=smoke`. Senza `-PsaScenario` es
 - `/sa scenario run smoke`: esegue uno scenario, oppure più nomi separati da spazi o virgole, oppure `all`;
 - `/sa scenario stop`: interrompe e scrive comunque il report.
 
+## `/sa_unlock`: sbloccare la progressione uno stadio alla volta
+
+Comando di sviluppo (solo `runClient`, non è nel jar), serve il permesso di op (trucchi attivi nel mondo `sa_test`):
+
+```
+/sa_unlock t6            # poi t7, t8, t9
+/sa_unlock spectral_ascension:trichromatic_helmet
+/sa_unlock t7 NomeGiocatore
+```
+
+- `tN` concede i nostri advancement di sblocco del tier e dei pezzi, stadi precedenti compresi, e a ritroso tutto ciò da cui dipendono (genitori e criteri di Spectrum e nostri), dalle radici in su. Le dipendenze si leggono dai dati caricati: se una ricetta cambia, il comando la segue.
+- Con l'id di un oggetto concede solo il suo sblocco e le sue dipendenze. Il gioco però concede da sé, al tick dopo, ogni altro sblocco i cui requisiti risultano soddisfatti (per esempio altri pezzi dello stesso tier).
+- Non toglie niente: per ripartire da zero `/advancement revoke @s everything` (la guida di Modonomicon tiene comunque le pagine già aperte, vedi l'azione `reset_book`).
+
 ### Configurazioni opzionali (solo sviluppo, scaricate da Gradle da Modrinth)
 
 Per default il dev carica EMI + JEI, senza SpectrumJEI e senza Apothic. Due varianti, scelte con una property di Gradle:
@@ -263,6 +277,10 @@ Esempi completi in `craft_t6.json`.
   - Lo scenario si allunga da solo.
   - Solo se il nuovo tier richiede un passo di Spectrum che nessun oggetto usa come ingrediente, quel passo va aggiunto a `SPECTRUM_BASE_UNLOCKS`.
 - Per provarlo da un giocatore vergine, prima di `sblocchi` serve uno scenario locale che esegua `advancement revoke @s everything` e `reset_book`.
+
+## Scenario `sa_unlock`
+
+Prova `/sa_unlock`: toglie tutti gli advancement, sblocca `t6` (e controlla che il T7 resti chiuso), un solo elmo T7, poi `t9`. Lascia il giocatore con tutto sbloccato fino al T9.
 
 ## Scenario `balestra`
 
