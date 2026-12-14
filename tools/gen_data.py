@@ -902,10 +902,11 @@ KIND_TAGS = {
     "mace": ["minecraft:enchantable/mace", "minecraft:enchantable/weapon", "minecraft:enchantable/fire_aspect",
              "c:tools/mace"],
     # Come bedrock_helmet ecc. (esclusi i tag spectrum:bedrock_*). Da trimmable_armor Spectrum li toglie: vedi REMOVE_TAGS.
-    "helmet": ["minecraft:head_armor"],
-    "chestplate": ["minecraft:chest_armor"],
-    "leggings": ["minecraft:leg_armor"],
-    "boots": ["minecraft:foot_armor"],
+    # freeze_immune_wearables: come la bedrock di Spectrum, che non lascia congelare nella neve polverosa.
+    "helmet": ["minecraft:head_armor", "minecraft:freeze_immune_wearables"],
+    "chestplate": ["minecraft:chest_armor", "minecraft:freeze_immune_wearables"],
+    "leggings": ["minecraft:leg_armor", "minecraft:freeze_immune_wearables"],
+    "boots": ["minecraft:foot_armor", "minecraft:freeze_immune_wearables"],
 }
 # Oggetti "oversized" come quelli malachite/glass crest: texture 16×16 nell'inventario e 32×32 (<id>_oversized) in
 # mano, scelta dall'override sul predicato "oversized" (registrato in SAClient). Valore = texture di Spectrum di partenza.
@@ -1487,6 +1488,11 @@ def gen_tags():
     for tag, items in by_tag.items():
         ns, _, path = tag.partition(":")
         write_json(f"data/{ns}/tags/item/{path}.json", {"values": items})
+    # Replicator di Modern Industrialization: tutti i nostri oggetti nella sua lista nera, come Spectrum fa con
+    # bedrock, malachite e glass crest (altrimenti si copiano saltando la Fusion Shrine). Senza MI il tag è inerte.
+    everything = [BEDROCK_MACE["id"]] + [item_id(o) for o in OBJECTS] + [b["id"] for b in COMPACT_BLOCKS]
+    write_json("data/modern_industrialization/tags/item/replicator_blacklist.json",
+               {"replace": False, "values": [f"{MOD}:{i}" for i in everything]})
     # Tag da cui togliere gli oggetti, come fa Spectrum con la bedrock: indistruttibili fuori dal tag della
     # durabilità (niente Unbreaking/Mending); armatura fuori da trimmable_armor (il modello 3D non ha i trim).
     remove = {"minecraft:enchantable/durability": OBJECTS,

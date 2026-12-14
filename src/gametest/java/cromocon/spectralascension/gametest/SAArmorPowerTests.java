@@ -353,6 +353,35 @@ public final class SAArmorPowerTests {
         }
         finish(helper, "costo del volo dal livello del ring", problems, report);
     }
+    /**
+     * Revisione G1-1 e G1-8: ogni pezzo d'armatura basta a non congelare nella neve polverosa (come la bedrock di
+     * Spectrum) e tutti i nostri oggetti sono nella lista nera del Replicator di Modern Industrialization.
+     */
+    @GameTest(template = EMPTY)
+    public static void armor_freeze_and_replicator_tags(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        if (!player.canFreeze()) problems.add("senza armatura non congela: prova inutile");
+        for (SATier tier : SATier.values()) {
+            for (var piece : SAItems.armor(tier)) {
+                EquipmentSlot slot = piece.get().getEquipmentSlot();
+                equip(player, slot, new ItemStack(piece.get()));
+                if (player.canFreeze()) problems.add(piece.getId().getPath() + ": da solo lascia congelare");
+                equip(player, slot, ItemStack.EMPTY);
+            }
+        }
+        var blacklist = net.minecraft.tags.TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("modern_industrialization", "replicator_blacklist"));
+        int ours = 0;
+        for (var item : BuiltInRegistries.ITEM) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (!id.getNamespace().equals(SpectralAscension.MOD_ID)) continue;
+            ours++;
+            if (!new ItemStack(item).is(blacklist)) problems.add(id + ": non è in replicator_blacklist");
+        }
+        report.add("16 pezzi non lasciano congelare, " + ours + " oggetti nella lista nera del Replicator");
+        finish(helper, "tag freeze_immune_wearables e replicator_blacklist", problems, report);
+    }
+
     /** Armatura totale per tier (elmo + petto + gambali + stivali): 36 / 46 / 58 / 72 (difesa-dike.md, 2026-12-04). */
     @GameTest(template = EMPTY)
     public static void armor_totals(GameTestHelper helper) {
