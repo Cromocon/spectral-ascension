@@ -179,6 +179,9 @@ dependencies {
     compileOnly    "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
     // SpectrumJEI per mixin/jei (config jei.mixins.json, applicata solo se SpectrumJEI è caricato). Non è nel mods.toml.
     compileOnly    "maven.modrinth:spectrumjei:21.1.11.1+neoforge"
+    // Spectral Decorations: non lo usa il codice; la build lo scarica perché tools/validate.py legga le celle delle sue voci
+    // della guida di Spectrum. Non è nel mods.toml.
+    compileOnly    "maven.modrinth:spectral-decorations:${spectral_decorations_version}"
 
     // Librerie che Spectrum include al suo interno (jar-in-jar): servono per compilare se usiamo le loro classi.
     compileOnly "de.dafuqs:Fractal:${fractal_version}"     // CreativeSubTabEvent (sotto-tab del creativo di Spectrum)

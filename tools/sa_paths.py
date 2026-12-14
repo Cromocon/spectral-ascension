@@ -58,6 +58,21 @@ def spectrum_jar():
                  f"maven.modrinth/spectrum/{glob.escape(v)}/*/spectrum-{glob.escape(v)}.jar", f"Spectrum {v}")
 
 
+def spectrum_jars():
+    """Il jar di Spectrum di gradle.properties e gli altri della stessa linea (1.13.x) già nella cache di Gradle."""
+    main = spectrum_jar()
+    line = ".".join(_gradle_property("spectrum_version").split(".")[:2])
+    others = glob.glob(os.path.join(_gradle_cache(), f"maven.modrinth/spectrum/{line}.*/*/spectrum-{line}.*.jar"))
+    return sorted({main, *others})
+
+
+def decorations_jar():
+    v = _gradle_property("spectral_decorations_version")
+    return _find("SA_DECORATIONS_JAR", "SpectralDecorations-",
+                 f"maven.modrinth/spectral-decorations/{glob.escape(v)}/*/spectral-decorations-{glob.escape(v)}.jar",
+                 f"Spectral Decorations {v}")
+
+
 def atm_jar():
     return _find("SA_ATM_JAR", "allthemodium-",
                  "curse.maven/allthemodium-*/*/*/allthemodium-*.jar", "Allthemodium")

@@ -1116,7 +1116,9 @@ ALLOYS = [
      "explain_en": "Only while it rains"},
 ]
 ALLOY_ENTRY = {
-    "x": 3, "y": 4, "parent": f"spectrum:equipment/{MOD}_t8_equipment",
+    # (1,4), sotto la voce T7: libera in Spectrum 1.13 e in Spectral Decorations (in (3,4) c'è la sua colorazione delle
+    # Bottomless Bundle); freccia dritta, senza attraversare altre voci. tools/validate.py controlla le sovrapposizioni.
+    "x": 1, "y": 4, "parent": f"spectrum:equipment/{MOD}_t7_equipment",
     "name_en": "Allthemodium Alloys",
     # BOZZA da far approvare all'utente (2026-11-27).
     "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: on their "

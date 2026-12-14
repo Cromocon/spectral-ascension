@@ -21,12 +21,12 @@
   "hide_while_locked": true,
   "parents": [
     {
-      "entry": "spectrum:equipment/spectral_ascension_t8_equipment"
+      "entry": "spectrum:equipment/spectral_ascension_t7_equipment"
     }
   ],
   "background_u_index": 0,
   "background_v_index": 0,
-  "x": 3,
+  "x": 1,
   "y": 4,
   "pages": [
     {
