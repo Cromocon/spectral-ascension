@@ -109,4 +109,41 @@ public final class SAConfigTests {
                 })
                 .thenSucceed();
     }
+
+    /**
+     * Revisione G1-5: con la ricetta di una sola lega tolta, il giocatore ha l'advancement della voce e quelli delle altre
+     * due pagine, non quello della lega tolta; con tutte tolte nessuno. Le pagine del libro hanno quelle condizioni.
+     */
+    @GameTest(template = "empty")
+    public static void alloy_pages_partial_removal(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerPlayer player = mockPlayer(helper);
+        String gone = AlloyRecipeGate.ALLOYS.get(1);
+        java.util.function.Predicate<net.minecraft.resources.ResourceLocation> done = id -> {
+            var adv = server.getAdvancements().get(id);
+            helper.assertTrue(adv != null, "advancement mancante: " + id);
+            return player.getAdvancements().getOrStartProgress(adv).isDone();
+        };
+        AlloyRecipeGate.updateAdvancement(server, Stream.of(player), a -> true);
+        AlloyRecipeGate.updateAdvancement(server, Stream.of(player), a -> !a.equals(gone));
+        helper.assertTrue(done.test(AlloyRecipeGate.ADVANCEMENT), "voce del libro spenta con due leghe rimaste");
+        for (String alloy : AlloyRecipeGate.ALLOYS) {
+            helper.assertTrue(done.test(AlloyRecipeGate.pageAdvancement(alloy)) != alloy.equals(gone), "pagina di " + alloy + " sbagliata");
+        }
+        AlloyRecipeGate.updateAdvancement(server, Stream.of(player), a -> false);
+        helper.assertTrue(!done.test(AlloyRecipeGate.ADVANCEMENT)
+                && AlloyRecipeGate.ALLOYS.stream().noneMatch(a -> done.test(AlloyRecipeGate.pageAdvancement(a))), "con nessuna lega resta qualcosa");
+        var file = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("spectrum",
+                "modonomicon/books/guidebook/entries/equipment/spectral_ascension_alloys.json");
+        try (var in = server.getResourceManager().getResourceOrThrow(file).open()) {
+            String entry = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            for (String alloy : AlloyRecipeGate.ALLOYS) {
+                helper.assertTrue(entry.contains(AlloyRecipeGate.pageAdvancement(alloy).toString()), "pagina senza condizione: " + alloy);
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        SpectralAscension.LOGGER.info("[GameTest] pagine delle leghe: tolta {}, restano le altre due", gone);
+        helper.succeed();
+    }
 }

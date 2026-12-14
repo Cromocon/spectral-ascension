@@ -217,8 +217,7 @@ OBJECTS = [
      "enchantments": {"minecraft:projectile_protection": 9},
      "en": "Helmet",
      "guide_en": "I set a [Puff Circlet](entry://equipment/trinkets/puff_circlet) into the Bedrock "
-                 "Helmet, and it looks as if it was always meant to be there. With the whole set on, arrows "
-                 "bounce away, falls land softly and crops survive my boots, just as when I wore the circlet.",
+                 "Helmet, and it looks as if it was always meant to be there.",
     },
     {"tier": "t6", "kind": "chestplate", "machine": "fusion", "base": "spectrum:bedrock_chestplate",
      "fusion_extras": ["spectrum:azure_dike_ring"], "allthemodium": 8, "bedrock_dust": 8,
@@ -714,7 +713,8 @@ ARMOR_SET_PAGES = {
                    "strong as all of them together, and it recharges just as quickly.\\\n\\\nThere is a "
                    "catch: once the set is complete, the trinkets I fused into it stop working in my "
                    "trinket slots, because their power already lives in the armor. The other Dike "
-                   "trinkets, like my nectar gloves, still add theirs.",
+                   "trinkets, like my nectar gloves, still add theirs. With the whole set on, arrows bounce "
+                   "away, falls land softly and crops survive my boots, just as when I wore the circlet.",
     },
     "t7": {
         "title_en": "The Full Set",
@@ -1214,6 +1214,10 @@ def gen_alloys(lang):
     # Nessun display: invisibile e senza notifica. Criterio "active" = AlloyRecipeGate.CRITERION.
     write_json(f"data/{MOD}/advancement/{ALLOY_ACTIVE_ADV}.json",
                {"criteria": {"active": {"trigger": "minecraft:impossible"}}, "requirements": [["active"]]})
+    # Uno per lega: la pagina della sua ricetta si vede solo se quella ricetta è rimasta (una mod può farne solo alcune).
+    for a in ALLOYS:
+        write_json(f"data/{MOD}/advancement/{ALLOY_ACTIVE_ADV.replace('recipes_active', 'recipe_active')}/{a['id']}.json",
+                   {"criteria": {"active": {"trigger": "minecraft:impossible"}}, "requirements": [["active"]]})
     for a in ALLOYS:
         explain = f"{MOD}.recipe.fusion_shrine.explanation.{a['id']}"
         write_json(f"data/{MOD}/recipe/{alloy_recipe_path(a)}.json", {
@@ -1236,7 +1240,9 @@ def gen_alloys(lang):
         })
         lang["en_us"][explain] = a["explain_en"]
         pages.append({"type": "spectrum:fusion_shrine_crafting", "title": f"item.allthemodium.{a['id']}_ingot",
-                      "recipe_id": f"{MOD}:{alloy_recipe_path(a)}"})
+                      "recipe_id": f"{MOD}:{alloy_recipe_path(a)}",
+                      "condition": {"type": "modonomicon:advancement",
+                                    "advancement_id": f"{MOD}:{ALLOY_ACTIVE_ADV.replace('recipes_active', 'recipe_active')}/{a['id']}"}})
     e = ALLOY_ENTRY
     for code, sfx in (("en_us", "en"),):
         lang[code][f"book.{MOD}.guidebook.alloys.name"] = e["name_" + sfx]

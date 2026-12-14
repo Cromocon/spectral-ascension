@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Fixes
+- **Guidebook, alloys:** each alloy recipe page is now shown only if that recipe exists (another mod may already make some of the alloys), instead of leaving empty pages.
+- **Guidebook, Trichromatic armor:** the sentence about the Puff Circlet's powers moved from the helmet page to "The Full Set".
 - **Prismatic flight:** the White Ink of one second is now paid as soon as you take off, then every second in the air, so short flights are no longer free; flight is also granted right away instead of up to a second late.
 - **Prismatic flight without Ink:** when flight stops or is refused because the White Ink ran out, a red message now says so.
 - **Workstaff:** the "area mining locked" message now points to the right step (upgrading the Pigment Pedestal with Onyx).

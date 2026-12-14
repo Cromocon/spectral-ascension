@@ -37,17 +37,29 @@
     {
       "type": "spectrum:fusion_shrine_crafting",
       "title": "item.allthemodium.vibranium_allthemodium_alloy_ingot",
-      "recipe_id": "spectral_ascension:fusion_shrine/alloys/vibranium_allthemodium_alloy_ingot"
+      "recipe_id": "spectral_ascension:fusion_shrine/alloys/vibranium_allthemodium_alloy_ingot",
+      "condition": {
+        "type": "modonomicon:advancement",
+        "advancement_id": "spectral_ascension:hidden/alloy_recipe_active/vibranium_allthemodium_alloy"
+      }
     },
     {
       "type": "spectrum:fusion_shrine_crafting",
       "title": "item.allthemodium.unobtainium_allthemodium_alloy_ingot",
-      "recipe_id": "spectral_ascension:fusion_shrine/alloys/unobtainium_allthemodium_alloy_ingot"
+      "recipe_id": "spectral_ascension:fusion_shrine/alloys/unobtainium_allthemodium_alloy_ingot",
+      "condition": {
+        "type": "modonomicon:advancement",
+        "advancement_id": "spectral_ascension:hidden/alloy_recipe_active/unobtainium_allthemodium_alloy"
+      }
     },
     {
       "type": "spectrum:fusion_shrine_crafting",
       "title": "item.allthemodium.unobtainium_vibranium_alloy_ingot",
-      "recipe_id": "spectral_ascension:fusion_shrine/alloys/unobtainium_vibranium_alloy_ingot"
+      "recipe_id": "spectral_ascension:fusion_shrine/alloys/unobtainium_vibranium_alloy_ingot",
+      "condition": {
+        "type": "modonomicon:advancement",
+        "advancement_id": "spectral_ascension:hidden/alloy_recipe_active/unobtainium_vibranium_alloy"
+      }
     }
   ]
 }
