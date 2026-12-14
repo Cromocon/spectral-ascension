@@ -97,10 +97,11 @@ public class SAArmorItem extends BedrockArmorItem {
             tooltip.add(Component.translatable(key + "flight",
                     Component.literal(String.valueOf(cost)).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.BLUE));
         }
-        // Effetti degli accessori fusi dopo il T6 (SAArmorPowers): set T7+ immune al fuoco, set T9 vola con Ink bianco.
+        // Effetti degli accessori fusi (SAArmorPowers): ogni set ha i poteri del Puff Circlet, il T7+ è immune al fuoco, il T9 vola con Ink bianco.
         if (tier.compareTo(SATier.T7) >= 0) {
             tooltip.add(Component.translatable(key + "fire_immune").withStyle(ChatFormatting.BLUE));
         }
+        tooltip.add(Component.translatable(key + "puff_circlet").withStyle(ChatFormatting.BLUE));
         tooltip.add(Component.translatable(key + "trinkets_disabled").withStyle(ChatFormatting.GRAY));
     }
 }

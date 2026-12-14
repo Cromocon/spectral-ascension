@@ -217,7 +217,8 @@ OBJECTS = [
      "enchantments": {"minecraft:projectile_protection": 9},
      "en": "Helmet",
      "guide_en": "I set a [Puff Circlet](entry://equipment/trinkets/puff_circlet) into the Bedrock "
-                 "Helmet, and it looks as if it was always meant to be there.",
+                 "Helmet, and it looks as if it was always meant to be there. With the whole set on, arrows "
+                 "bounce away, falls land softly and crops survive my boots, just as when I wore the circlet.",
     },
     {"tier": "t6", "kind": "chestplate", "machine": "fusion", "base": "spectrum:bedrock_chestplate",
      "fusion_extras": ["spectrum:azure_dike_ring"], "allthemodium": 8, "bedrock_dust": 8,
@@ -1968,8 +1969,9 @@ def main():
         for key, value in text.items():
             lang[code][f"gui.{MOD}.workstaff_menu.{key}"] = value
     lang["en_us"][f"item.{MOD}.armor.tooltip.set_dike"] = "Set: %s Azure Dike"
-    # Effetti degli accessori fusi dopo il T6 (SAArmorPowers): Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
+    # Effetti degli accessori fusi (SAArmorPowers): Puff Circlet nell'elmo T6, Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
     lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set: immune to fire and lava"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.puff_circlet"] = "Set: deflects projectiles, soft falls"
     lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Set: flight, %s White Ink/s"
     for code in ("en_us",):  # tooltip rimossi (protezione a Ink dell'armatura eliminata; riga dell'amuleto, volo gratis mai usato)
         for gone in ("ink_protection", "dike_bonus", "flight_free", "shift_hint"):

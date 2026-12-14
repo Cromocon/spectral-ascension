@@ -173,7 +173,7 @@ public final class SAEdgeCaseTests {
                 if (a.get().armorFrames() != n) problems.add(id(a.get()) + ": " + a.get().armorFrames() + " fotogrammi invece di " + n);
             }
         }
-        for (String k : List.of("armor.tooltip.set_dike", "armor.tooltip.trinkets_disabled",
+        for (String k : List.of("armor.tooltip.set_dike", "armor.tooltip.trinkets_disabled", "armor.tooltip.puff_circlet",
                 "workstaff.aoe_cost", "workstaff.aoe_free", "workstaff.aoe_no_ink", "workstaff.aoe_ink_locked",
                 "workstaff.foundry_paused", "workstaff.foundry_off", "workstaff.insertion_off", "workstaff.message.7x7",
                 "workstaff.message.9x9", "workstaff.message.foundry_on", "workstaff.message.foundry_on_fortune",

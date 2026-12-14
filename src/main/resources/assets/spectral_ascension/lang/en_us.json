@@ -28,7 +28,7 @@
   "item.spectral_ascension.trichromatic_shears": "Trichromatic Shears",
   "book.spectral_ascension.guidebook.t6_equipment.trichromatic_shears.text": "Wool, leaves, cobwebs: they cut through everything as if it were not there. The sheep have not noticed yet.",
   "item.spectral_ascension.trichromatic_helmet": "Trichromatic Helmet",
-  "book.spectral_ascension.guidebook.t6_equipment.trichromatic_helmet.text": "I set a [Puff Circlet](entry://equipment/trinkets/puff_circlet) into the Bedrock Helmet, and it looks as if it was always meant to be there.",
+  "book.spectral_ascension.guidebook.t6_equipment.trichromatic_helmet.text": "I set a [Puff Circlet](entry://equipment/trinkets/puff_circlet) into the Bedrock Helmet, and it looks as if it was always meant to be there. With the whole set on, arrows bounce away, falls land softly and crops survive my boots, just as when I wore the circlet.",
   "item.spectral_ascension.trichromatic_chestplate": "Trichromatic Chestplate",
   "book.spectral_ascension.guidebook.t6_equipment.trichromatic_chestplate.text": "An [Azure Dike Ring](entry://equipment/trinkets/azure_dike_equipment) went into this one. It shields me from every kind of harm, and the bedrock cape still falls from my shoulders.",
   "item.spectral_ascension.trichromatic_leggings": "Trichromatic Leggings",
@@ -254,5 +254,6 @@
   "gui.spectral_ascension.bident_menu.added": "Added in this mode:",
   "gui.spectral_ascension.bident_menu.always": "Always active:",
   "gui.spectral_ascension.bident_menu.none": "None",
-  "gui.spectral_ascension.bident_menu.conflict": "%s (conflict)"
+  "gui.spectral_ascension.bident_menu.conflict": "%s (conflict)",
+  "item.spectral_ascension.armor.tooltip.puff_circlet": "Set: deflects projectiles, soft falls"
 }
