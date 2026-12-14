@@ -7,30 +7,47 @@ import cromocon.spectralascension.item.SATier;
 import cromocon.spectralascension.registry.SAItems;
 import de.dafuqs.spectrum.api.ink.InkPowered;
 import de.dafuqs.spectrum.api.ink.color.InkColors;
+import de.dafuqs.spectrum.attachment_types.AzureDikeAttachmentType;
+import de.dafuqs.spectrum.attachment_types.PrimordialFireAttachmentType;
+import de.dafuqs.spectrum.registries.SpectrumDataComponentTypes;
+import de.dafuqs.spectrum.items.trinkets.SpectrumCurioItem;
+import de.dafuqs.spectrum.registries.SpectrumItems;
 import de.dafuqs.spectrum.recipe.fusion_shrine.FusionShrineRecipe;
 import de.dafuqs.spectrum.registries.SpectrumEnchantmentKeys;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import top.theillusivec4.curios.api.CuriosApi;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 
 import static cromocon.spectralascension.gametest.SATestUtil.*;
 
 /**
- * Effetti degli accessori fusi dopo il T6 (SAArmorPowers, 2026-12-02): fuoco e lava col set T7+, Inexorable sulla
+ * Effetti degli accessori fusi nell'armatura (SAArmorPowers, 2026-12-02): poteri del Puff Circlet col set T6+, fuoco e lava col set T7+, Inexorable sulla
  * corazza T8 (e poi T9), volo del set T9 che consuma Ink bianco.
  */
 @GameTestHolder(SpectralAscension.MOD_ID)
@@ -117,6 +134,89 @@ public final class SAArmorPowerTests {
         finish(helper, "Inexorable sulla corazza T8 e T9", problems, report);
     }
 
+    /**
+     * Poteri del Puff Circlet fuso nell'elmo T6 (2026-12-14): col set completo (T6 o più, tier misti) si hanno quelli di
+     * Spectrum — farmland non calpestata, caduta annullata al costo di 2 Dike, freccia respinta al costo di 4 —; con
+     * tre pezzi no. Il circlet vero nello slot Curios insieme al set non raddoppia nulla (stessi consumi, Dike 40).
+     */
+    @GameTest(template = EMPTY)
+    public static void armor_puff_circlet_powers(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+        if (!CuriosApi.getCuriosInventory(player).flatMap(i -> i.getStacksHandler("head")).map(h -> h.getSlots() > 0).orElse(false)) {
+            helper.fail("slot Curios 'head' assente sul giocatore finto");
+            return;
+        }
+        var puff = SpectrumItems.PUFF_CIRCLET.get();
+
+        wear(player, SATier.T6);
+        puffCase(helper, player, "set T6", true, problems);
+        wear(player, SATier.T7);
+        equip(player, EquipmentSlot.FEET, new ItemStack(SAItems.TRICHROMATIC_BOOTS.get())); // senza Feather Falling
+        puffCase(helper, player, "elmo T7 + stivali T6", true, problems);
+
+        wear(player, SATier.T6);
+        equip(player, EquipmentSlot.FEET, ItemStack.EMPTY);
+        puffCase(helper, player, "tre pezzi", false, problems);
+        // Circlet vero: su un giocatore nuovo, perché Curios ricorda per tutto il tick che al primo non l'aveva trovato.
+        ServerPlayer real = mockPlayer(helper);
+        real.setGameMode(GameType.SURVIVAL);
+        real.moveTo(player.position());
+        CuriosApi.getCuriosInventory(real).orElseThrow().setEquippedCurio("head", 0, new ItemStack(puff));
+        if (!SpectrumCurioItem.hasEquipped(real, puff)) problems.add("circlet vero senza set: non risulta indossato");
+        if (farmlandTurnsToDirt(helper, real)) problems.add("circlet vero senza set: farmland calpestata");
+
+        wear(real, SATier.T6);
+        AzureDikeAttachmentType.recalculate(real);
+        float max = real.getData(AzureDikeAttachmentType.ATTACHMENT_TYPE).getMaxCharges();
+        if (max != SAArmorSet.dikeStats().max()) problems.add("set + circlet vero: Dike " + max);
+        puffCase(helper, real, "set T6 + circlet vero", true, problems);
+        report.add("set T6 e misto: farmland intatta, caduta -2 Dike, freccia -4; tre pezzi no; col circlet vero uguale, Dike " + max);
+        finish(helper, "poteri del Puff Circlet col set", problems, report);
+    }
+
+    /** Vero se il salto ha trasformato la farmland in terra (la regola vanilla, con l'evento di NeoForge). */
+    private static boolean farmlandTurnsToDirt(GameTestHelper helper, ServerPlayer player) {
+        var pos = helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
+        var level = helper.getLevel();
+        level.setBlockAndUpdate(pos, Blocks.FARMLAND.defaultBlockState());
+        Blocks.FARMLAND.fallOn(level, level.getBlockState(pos), pos, player, 10F);
+        return !level.getBlockState(pos).is(Blocks.FARMLAND);
+    }
+
+    /** Farmland, caduta e freccia per chi indossa quello che ha addosso ora; {@code powers} = il circlet deve valere. */
+    private static void puffCase(GameTestHelper helper, ServerPlayer player, String name, boolean powers, List<String> problems) {
+        boolean dirt = farmlandTurnsToDirt(helper, player);
+        if (dirt == powers) problems.add(name + ": farmland " + (dirt ? "calpestata" : "intatta"));
+        if (!powers) { // tre pezzi: niente Dike del set, la caduta fa danno
+            player.invulnerableTime = 0;
+            player.causeFallDamage(10F, 1F, player.level().damageSources().fall());
+            if (player.getHealth() >= player.getMaxHealth()) problems.add(name + ": la caduta non fa danno");
+            player.setHealth(player.getMaxHealth());
+            return;
+        }
+        var dike = player.getData(AzureDikeAttachmentType.ATTACHMENT_TYPE);
+        for (int i = 0; i < 2000 && dike.getCurrentCharges() < dike.getMaxCharges(); i++) dike.serverTick(player);
+        float before = dike.getCurrentCharges();
+        player.setHealth(player.getMaxHealth());
+        player.invulnerableTime = 0;
+        player.causeFallDamage(10F, 1F, player.level().damageSources().fall());
+        float fall = before - dike.getCurrentCharges();
+        var arrow = new Arrow(net.minecraft.world.entity.EntityType.ARROW, player.level());
+        arrow.setPos(player.getX() + 2, player.getY() + 1, player.getZ());
+        arrow.setDeltaMovement(-1, 0, 0);
+        before = dike.getCurrentCharges();
+        player.invulnerableTime = 0;
+        player.hurt(player.level().damageSources().arrow(arrow, null), 6F);
+        float shot = before - dike.getCurrentCharges();
+        // senza i poteri il Dike assorbirebbe tutto il danno (7 la caduta, 6 la freccia)
+        if (fall != 2F || shot != 4F || player.getHealth() != player.getMaxHealth()) {
+            problems.add(name + ": caduta -" + fall + " Dike, freccia -" + shot + ", vita " + player.getHealth());
+        }
+    }
+
     private static void tick(ServerPlayer player, int tickCount) {
         player.tickCount = tickCount;
         SAArmorPowers.onPlayerTick(new PlayerTickEvent.Post(player));
@@ -140,7 +240,7 @@ public final class SAArmorPowerTests {
 
         player.getAbilities().flying = true;
         long before = InkPowered.getAvailableInk(player, InkColors.WHITE);
-        for (int s = 3; s <= 7; s++) tick(player, s * 20);  // 5 secondi in volo
+        for (int i = 0; i < 100; i++) tick(player, 60 + i);  // 5 secondi in volo
         long used = before - InkPowered.getAvailableInk(player, InkColors.WHITE);
         if (used != 5 * SAArmorPowers.flightCost(0)) problems.add("5 s di volo: " + used + " Ink bianco invece di " + 5 * SAArmorPowers.flightCost(0));
         report.add("5 s di volo: " + used + " Ink bianco");
@@ -153,8 +253,8 @@ public final class SAArmorPowerTests {
         player.fallDistance = 7;
         player.getInventory().items.clear(); // non clearContent: toglierebbe anche l'armatura
         tick(player, 200);
-        if (player.mayFly() || player.getAbilities().flying) problems.add("senza Ink: vola ancora");
-        if (player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT).hasModifier(SpectralAscension.id("prismatic_set_flight"))) problems.add("senza Ink: modificatore di volo ancora presente");
+        if (player.getAbilities().flying) problems.add("senza Ink: vola ancora");
+        if (!player.mayFly()) problems.add("senza Ink: il set non concede più il volo");
         if (player.hasEffect(MobEffects.SLOW_FALLING)) problems.add("senza Ink in aria: Slow Falling dato subito");
         tick(player, 205);
         tick(player, 220);
@@ -200,6 +300,132 @@ public final class SAArmorPowerTests {
         finish(helper, "volo del set T9", problems, report);
     }
 
+    /**
+     * Revisione G1-2 e G1-3: il costo si paga dal tick in cui si comincia a volare, anche per un volo di meno di un
+     * secondo, e poi a ogni secondo di volo; il volo si concede al primo tick utile; finito l'Ink arriva un solo avviso.
+     */
+    @GameTest(template = EMPTY)
+    public static void prismatic_short_flight(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        List<Component> messages = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        capture(helper, player, messages);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 10, 1.5)));
+        player.setOnGround(false);
+        unlockInk(helper, player);
+        wear(player, SATier.ALLOY);
+        player.getInventory().setItem(9, fullPalette());
+        long cost = SAArmorPowers.flightCost(0);
+        long start = InkPowered.getAvailableInk(player, InkColors.WHITE);
+
+        tick(player, 3); // non multiplo di 20
+        if (!player.mayFly()) problems.add("set e Ink al tick 3: volo non concesso subito");
+        for (int flight = 1; flight <= 3; flight++) { // tre voletti di 5 tick
+            player.getAbilities().flying = true;
+            for (int i = 0; i < 5; i++) tick(player, 3);
+            player.getAbilities().flying = false;
+            tick(player, 3);
+        }
+        long used = start - InkPowered.getAvailableInk(player, InkColors.WHITE);
+        if (used != 3 * cost) problems.add("tre voli di 5 tick: " + used + " Ink invece di " + 3 * cost);
+        player.getAbilities().flying = true;
+        for (int i = 0; i < 41; i++) tick(player, 3); // decollo, poi ai tick di volo 20 e 40
+        long longer = start - used - InkPowered.getAvailableInk(player, InkColors.WHITE);
+        if (longer != 3 * cost) problems.add("41 tick di volo: " + longer + " Ink invece di " + 3 * cost);
+        if (!messages.isEmpty()) problems.add("avviso con l'Ink ancora presente");
+
+        player.getInventory().items.clear();
+        for (int i = 0; i < 60; i++) tick(player, i);
+        if (player.getAbilities().flying) problems.add("senza Ink: vola ancora");
+        if (messages.size() != 1 || !messages.getFirst().getString().equals("Not enough White Ink to fly")) {
+            problems.add("avvisi senza Ink: " + messages.stream().map(Component::getString).toList());
+        }
+        player.getAbilities().flying = true; // un altro tentativo
+        tick(player, 61);
+        if (messages.size() != 2 || player.getAbilities().flying) problems.add("secondo tentativo: avvisi " + messages.size() + ", in volo " + player.getAbilities().flying);
+        equip(player, EquipmentSlot.FEET, ItemStack.EMPTY);
+        tick(player, 62);
+        if (messages.size() != 2 || player.mayFly()) problems.add("tolto un pezzo: avvisi " + messages.size() + ", può volare " + player.mayFly());
+        report.add("3 voli di 5 tick = " + used + " Ink, 41 tick = " + longer + ", un avviso per tentativo senza Ink");
+        finish(helper, "volo breve e avviso", problems, report);
+    }
+
+    /** Sostituisce la connessione del giocatore finto con una che raccoglie i messaggi sopra la hotbar. */
+    private static void capture(GameTestHelper helper, ServerPlayer player, List<Component> messages) {
+        player.connection = new ServerGamePacketListenerImpl(helper.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), player,
+                CommonListenerCookie.createInitial(player.getGameProfile(), false)) {
+            @Override
+            public void send(Packet<?> packet) {
+                if (packet instanceof ClientboundSystemChatPacket chat && chat.overlay()) messages.add(chat.content());
+            }
+
+            @Override
+            public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+                send(packet);
+            }
+        };
+    }
+
+    /**
+     * Revisione G2-1 e G2-2: si paga solo Ink drenabile. Stivali T9 di scorta pieni (non drenabili) o una palette in mano
+     * con Ink tra metà costo e il costo (che Spectrum conta due volte) non bastano: decollo rifiutato, Ink intatta, avviso.
+     * Indossare il set senza Ink non avvisa; con un'altra fonte di volo non si dice che il volo si è fermato.
+     */
+    @GameTest(template = EMPTY)
+    public static void prismatic_flight_drainable_ink(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        List<Component> messages = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        capture(helper, player, messages);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 10, 1.5)));
+        player.setOnGround(false);
+        unlockInk(helper, player);
+        wear(player, SATier.ALLOY);
+        for (int i = 0; i < 25; i++) tick(player, i);
+        if (!player.mayFly()) problems.add("set T9 senza Ink: volo non concesso");
+        if (!messages.isEmpty()) problems.add("avviso appena indossato il set");
+        long cost = SAArmorPowers.flightCost(0);
+
+        var bootsItem = (cromocon.spectralascension.item.SAInkBootsItem) SAItems.PRISMATIC_BOOTS.get();
+        ItemStack spare = new ItemStack(bootsItem);
+        bootsItem.setEnergyStorage(spare, new de.dafuqs.spectrum.api.ink.storage.FixedSingleInkStorage(
+                de.dafuqs.spectrum.items.trinkets.InkDrainCurioItem.MAX_INK, InkColors.WHITE, 100_000));
+        player.getInventory().setItem(9, spare);
+        takeOff(player, problems, "stivali di scorta pieni");
+        if (bootsItem.ink(player.getInventory().getItem(9)) != 100_000) problems.add("l'Ink degli stivali di scorta è cambiata");
+
+        ItemStack palette = new ItemStack(SpectrumItems.PIGMENT_PALETTE.get());
+        @SuppressWarnings("unchecked")
+        var storageItem = (de.dafuqs.spectrum.api.ink.storage.InkStorageItem<de.dafuqs.spectrum.api.ink.storage.InkStorage>) palette.getItem();
+        var storage = storageItem.getEnergyStorage(palette);
+        storage.addEnergy(InkColors.WHITE, cost * 3 / 4);
+        storageItem.setEnergyStorage(palette, storage);
+        player.getInventory().items.clear();
+        player.getInventory().selected = 0;
+        player.getInventory().setItem(0, palette);
+        takeOff(player, problems, "palette in mano con 3/4 del costo");
+        long left = storageItem.getEnergyStorage(player.getMainHandItem()).getEnergy(InkColors.WHITE);
+        if (left != cost * 3 / 4) problems.add("la palette è passata da " + cost * 3 / 4 + " a " + left + " Ink");
+        if (messages.size() != 2) problems.add("avvisi dopo due tentativi: " + messages.size());
+
+        var flight = player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+        flight.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SpectralAscension.id("test_other_flight"), 1,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        player.getAbilities().flying = true;
+        tick(player, 30);
+        if (!player.getAbilities().flying || messages.size() != 2) problems.add("con un'altra fonte di volo: in volo " + player.getAbilities().flying + ", avvisi " + messages.size());
+        report.add("Ink non drenabile o insufficiente: decollo rifiutato, Ink intatta, un avviso per tentativo; nessuno indossando il set o con un altro volo");
+        finish(helper, "volo solo con Ink drenabile", problems, report);
+    }
+
+    private static void takeOff(ServerPlayer player, List<String> problems, String name) {
+        player.getAbilities().flying = true;
+        tick(player, 7);
+        if (player.getAbilities().flying) problems.add(name + ": decollo accettato");
+    }
+
     /** Ring of Aerial Grace con questa quantità di Ink bianco. */
     private static ItemStack ring(long ink) {
         ItemStack stack = new ItemStack(de.dafuqs.spectrum.registries.SpectrumItems.RING_OF_AERIAL_GRACE.get());
@@ -217,16 +443,14 @@ public final class SAArmorPowerTests {
         player.setOnGround(false);
         wear(player, SATier.ALLOY);
         equip(player, EquipmentSlot.FEET, boots.copy());
-        if (withInk) {
-            unlockInk(helper, player);
-            player.getInventory().setItem(9, fullPalette());
-        }
+        unlockInk(helper, player);
+        if (withInk) player.getInventory().setItem(9, fullPalette());
         tick(player, 20);
         if (!player.mayFly()) return -1;
         player.getAbilities().flying = true;
         long before = InkPowered.getAvailableInk(player, InkColors.WHITE);
-        for (int t = 2; t <= 6; t++) tick(player, t * 20);
-        if (!player.mayFly() || !player.getAbilities().flying) return -2;
+        for (int i = 0; i < 100; i++) tick(player, 40 + i);
+        if (!player.getAbilities().flying) return withInk ? -2 : -1; // senza Ink: ricaduto al decollo
         return before - InkPowered.getAvailableInk(player, InkColors.WHITE);
     }
 
@@ -264,6 +488,144 @@ public final class SAArmorPowerTests {
         }
         finish(helper, "costo del volo dal livello del ring", problems, report);
     }
+    /**
+     * Revisione G1-1 e G1-8: ogni pezzo d'armatura basta a non congelare nella neve polverosa (come la bedrock di
+     * Spectrum) e tutti i nostri oggetti sono nella lista nera del Replicator di Modern Industrialization.
+     */
+    @GameTest(template = EMPTY)
+    public static void armor_freeze_and_replicator_tags(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        if (!player.canFreeze()) problems.add("senza armatura non congela: prova inutile");
+        for (SATier tier : SATier.values()) {
+            for (var piece : SAItems.armor(tier)) {
+                EquipmentSlot slot = piece.get().getEquipmentSlot();
+                equip(player, slot, new ItemStack(piece.get()));
+                if (player.canFreeze()) problems.add(piece.getId().getPath() + ": da solo lascia congelare");
+                equip(player, slot, ItemStack.EMPTY);
+            }
+        }
+        var blacklist = net.minecraft.tags.TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("modern_industrialization", "replicator_blacklist"));
+        int ours = 0;
+        for (var item : BuiltInRegistries.ITEM) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (!id.getNamespace().equals(SpectralAscension.MOD_ID)) continue;
+            ours++;
+            if (!new ItemStack(item).is(blacklist)) problems.add(id + ": non è in replicator_blacklist");
+        }
+        report.add("16 pezzi non lasciano congelare, " + ours + " oggetti nella lista nera del Replicator");
+        finish(helper, "tag freeze_immune_wearables e replicator_blacklist", problems, report);
+    }
+
+    /**
+     * Revisione G3-1: col set T9 la caduta fa danno solo se l'Ink drenabile non basta per un decollo. Senza Ink: con il
+     * Dike scarico si perde vita, con il Dike carico il potere del Puff Circlet la annulla (2 Dike, come in Spectrum);
+     * con l'Ink o con un'altra fonte di volo nessun danno (e il Dike non si tocca).
+     */
+    @GameTest(template = EMPTY)
+    public static void prismatic_set_fall_damage(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+        unlockInk(helper, player);
+        wear(player, SATier.ALLOY);
+        tick(player, 1);
+        if (!player.mayFly()) problems.add("set T9: volo non concesso");
+        var dike = player.getData(AzureDikeAttachmentType.ATTACHMENT_TYPE);
+
+        float lost = fall(player);
+        if (lost <= 0) problems.add("senza Ink e senza Dike: la caduta non fa danno");
+        report.add("senza Ink, Dike scarico: -" + lost + " vita");
+        // il moltiplicatore della caduta resta quello del blocco: fieno (0,2) attutisce, slime (0) annulla
+        float hay = fall(player, 0.2F), slime = fall(player, 0F);
+        if (hay >= lost || slime != 0) problems.add("fieno -" + hay + " e slime -" + slime + " contro -" + lost);
+        for (int i = 0; i < 4000 && dike.getCurrentCharges() < dike.getMaxCharges(); i++) dike.serverTick(player);
+        float before = dike.getCurrentCharges();
+        lost = fall(player);
+        if (lost != 0 || before - dike.getCurrentCharges() != 2F) problems.add("senza Ink, Dike carico: -" + lost + " vita, -" + (before - dike.getCurrentCharges()) + " Dike");
+
+        player.getInventory().setItem(9, fullPalette());
+        before = dike.getCurrentCharges();
+        lost = fall(player);
+        if (lost != 0 || dike.getCurrentCharges() != before) problems.add("con l'Ink: -" + lost + " vita, Dike " + before + " → " + dike.getCurrentCharges());
+
+        player.getInventory().items.clear();
+        var flight = player.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+        flight.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SpectralAscension.id("test_other_flight"), 1,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        lost = fall(player);
+        if (lost != 0 || dike.getCurrentCharges() != before) problems.add("con un'altra fonte di volo: -" + lost + " vita");
+        if (!flight.hasModifier(SpectralAscension.id("prismatic_set_flight"))) problems.add("il nostro modificatore non è tornato");
+        report.add("Dike carico: -2 Dike e niente danno; con Ink o un altro volo nessun danno");
+        finish(helper, "caduta col set T9", problems, report);
+    }
+
+    /** Vita persa in una caduta di 10 blocchi (il giocatore torna sano dopo). */
+    private static float fall(ServerPlayer player) {
+        return fall(player, 1F);
+    }
+
+    private static float fall(ServerPlayer player, float multiplier) {
+        player.setHealth(player.getMaxHealth());
+        player.invulnerableTime = 0;
+        player.causeFallDamage(10F, multiplier, player.level().damageSources().fall());
+        float lost = player.getMaxHealth() - player.getHealth();
+        player.setHealth(player.getMaxHealth());
+        return lost;
+    }
+
+    /**
+     * Primordial Fire col set T7+ (utente 2026-12-14): come l'Ashen Circlet lo spegne con la sua ricarica (sull'elmo), e
+     * il danno resta pieno; col T6 niente; con un circlet vero addosso lo fa lui.
+     */
+    @GameTest(template = EMPTY)
+    public static void armor_primordial_fire(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>(), report = new ArrayList<>();
+        ServerPlayer player = mockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        float full = 0.1F * player.getMaxHealth();
+        for (SATier tier : List.of(SATier.T6, SATier.T7, SATier.ALLOY)) {
+            wear(player, tier);
+            float damage = PrimordialFireAttachmentType.getDamage(player);
+            if (damage != full) problems.add("set " + tier + ": danno del Primordial Fire " + damage + " invece di " + full);
+        }
+
+        wear(player, SATier.T7);
+        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+        ready(helmet, helper);
+        burn(player);
+        if (PrimordialFireAttachmentType.isOnPrimordialFire(player)) problems.add("set T7: non spegne il Primordial Fire");
+        if (helmet.getOrDefault(SpectrumDataComponentTypes.LAST_COOLDOWN_START, 0L) != helper.getLevel().getGameTime()) problems.add("ricarica non partita");
+        burn(player);
+        if (!PrimordialFireAttachmentType.isOnPrimordialFire(player)) problems.add("set T7: spegne anche durante la ricarica");
+
+        wear(player, SATier.T6);
+        ready(player.getItemBySlot(EquipmentSlot.HEAD), helper);
+        burn(player);
+        if (!PrimordialFireAttachmentType.isOnPrimordialFire(player)) problems.add("set T6: spegne il Primordial Fire");
+
+        ServerPlayer real = mockPlayer(helper);
+        real.setGameMode(GameType.SURVIVAL);
+        CuriosApi.getCuriosInventory(real).orElseThrow().setEquippedCurio("head", 0, new ItemStack(SpectrumItems.ASHEN_CIRCLET.get()));
+        wear(real, SATier.T7);
+        ready(real.getItemBySlot(EquipmentSlot.HEAD), helper);
+        burn(real);
+        if (!PrimordialFireAttachmentType.isOnPrimordialFire(real)) problems.add("con un circlet vero: ha spento anche il set");
+        report.add("danno pieno " + full + "; T7 spegne e ricarica, T6 no, col circlet vero ci pensa lui");
+        finish(helper, "Primordial Fire col set", problems, report);
+    }
+
+    /** Ricarica finita sull'elmo (un elmo senza storia conta la ricarica dall'inizio del mondo, come il circlet). */
+    private static void ready(ItemStack helmet, GameTestHelper helper) {
+        helmet.set(SpectrumDataComponentTypes.LAST_COOLDOWN_START, helper.getLevel().getGameTime() - de.dafuqs.spectrum.items.trinkets.AshenCircletItem.COOLDOWN_TICKS);
+    }
+
+    private static void burn(ServerPlayer player) {
+        PrimordialFireAttachmentType.setPrimordialFireTicks(player, 200);
+        SAArmorPowers.putOutPrimordialFire(new PlayerTickEvent.Post(player));
+    }
+
     /** Armatura totale per tier (elmo + petto + gambali + stivali): 36 / 46 / 58 / 72 (difesa-dike.md, 2026-12-04). */
     @GameTest(template = EMPTY)
     public static void armor_totals(GameTestHelper helper) {

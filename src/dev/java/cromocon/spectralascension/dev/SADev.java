@@ -17,7 +17,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * <p>
  * Contiene lo scenario runner: legge scenari JSON, li esegue nel client (con il server integrato), salva screenshot
  * e un report. Non fa nulla da solo: parte solo con la property {@code spectral_ascension.autoScenario}
- * (avvio automatico) o con il comando {@code /sa scenario run <nome>}.
+ * (avvio automatico) o con il comando {@code /sa scenario run <nome>}. C'è anche il comando {@code /sa_unlock}
+ * per sbloccare la progressione uno stadio alla volta e {@code /sa_setup} per il banco di prova
+ * (registrati da {@link DevCommands}).
  */
 @Mod(value = SADev.MOD_ID, dist = Dist.CLIENT)
 public final class SADev {

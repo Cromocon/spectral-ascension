@@ -1,0 +1,190 @@
+// Il comando di sviluppo /sa_unlock (richiesta Cromocon 2026-12-14). Solo sviluppo.
+{
+ "description": "/sa_unlock: da zero sblocca t6 (con le dipendenze di Spectrum), un solo oggetto, poi fino a t9",
+ "stop_on_fail": false,
+ "steps": [
+  {
+   "action": "command",
+   "commands": [
+    "gamemode creative",
+    "clear @s",
+    "advancement revoke @s everything"
+   ],
+   "expect": "any"
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_helmet",
+   "done": false
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectrum:unlocks/trinkets/puff_circlet",
+   "done": false
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectrum:lategame/build_complex_pedestal_structure",
+   "done": false
+  },
+  {
+   "action": "reset_book"
+  },
+  {
+   "action": "command",
+   "commands": [
+    "sa_unlock t6"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/equipment/t6/trichromatic_helmet",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/tiers/trichromatic",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectrum:unlocks/trinkets/puff_circlet",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectrum:unlocks/equipment/bedrock_tools",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectrum:lategame/build_complex_pedestal_structure",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/tiers/umbral",
+   "done": false
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/equipment/t7/umbral_helmet",
+   "done": false
+  },
+  {
+   "action": "assert_recipe_unlocked",
+   "recipe": "spectral_ascension:fusion_shrine/t6/trichromatic_helmet",
+   "unlocked": true
+  },
+  {
+   "action": "assert_recipe_unlocked",
+   "recipe": "spectral_ascension:fusion_shrine/t7/umbral_helmet",
+   "unlocked": false
+  },
+  {
+   "action": "gui_scale",
+   "value": 3
+  },
+  {
+   "action": "open_screen",
+   "screen": "guidebook",
+   "entry": "spectrum:equipment/spectral_ascension_t6_equipment",
+   "page": 13
+  },
+  {
+   "action": "wait",
+   "ticks": 10
+  },
+  {
+   "action": "screenshot",
+   "name": "libro_dopo_t6"
+  },
+  {
+   "action": "close_screen"
+  },
+  {
+   "action": "command",
+   "commands": [
+    "sa_unlock spectral_ascension:umbral_helmet @s"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 20
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/equipment/t7/umbral_helmet",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/equipment/t7/umbral_boots",
+   "done": false
+  },
+  {
+   "action": "command",
+   "commands": [
+    "sa_unlock t9"
+   ]
+  },
+  {
+   "action": "wait",
+   "ticks": 40
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/tiers/umbral",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/tiers/argent",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/tiers/prismatic",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/equipment/t9/prismatic_boots",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectral_ascension:unlocks/equipment/t8/argent_boots",
+   "done": true
+  },
+  {
+   "action": "assert_advancement",
+   "id": "spectrum:unlocks/trinkets/ring_of_aerial_grace",
+   "done": true
+  },
+  {
+   "action": "assert_recipe_unlocked",
+   "recipe": "spectral_ascension:fusion_shrine/t9/prismatic_boots",
+   "unlocked": true
+  },
+  {
+   "action": "screenshot",
+   "name": "chat_sa_unlock"
+  },
+  {
+   "action": "command",
+   "commands": [
+    "sa_unlock t5"
+   ],
+   "expect": "fail"
+  }
+ ]
+}

@@ -8,7 +8,7 @@
   "book.spectral_ascension.guidebook.t6_equipment.page0.text": "Bedrock was only the beginning. Deep in the ancient cities I found a golden metal, [#](bb00bb)Allthemodium[#](), and I could not leave it alone. In a [Fusion Shrine](entry://general/fusion_shrine) filled with [Dragonrot](entry://dimension/dragonrot) it drank in the three pigments as if it had been waiting for them.\\\n\\\nBedrock's stubbornness and the magic of [#](bb00bb)Allthemodium[#]() in the same piece: it knows no wear, and no enchantment has to guard it any more. I may have outdone myself.\\\n\\\n*Three colors, one metal.*",
   "recipeGroup.spectrum.spectral_ascension_t6_armor": "Trichromatic Armor",
   "book.spectral_ascension.guidebook.t6_equipment.armor_set.title": "The Full Set",
-  "book.spectral_ascension.guidebook.t6_equipment.armor_set.text": "The Dike trinkets I fused into the armor did not vanish. With all four pieces on, an [Azure Dike](entry://equipment/trinkets/azure_dike_equipment) surrounds me as strong as all of them together, and it recharges just as quickly.\\\n\\\nThere is a catch: once the set is complete, the trinkets I fused into it stop working in my trinket slots, because their power already lives in the armor. The other Dike trinkets, like my nectar gloves, still add theirs.",
+  "book.spectral_ascension.guidebook.t6_equipment.armor_set.text": "The Dike trinkets I fused into the armor did not vanish. With all four pieces on, an [Azure Dike](entry://equipment/trinkets/azure_dike_equipment) surrounds me as strong as all of them together, and it recharges just as quickly.\\\n\\\nThere is a catch: once the set is complete, the trinkets I fused into it stop working in my trinket slots, because their power already lives in the armor. The other Dike trinkets, like my nectar gloves, still add theirs. With the whole set on, arrows bounce away, falls land softly and crops survive my boots, just as when I wore the circlet.",
   "item.spectral_ascension.armor.tooltip.set_dike": "Set: %s Azure Dike",
   "item.spectral_ascension.armor.tooltip.trinkets_disabled": "Set: fused Dike trinkets off",
   "item.spectral_ascension.trichromatic_workstaff": "Trichromatic Workstaff",
@@ -87,7 +87,7 @@
   "recipeGroup.spectrum.spectral_ascension_t7_armor": "Umbral Armor",
   "item.spectral_ascension.workstaff.aoe_cost": "%s White Ink per block",
   "item.spectral_ascension.workstaff.aoe_no_ink": "Need %s White Ink",
-  "item.spectral_ascension.workstaff.aoe_ink_locked": "Area mining locked: craft the Pigment Pedestal",
+  "item.spectral_ascension.workstaff.aoe_ink_locked": "Area mining locked: upgrade your Pigment Pedestal with Onyx",
   "item.spectral_ascension.workstaff.aoe_free": "Free: no White Ink",
   "item.spectral_ascension.argent_workstaff": "Argent Workstaff",
   "book.spectral_ascension.guidebook.t8_equipment.argent_workstaff.text": "Stone parts before it like mist in moonlight, and what it digs never even touches the ground: I find it already in my pack. I keep looking at the floor for things I already have.",
@@ -233,7 +233,7 @@
   "spectral_ascension.recipe.fusion_shrine.explanation.unobtainium_allthemodium_alloy": "Nights only",
   "spectral_ascension.recipe.fusion_shrine.explanation.unobtainium_vibranium_alloy": "Only while it rains",
   "book.spectral_ascension.guidebook.alloys.name": "Allthemodium Alloys",
-  "book.spectral_ascension.guidebook.alloys.page0.text": "Gold from the ancient cities, green from the Nether, violet from the End: on their own, these three metals would never mix. At the [Fusion Shrine](entry://general/fusion_shrine) each pair wanted its own hour. Gold and green came together only in daylight under a clear sky, gold and violet only after dark, green and violet only in the rain.\\\n\\\n*Every pair has its hour.*",
+  "book.spectral_ascension.guidebook.alloys.page0.text": "Gold from the ancient cities, green from the Nether, violet from the End: left alone, these metals want nothing to do with each other. At the [Fusion Shrine](entry://general/fusion_shrine) they can be talked into it, but I have learned to look at the sky first.\\\n\\\n*The sky has the last word.*",
   "block.spectral_ascension.midnight_chip_block": "Block of Midnight Chip",
   "block.spectral_ascension.stratine_gem_block": "Block of Stratine Gems",
   "block.spectral_ascension.paltaeria_gem_block": "Block of Paltaeria Gems",
@@ -254,5 +254,10 @@
   "gui.spectral_ascension.bident_menu.added": "Added in this mode:",
   "gui.spectral_ascension.bident_menu.always": "Always active:",
   "gui.spectral_ascension.bident_menu.none": "None",
-  "gui.spectral_ascension.bident_menu.conflict": "%s (conflict)"
+  "gui.spectral_ascension.bident_menu.conflict": "%s (conflict)",
+  "item.spectral_ascension.armor.tooltip.puff_circlet": "Set: deflects projectiles, soft falls",
+  "item.spectral_ascension.armor.flight_no_ink": "Not enough White Ink to fly",
+  "book.spectral_ascension.guidebook.alloys.vibranium_allthemodium_alloy.text": "Gold and green would only mix on a bright, dry day. I suppose they like the sun.",
+  "book.spectral_ascension.guidebook.alloys.unobtainium_allthemodium_alloy.text": "I tried all day for nothing. Gold and violet, it turns out, wait for dark.",
+  "book.spectral_ascension.guidebook.alloys.unobtainium_vibranium_alloy.text": "I got soaked for this one. Green and violet seem to mix only while it rains."
 }

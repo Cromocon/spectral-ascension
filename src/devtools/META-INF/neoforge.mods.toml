@@ -1,0 +1,31 @@
+# Jar a parte con i soli comandi /sa_unlock e /sa_setup (task Gradle devToolsJar, vedi tools/SCENARI.md). Non si pubblica.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "spectral_ascension_dev"
+version = "0.0.0-dev"
+displayName = "Spectral Ascension (strumenti di sviluppo)"
+description = '''I comandi /sa_unlock e /sa_setup per provare la mod. Non fa parte della mod pubblicata.'''
+
+[[dependencies.spectral_ascension_dev]]
+modId = "spectral_ascension"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.spectral_ascension_dev]]
+modId = "modonomicon"
+type = "required"
+versionRange = "[1.123,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.spectral_ascension_dev]]
+modId = "spectrum"
+type = "required"
+versionRange = "[1.13.0-1.21.1-neo,1.14)"
+ordering = "AFTER"
+side = "BOTH"

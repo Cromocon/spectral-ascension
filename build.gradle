@@ -110,6 +110,18 @@ neoForge {
 neoForge.addModdingDependenciesTo(sourceSets.dev)
 neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
+// Jar a parte con i soli comandi /sa_unlock e /sa_setup, da mettere a mano in un'istanza di prova (tools/SCENARI.md). Non fa parte di
+// `build`: il jar di rilascio e la CI non cambiano. Sta in build/devtools, non in build/libs.
+tasks.register('devToolsJar', Jar) {
+    group = 'build'
+    archiveBaseName = "${mod_id}_dev"
+    destinationDirectory = layout.buildDirectory.dir('devtools')
+    from(sourceSets.dev.output.classesDirs) { include 'cromocon/spectralascension/dev/DevCommands*', 'cromocon/spectralascension/dev/Unlock*',
+            'cromocon/spectralascension/dev/Setup*', 'cromocon/spectralascension/dev/Structures*' }
+    from('src/devtools')
+    dependsOn sourceSets.dev.classesTaskName
+}
+
 // Mod di ATM10 per i profili di compatibilità -Pultimine e -Patm (solo sviluppo e test, mai nel jar della mod).
 // Versioni = ATM10 8.5 (manifest.json del server pack 8.5: projectID e fileID di CurseForge), scaricate da curse.maven
 // ("curse.maven:<slug>-<projectId>:<fileId>"). Se libs/<profilo> contiene dei jar (copiati dall'istanza ATM10, cartella
@@ -167,6 +179,14 @@ dependencies {
     compileOnly    "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
     // SpectrumJEI per mixin/jei (config jei.mixins.json, applicata solo se SpectrumJEI è caricato). Non è nel mods.toml.
     compileOnly    "maven.modrinth:spectrumjei:21.1.11.1+neoforge"
+    // Spectral Decorations: non lo usa il codice; la build lo scarica perché tools/validate.py legga le celle delle sue voci
+    // della guida di Spectrum. Non è nel mods.toml.
+    compileOnly    "maven.modrinth:spectral-decorations:${spectral_decorations_version}"
+
+    // AttributeFix (richiesto dalla mod) e le sue dipendenze: 21.1.3, 21.1.81 e 21.1.11, come in ATM10.
+    runtimeOnly "maven.modrinth:attributefix:${attributefix_modrinth}"
+    runtimeOnly "maven.modrinth:bookshelf-lib:${bookshelf_modrinth}"
+    runtimeOnly "maven.modrinth:prickle:${prickle_modrinth}"
 
     // Librerie che Spectrum include al suo interno (jar-in-jar): servono per compilare se usiamo le loro classi.
     compileOnly "de.dafuqs:Fractal:${fractal_version}"     // CreativeSubTabEvent (sotto-tab del creativo di Spectrum)

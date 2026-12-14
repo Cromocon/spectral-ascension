@@ -713,7 +713,8 @@ ARMOR_SET_PAGES = {
                    "strong as all of them together, and it recharges just as quickly.\\\n\\\nThere is a "
                    "catch: once the set is complete, the trinkets I fused into it stop working in my "
                    "trinket slots, because their power already lives in the armor. The other Dike "
-                   "trinkets, like my nectar gloves, still add theirs.",
+                   "trinkets, like my nectar gloves, still add theirs. With the whole set on, arrows bounce "
+                   "away, falls land softly and crops survive my boots, just as when I wore the circlet.",
     },
     "t7": {
         "title_en": "The Full Set",
@@ -901,10 +902,11 @@ KIND_TAGS = {
     "mace": ["minecraft:enchantable/mace", "minecraft:enchantable/weapon", "minecraft:enchantable/fire_aspect",
              "c:tools/mace"],
     # Come bedrock_helmet ecc. (esclusi i tag spectrum:bedrock_*). Da trimmable_armor Spectrum li toglie: vedi REMOVE_TAGS.
-    "helmet": ["minecraft:head_armor"],
-    "chestplate": ["minecraft:chest_armor"],
-    "leggings": ["minecraft:leg_armor"],
-    "boots": ["minecraft:foot_armor"],
+    # freeze_immune_wearables: come la bedrock di Spectrum, che non lascia congelare nella neve polverosa.
+    "helmet": ["minecraft:head_armor", "minecraft:freeze_immune_wearables"],
+    "chestplate": ["minecraft:chest_armor", "minecraft:freeze_immune_wearables"],
+    "leggings": ["minecraft:leg_armor", "minecraft:freeze_immune_wearables"],
+    "boots": ["minecraft:foot_armor", "minecraft:freeze_immune_wearables"],
 }
 # Oggetti "oversized" come quelli malachite/glass crest: texture 16×16 nell'inventario e 32×32 (<id>_oversized) in
 # mano, scelta dall'override sul predicato "oversized" (registrato in SAClient). Valore = texture di Spectrum di partenza.
@@ -1102,27 +1104,32 @@ ALLOYS = [
      "metals": ["allthemodium", "vibranium"], "gem": (f"{MOD}:stratine_gem_block", 1),
      "pure": ["spectrum:pure_azurite_block", "spectrum:pure_malachite_block"],
      "world": {"time_of_day": "day", "weather": "clear_sky"},
-     "explain_en": "Daytime with sunny weather"},
+     "explain_en": "Daytime with sunny weather",
+     "page_en": "Gold and green would only mix on a bright, dry day. I suppose they like the sun."},
     {"id": "unobtainium_allthemodium_alloy", "fluid": "spectrum:midnight_solution",
      "metals": ["allthemodium", "unobtainium"], "gem": (f"{MOD}:paltaeria_gem_block", 1),
      "pure": ["spectrum:pure_azurite_block", "spectrum:pure_bloodstone_block"],
      "world": {"time_of_day": "night"},
-     "explain_en": "Nights only"},
+     "explain_en": "Nights only",
+     "page_en": "I tried all day for nothing. Gold and violet, it turns out, wait for dark."},
     {"id": "unobtainium_vibranium_alloy", "fluid": "spectrum:dragonrot",
      "metals": ["vibranium", "unobtainium"], "gem": (f"{MOD}:midnight_chip_block", 1),
      "pure": ["spectrum:pure_malachite_block", "spectrum:pure_bloodstone_block"],
      "world": {"weather": "rain"},
-     "explain_en": "Only while it rains"},
+     "explain_en": "Only while it rains",
+     "page_en": "I got soaked for this one. Green and violet seem to mix only while it rains."},
 ]
 ALLOY_ENTRY = {
-    "x": 3, "y": 4, "parent": f"spectrum:equipment/{MOD}_t8_equipment",
+    # (1,4), sotto la voce T7: libera in Spectrum 1.13 e in Spectral Decorations (in (3,4) c'è la sua colorazione delle
+    # Bottomless Bundle); freccia dritta, senza attraversare altre voci. tools/validate.py controlla le sovrapposizioni.
+    "x": 1, "y": 4, "parent": f"spectrum:equipment/{MOD}_t7_equipment",
     "name_en": "Allthemodium Alloys",
-    # BOZZA da far approvare all'utente (2026-11-27).
-    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: on their "
-                "own, these three metals would never mix. At the [Fusion "
-                "Shrine](entry://general/fusion_shrine) each pair wanted its own hour. Gold and green "
-                "came together only in daylight under a clear sky, gold and violet only after dark, "
-                "green and violet only in the rain.\\\n\\\n*Every pair has its hour.*",
+    # Testi approvati dall'utente il 2026-12-14 (design/testi_leghe_2026-12-14.md): la prima pagina dice solo la storia
+    # comune, l'ora o il meteo di ogni coppia sta nel testo della sua pagina (ALLOYS), così sparisce con la ricetta.
+    "page0_en": "Gold from the ancient cities, green from the Nether, violet from the End: left alone, these "
+                "metals want nothing to do with each other. At the [Fusion "
+                "Shrine](entry://general/fusion_shrine) they can be talked into it, but I have learned to look at "
+                "the sky first.\\\n\\\n*The sky has the last word.*",
 }
 
 
@@ -1210,6 +1217,10 @@ def gen_alloys(lang):
     # Nessun display: invisibile e senza notifica. Criterio "active" = AlloyRecipeGate.CRITERION.
     write_json(f"data/{MOD}/advancement/{ALLOY_ACTIVE_ADV}.json",
                {"criteria": {"active": {"trigger": "minecraft:impossible"}}, "requirements": [["active"]]})
+    # Uno per lega: la pagina della sua ricetta si vede solo se quella ricetta è rimasta (una mod può farne solo alcune).
+    for a in ALLOYS:
+        write_json(f"data/{MOD}/advancement/{ALLOY_ACTIVE_ADV.replace('recipes_active', 'recipe_active')}/{a['id']}.json",
+                   {"criteria": {"active": {"trigger": "minecraft:impossible"}}, "requirements": [["active"]]})
     for a in ALLOYS:
         explain = f"{MOD}.recipe.fusion_shrine.explanation.{a['id']}"
         write_json(f"data/{MOD}/recipe/{alloy_recipe_path(a)}.json", {
@@ -1231,8 +1242,13 @@ def gen_alloys(lang):
             "description": {"type": "translatable", "translate": explain},
         })
         lang["en_us"][explain] = a["explain_en"]
+        page_key = f"book.{MOD}.guidebook.alloys.{a['id']}.text"
+        lang["en_us"][page_key] = a["page_en"]
         pages.append({"type": "spectrum:fusion_shrine_crafting", "title": f"item.allthemodium.{a['id']}_ingot",
-                      "recipe_id": f"{MOD}:{alloy_recipe_path(a)}"})
+                      "recipe_id": f"{MOD}:{alloy_recipe_path(a)}",
+                      "text": page_key,
+                      "condition": {"type": "modonomicon:advancement",
+                                    "advancement_id": f"{MOD}:{ALLOY_ACTIVE_ADV.replace('recipes_active', 'recipe_active')}/{a['id']}"}})
     e = ALLOY_ENTRY
     for code, sfx in (("en_us", "en"),):
         lang[code][f"book.{MOD}.guidebook.alloys.name"] = e["name_" + sfx]
@@ -1484,6 +1500,11 @@ def gen_tags():
     for tag, items in by_tag.items():
         ns, _, path = tag.partition(":")
         write_json(f"data/{ns}/tags/item/{path}.json", {"values": items})
+    # Replicator di Modern Industrialization: tutti i nostri oggetti nella sua lista nera, come Spectrum fa con
+    # bedrock, malachite e glass crest (altrimenti si copiano saltando la Fusion Shrine). Senza MI il tag è inerte.
+    everything = [BEDROCK_MACE["id"]] + [item_id(o) for o in OBJECTS] + [b["id"] for b in COMPACT_BLOCKS]
+    write_json("data/modern_industrialization/tags/item/replicator_blacklist.json",
+               {"replace": False, "values": [f"{MOD}:{i}" for i in everything]})
     # Tag da cui togliere gli oggetti, come fa Spectrum con la bedrock: indistruttibili fuori dal tag della
     # durabilità (niente Unbreaking/Mending); armatura fuori da trimmable_armor (il modello 3D non ha i trim).
     remove = {"minecraft:enchantable/durability": OBJECTS,
@@ -1925,7 +1946,7 @@ def main():
     lang["en_us"][f"item.{MOD}.workstaff.area_cost"] = "%s area: %s White Ink per block"
     lang["en_us"][f"item.{MOD}.workstaff.area_free"] = "%s area"
     lang["en_us"][f"item.{MOD}.workstaff.aoe_no_ink"] = "Need %s White Ink"
-    lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining locked: craft the Pigment Pedestal"
+    lang["en_us"][f"item.{MOD}.workstaff.aoe_ink_locked"] = "Area mining locked: upgrade your Pigment Pedestal with Onyx"
     # Workstaff T7+ (SATools.Workstaff, WorkstaffOption, SAWorkstaffScreen): stato degli interruttori nel tooltip,
     # messaggi sopra la hotbar delle voci nuove del menu, nomi e tooltip delle voci. Le voci di Spectrum usano le sue
     # chiavi item.spectrum.workstaff.gui.* / message.*. Foundry e Inventory Insertion restano in inglese (come Resonance).
@@ -1968,9 +1989,11 @@ def main():
         for key, value in text.items():
             lang[code][f"gui.{MOD}.workstaff_menu.{key}"] = value
     lang["en_us"][f"item.{MOD}.armor.tooltip.set_dike"] = "Set: %s Azure Dike"
-    # Effetti degli accessori fusi dopo il T6 (SAArmorPowers): Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
+    # Effetti degli accessori fusi (SAArmorPowers): Puff Circlet nell'elmo T6, Ashen Circlet nell'elmo T7, Ring of Aerial Grace negli stivali T9.
     lang["en_us"][f"item.{MOD}.armor.tooltip.fire_immune"] = "Set: immune to fire and lava"
+    lang["en_us"][f"item.{MOD}.armor.tooltip.puff_circlet"] = "Set: deflects projectiles, soft falls"
     lang["en_us"][f"item.{MOD}.armor.tooltip.flight"] = "Set: flight, %s White Ink/s"
+    lang["en_us"][f"item.{MOD}.armor.flight_no_ink"] = "Not enough White Ink to fly"  # sopra la hotbar, in rosso
     for code in ("en_us",):  # tooltip rimossi (protezione a Ink dell'armatura eliminata; riga dell'amuleto, volo gratis mai usato)
         for gone in ("ink_protection", "dike_bonus", "flight_free", "shift_hint"):
             lang[code].pop(f"item.{MOD}.armor.tooltip.{gone}", None)

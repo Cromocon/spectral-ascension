@@ -30,7 +30,8 @@ import java.util.stream.Stream;
  * RecipeManager.apply (RecipeManagerMixin: KubeJS ha già scritto le sue ricette nella mappa JSON all'inizio di apply)
  * si toglie la nostra ricetta di ogni lega che ha una ricetta "produttrice" di un'altra mod. Si rivaluta a ogni /reload.
  * SAConfig.ALLOY_RECIPES = ALWAYS / NEVER le tiene / toglie sempre.
- * L'advancement nascosto {@link #ADVANCEMENT} (sblocca la voce del libro) si dà se almeno una delle nostre è rimasta.
+ * L'advancement nascosto {@link #ADVANCEMENT} (sblocca la voce del libro) si dà se almeno una delle nostre è rimasta;
+ * quello di ogni lega ({@link #pageAdvancement}, sblocca la pagina della sua ricetta) se è rimasta quella.
  */
 public final class AlloyRecipeGate {
     public static final List<String> ALLOYS = List.of("vibranium_allthemodium_alloy", "unobtainium_allthemodium_alloy", "unobtainium_vibranium_alloy");
@@ -141,13 +142,24 @@ public final class AlloyRecipeGate {
         updateAdvancement(event.getPlayerList().getServer(), event.getRelevantPlayers());
     }
 
+    public static ResourceLocation pageAdvancement(String alloy) {
+        return SpectralAscension.id("hidden/alloy_recipe_active/" + alloy);
+    }
+
     public static void updateAdvancement(MinecraftServer server, Stream<ServerPlayer> players) {
-        AdvancementHolder advancement = server.getAdvancements().get(ADVANCEMENT);
-        if (advancement == null) return;
-        boolean active = ALLOYS.stream().anyMatch(a -> server.getRecipeManager().byKey(ourRecipe(a)).isPresent());
-        players.forEach(p -> {
+        updateAdvancement(server, players, a -> server.getRecipeManager().byKey(ourRecipe(a)).isPresent());
+    }
+
+    /** Come sopra, ma dice {@code kept} quali ricette di lega sono rimaste (così i test provano una rimozione parziale). */
+    public static void updateAdvancement(MinecraftServer server, Stream<ServerPlayer> players, Predicate<String> kept) {
+        Map<ResourceLocation, Boolean> wanted = new HashMap<>();
+        wanted.put(ADVANCEMENT, ALLOYS.stream().anyMatch(kept));
+        ALLOYS.forEach(a -> wanted.put(pageAdvancement(a), kept.test(a)));
+        players.forEach(p -> wanted.forEach((id, active) -> {
+            AdvancementHolder advancement = server.getAdvancements().get(id);
+            if (advancement == null) return;
             if (active) p.getAdvancements().award(advancement, CRITERION);
             else p.getAdvancements().revoke(advancement, CRITERION);
-        });
+        }));
     }
 }

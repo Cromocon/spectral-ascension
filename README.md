@@ -111,6 +111,7 @@ Tested setup:
 - Spectrum 1.13.0
 - Revelationary 1.5.2
 - Allthemodium 3.2.1
+- AttributeFix 21.1.3
 - Java 21
 
 | | Version | In ATM10? |
@@ -121,16 +122,16 @@ Tested setup:
 | Revelationary | 1.5.2 | **no**: add it yourself |
 | Allthemodium | 3.2.1 or newer | yes |
 | Curios | 9.5.1 or newer | yes |
+| AttributeFix | 21.1.3 or newer | yes |
 | Apothic Enchanting, Apotheosis (optional) | any | yes |
 | SpectrumJEI (optional) | any | no |
 | Overloaded Armor Bar (optional) | any | yes |
-| AttributeFix (optional, recommended) | 21.1.x | yes |
 
 Spectrum also needs Modonomicon, and Allthemodium needs GeckoLib: ATM10 includes both.
 
 Spectrum and Allthemodium are required and must be installed separately, together with their own dependencies. **Spectrum is not part of ATM10**: add Spectrum and Revelationary to the pack yourself. Allthemodium, Modonomicon, Curios and GeckoLib are already included in ATM10.
 
-The addon also works with Apothic Enchanting and Apotheosis, which are part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10). Our higher tiers go past a full armor bar: Overloaded Armor Bar (optional, part of ATM10) shows the extra armor points on the bar. Vanilla stops the armor attribute at 30 points, so Umbral, Argent and Prismatic armor only count in full with AttributeFix (part of ATM10, optional but recommended: without it every tier gives 30 armor at most).
+The addon also works with Apothic Enchanting and Apotheosis, which are part of ATM10. To see Spectrum's recipes in JEI, add SpectrumJEI as well (optional, not part of ATM10). Our higher tiers go past a full armor bar: Overloaded Armor Bar (optional, part of ATM10) shows the extra armor points on the bar. AttributeFix is required because vanilla stops the armor attribute at 30 points, below every tier of our armor; it is part of ATM10 and needs Bookshelf and Prickle, which ATM10 also includes.
 
 This release targets NeoForge, not Forge or Fabric.
 

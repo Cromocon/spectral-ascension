@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.0
+
+### Changes
+- **Umbral and better armor, Primordial Fire:** the full set now does what the Ashen Circlet does: it puts out Primordial Fire, with the same cooldown, and its damage is no longer cut to a quarter by the set's fire immunity.
+- **AttributeFix is now required** (21.1.3 or newer, part of ATM10; it brings Bookshelf and Prickle). Vanilla stops the armor attribute at 30 points, and every tier of our armor goes past it. Outside ATM10, add it before updating.
+
+### Fixes
+- **Prismatic set and fall damage:** the set cancelled all fall damage even without White Ink. Now, when there is not enough Ink to take off, you fall as usual (Feather Falling and the Puff Circlet's powers still help).
+- **Guidebook, alloys:** each alloy recipe page is now shown only if that recipe exists (another mod may already make some of the alloys), instead of leaving empty pages, and each one tells the time or weather its pair needs, instead of the first page listing all three.
+- **Prismatic flight:** the White Ink of one second is now paid as soon as you take off, then every second in the air, so short flights are no longer free; flight is also granted right away instead of up to a second late.
+- **Prismatic flight without Ink:** with the full set you can always try to take off; if there is not enough White Ink you drop back at once and a red message says so, at every attempt when there isn't enough White Ink. Only Ink that can actually be spent counts (a Pigment Palette or an Ink flask, not the Ink stored in boots or trinkets), and a failed attempt takes none of it.
+- **Workstaff:** the "area mining locked" message now points to the right step (upgrading the Pigment Pedestal with Onyx).
+- **Powder snow:** the Trichromatic, Umbral, Argent and Prismatic armor pieces keep you from freezing, like Spectrum's bedrock armor.
+- **Modern Industrialization:** our items can no longer be copied with the Replicator, like Spectrum's gear.
+- **Guidebook:** with Spectral Decorations installed, the "Allthemodium Alloys" entry no longer sits on top of its "Bottomless Bundle Coloring" entry; it now branches off below the Umbral equipment.
+- **Puff Circlet in the helmet:** the Trichromatic, Umbral, Argent and Prismatic helmets only passed on the circlet's Azure Dike. With a full set you now also get its powers, as if you wore it: projectiles are deflected, falls are cushioned and farmland is not trampled. Like in Spectrum, deflecting and cushioning use up some Azure Dike. The armor tooltip and "The Full Set" page of the guidebook now mention the powers.
+
+### Requirements
+Minecraft 1.21.1, NeoForge 21.1.265 or newer, Spectrum 1.13.0 and Revelationary 1.5.2 (not part of ATM10), Allthemodium 3.2.1 or newer, Curios 9.5.1 or newer (already required by Spectrum and part of ATM10), AttributeFix 21.1.3 or newer with Bookshelf and Prickle (all part of ATM10). Install on both client and server. Optional: Overloaded Armor Bar (part of ATM10) shows the armor points past a full bar, and SpectrumJEI shows Spectrum's recipes in JEI.
+
 ## 1.2.0
 
 ### Changes

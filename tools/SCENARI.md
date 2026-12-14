@@ -25,6 +25,46 @@ Equivale a `./gradlew runClientAuto -PsaScenario=smoke`. Senza `-PsaScenario` es
 - `/sa scenario run smoke`: esegue uno scenario, oppure più nomi separati da spazi o virgole, oppure `all`;
 - `/sa scenario stop`: interrompe e scrive comunque il report.
 
+## Comandi di prova: `/sa_unlock` e `/sa_setup`
+
+### `/sa_unlock`: sbloccare la progressione uno stadio alla volta
+
+Comando di sviluppo (solo `runClient`, non è nel jar), serve il permesso di op (trucchi attivi nel mondo `sa_test`):
+
+```
+/sa_unlock t6            # poi t7, t8, t9
+/sa_unlock spectral_ascension:trichromatic_helmet
+/sa_unlock t7 NomeGiocatore
+```
+
+- `tN` concede i nostri advancement di sblocco del tier e dei pezzi, stadi precedenti compresi, e a ritroso tutto ciò da cui dipendono (genitori e criteri di Spectrum e nostri), dalle radici in su. Le dipendenze si leggono dai dati caricati: se una ricetta cambia, il comando la segue.
+- Con l'id di un oggetto concede solo il suo sblocco e le sue dipendenze. Il gioco però concede da sé, al tick dopo, ogni altro sblocco i cui requisiti risultano soddisfatti (per esempio altri pezzi dello stesso tier).
+- Non toglie niente: per ripartire da zero `/advancement revoke @s everything` (la guida di Modonomicon tiene comunque le pagine già aperte, vedi l'azione `reset_book`).
+
+### `/sa_setup`: il banco di prova in un mondo nuovo
+
+Serve op. Lavora **sul piano del giocatore** e **svuota** il rettangolo da 16 blocchi a ovest a 11 a est e da 22 a nord a circa 30 a sud (dipende dal numero di casse; pavimento di pietra liscia, aria per 12 blocchi): usarlo solo in un mondo di prova, in piano.
+
+- Pedestal Moonstone con la struttura completa (`spectrum:pedestal_complex`), a nord-ovest (9 a ovest, 15 a nord), e Fusion Shrine di basalto con la sua (5 a est, 15 a nord), tutti e due del giocatore.
+- 16 Color Picker pieni (un Ink ciascuno, da ciano a bianco, da ovest a est) 4 blocchi a nord, con il blocco di pigmento dello stesso colore sopra. Il Pedestal non prende Ink dai Color Picker (usa le polveri di pigmento): servono a caricare accessori e Pigment Palette.
+- A sud due file di casse che si guardano, col corridoio in mezzo:
+  - **ovest**: gli ingredienti per un craft di **ogni** ricetta della mod, letti dal gioco (per i tag il primo oggetto), per gruppo, e un secchio per fluido (la Fusion Shrine non lo consuma) più uno vuoto;
+  - **est**: un pezzo di **ogni** nostro oggetto, com'è nel creativo, per tier (`T6`–`T9`, `Other`).
+- Ogni cassa ha un cartello davanti (gruppo, `Ingredients`/`Crafted`/`Buckets`, parte), una cornice con un oggetto sul muro dietro e il nome nella schermata (`T6 — ingredients (1 of 2)`).
+- Per craftare servono gli sblocchi: `/sa_unlock t9` (o lo stadio voluto).
+
+### In un'istanza vera: il jar `spectral_ascension_dev`
+
+I due comandi si possono usare anche fuori da `runClient`, con un jar a parte che contiene solo loro (niente scenario runner, EMI o JEI). Non fa parte di `build` né delle release.
+
+```
+./gradlew build devToolsJar
+```
+
+- La mod è in `build/libs/`, il jar con i comandi in `build/devtools/spectral_ascension_dev-<versione>.jar`.
+- Vanno tutti e due nella cartella `mods/` dell'istanza, con il gioco e il launcher chiusi. Prima spostare via il jar vecchio di `spectral_ascension` (due versioni insieme non partono). Serve Modonomicon (lo richiede già Spectrum).
+- Nel mondo servono i trucchi (op). Il comando concede solo advancement; le ricompense proprie degli advancement di Spectrum restano (per esempio la guida dalla radice `spectrum:spectrum`).
+
 ### Configurazioni opzionali (solo sviluppo, scaricate da Gradle da Modrinth)
 
 Per default il dev carica EMI + JEI, senza SpectrumJEI e senza Apothic. Due varianti, scelte con una property di Gradle:
@@ -263,6 +303,14 @@ Esempi completi in `craft_t6.json`.
   - Lo scenario si allunga da solo.
   - Solo se il nuovo tier richiede un passo di Spectrum che nessun oggetto usa come ingrediente, quel passo va aggiunto a `SPECTRUM_BASE_UNLOCKS`.
 - Per provarlo da un giocatore vergine, prima di `sblocchi` serve uno scenario locale che esegua `advancement revoke @s everything` e `reset_book`.
+
+## Scenario `sa_unlock`
+
+Prova `/sa_unlock`: toglie tutti gli advancement, sblocca `t6` (e controlla che il T7 resti chiuso), un solo elmo T7, poi `t9`. Lascia il giocatore con tutto sbloccato fino al T9.
+
+## Scenario `sa_setup`
+
+Esegue `/sa_setup` in `sa_test`, controlla strutture, Color Picker, casse (un craft di ogni ricetta, un pezzo di ogni oggetto, nome, cartello e cornice: `assert_setup`), poi sblocca il T6 e fa un craft vero (elmo Trichromatic) alla Fusion Shrine appena costruita.
 
 ## Scenario `balestra`
 

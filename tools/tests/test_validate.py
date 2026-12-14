@@ -59,6 +59,15 @@ class ValidatorTest(unittest.TestCase):
         rc, out = self.valida()
         self.assertEqual(rc, 0, out[-2000:])
 
+    def test_voce_del_libro_sovrapposta(self):
+        # La cella delle leghe fino al 2026-12-14: lì Spectral Decorations mette la colorazione delle Bottomless Bundle.
+        self.modifica("src/main/resources/data/spectrum/modonomicon/books/guidebook/entries/equipment/spectral_ascension_alloys.json",
+                      lambda t: t.replace('"x": 1', '"x": 3'))
+        rc, out = self.valida()
+        self.assertEqual(rc, 1, out[-2000:])
+        self.assertIn("stessa cella", out)
+        self.assertIn("colored_bottomless_bundles", out)
+
     def test_json_malformato(self):
         self.modifica(RICETTA_ITEM, lambda t: t.replace('"count": 1', '"count": 1,,'))
         rc, out = self.valida()

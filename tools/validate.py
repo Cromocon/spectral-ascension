@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "src", "main", "resources")
 JAVA = os.path.join(ROOT, "src", "main", "java")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sa_paths import spectrum_jar, atm_jar  # noqa: E402
+from sa_paths import spectrum_jar, spectrum_jars, decorations_jar, atm_jar  # noqa: E402
 MOD = "spectral_ascension"
 
 errors, warnings = [], []
@@ -494,6 +494,28 @@ for path in walk("data"):
 # ---------- Guidebook (Modonomicon) ----------
 
 BOOK = "data/spectrum/modonomicon/books/guidebook/entries"
+
+
+def book_jars():
+    """I jar che mettono voci nella guida di Spectrum: Spectrum (tutte le versioni 1.13 che ci sono) e Spectral Decorations."""
+    if len(sys.argv) <= 1:
+        return spectrum_jars() + [decorations_jar()]
+    found = [os.path.join(sys.argv[1], f) for f in sorted(os.listdir(sys.argv[1]))
+             if f.endswith(".jar") and f.lower().startswith(("spectrum-", "spectraldecorations-", "spectral-decorations-"))]
+    if not any("decorations" in os.path.basename(f).lower() for f in found):
+        warn(f"Spectral Decorations non è in {sys.argv[1]}: le sue celle della guida non sono controllate")
+    return found
+
+
+# Cella della guida = (categoria, x, y): due voci nella stessa cella si vedono una sopra l'altra.
+CELLS = {}
+for jar in book_jars():
+    with zipfile.ZipFile(jar) as z:
+        for n in z.namelist():
+            if "/modonomicon/books/guidebook/entries/" in n and n.endswith(".json"):
+                d = json.loads(z.read(n))
+                CELLS[(d.get("category"), d.get("x"), d.get("y"))] = f"{os.path.basename(jar)}: {n.split('entries/')[1]}"
+
 for path in walk(BOOK):
     rel = os.path.relpath(path, RES).replace(os.sep, "/")
     where = "guidebook " + rel.split("entries/")[1]
@@ -504,6 +526,10 @@ for path in walk(BOOK):
     d = load_json(path) or {}
     if d.get("description") != f"book.{MOD}.added_by":
         err(f"{where}: description deve essere book.{MOD}.added_by (tooltip «added by», richiesta di DaFuqs)")
+    cell = (d.get("category"), d.get("x"), d.get("y"))
+    if cell in CELLS:
+        err(f"{where}: stessa cella {cell} di {CELLS[cell]}")
+    CELLS[cell] = where
     cond = d.get("condition", {})
     if cond.get("type") == "modonomicon:advancement" and not adv_exists(cond.get("advancement_id", "")):
         err(f"{where}: condizione su advancement inesistente {cond.get('advancement_id')}")
